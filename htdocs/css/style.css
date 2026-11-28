@@ -1,0 +1,46 @@
+
+body {
+    font-family: Arial;
+    background-color: #EDE4FB;
+    color: #2E1A47;
+    text-align: left;
+}
+h1 {
+    font-family: 'Poppins', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+    color: #F6C445;
+}
+.logo {
+    height: 90px;
+    width: auto;
+    max-width: 100%;
+}
+
+h2 h3 {
+    color: #6C3FC5; 
+}
+#form-background {
+    background-color: #FFF8DC;
+    padding: 20px;
+    margin: 20px auto;
+    border: #F6C445;
+    max-width: 30%
+}
+form {
+    width: 300px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+button:hover { 
+    background-color: #6C3FC5 
+}
+input:invalid{
+    background-color: #FC6C85;
+}
+input::placeholder {
+    color: #7D6A9E;
+}
+
