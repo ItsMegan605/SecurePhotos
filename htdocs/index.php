@@ -14,6 +14,7 @@
     <h3>Login in to our service</h3>
     
     <button>Register</button>
+    <a href="test.html">Test immagine</a>
     
 </body>
 </html>
