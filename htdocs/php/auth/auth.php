@@ -1,11 +1,16 @@
 <?php
 
-require_once "php/database/DatabaseManager.php"; // ABSOLUTE
+require_once "php/database/DatabaseManager.php";
+
+/**
+ * Authenticates an already existing user.
+ * 
+ * @return string generic error message if user does not exist or database fails, empty string otherwise.
+ */
 
 function login(){
 
     $db = new DatabaseManager(); 
-    $result = "";
     
     $username = $_POST['username'];
     $password = $_POST['password'];
@@ -17,66 +22,87 @@ function login(){
 
     $hash = $user['password'];
     if(!password_verify($_POST["password"], $hash))
-        $result = "Login failed <br>";
+        return "Login failed <br>";
 
     $_SESSION['username'] = $username;
     $_SESSION['role'] = $user['role'];
 
-    return $result;
+    return "";
 }
 
-
+/**
+ * Creates a new user account, and then performs login.
+ * 
+ * @return string generic error message if user already exists or database fails, empty string otherwise.
+ */
 function register(){
 
     $db = new DatabaseManager(); 
-    $result = "";
     
     $username = $_POST['username'];
     $password = $_POST['password'];
     $email = $_POST['email'];
 
-    $check = checkInput($username, $password);
+    $check = checkInput($username, $password, $email);
     if($check != ""){
         return $check;
     }
     
-    $result = $db->insertUser($username, $password, $email);
-    if($result == false)
+    $error = $db->insertUser($username, $password, $email);
+    if($error == false)
         return "Registration failed <br>";
     
     $_SESSION['username'] = $username;
     $_SESSION['role'] = "NORMAL";
 
-    return $result;
+    return $error;
 }
 
-function checkInput($username, $password){
-    $result ="";
-    $UserCrit = "/^[A-Za-z0-9_]{5,18}$/";
-    $PasswCrit = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
-    if(!preg_match($UserCrit,$username))
-        $result= $result."The inserted username is wrong <br>";
-    if(!preg_match($PasswCrit,$password))
-        $result= $result."The password insrted is wrong <br>";
+/**
+ *  Applies regex patterns to the input fields.
+ * 
+ * @return string error message if validation fails, empty string otherwise.
+ */
+function checkInput($username, $password, $email){
+    $error ="";
 
-    return $result;
+    $userCrit = "/^[A-Za-z0-9_]{5,18}$/";
+    $passwCrit = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
+    $emailCrit ="/^[^@\s]+@[^@\s]+\.[^@\s]+$/";
+
+    if(!preg_match($userCrit,$username))
+        $error= $error."The username provided is not valid <br>";
+
+    if(!preg_match($passwCrit,$password))
+        $error= $error."The password provided is not valid <br>";
+
+    if(!preg_match($emailCrit, $email))
+        $error= $error."The email provided is not valid <br>";
+
+
+    return $error;
 }
 
+/**
+ * Authenticates the user based on the request type.
+ * 
+ * @return string error message if authentication fails, empty string otherwise.
+ */
 function authenticate(){
     
-$msg = "";
+    $error = "";
     if($_POST["TYPE"] == "Register"){
-        $msg = register(); 
+        $error = register(); 
     }
     elseif($_POST["TYPE"] == "Login"){
-        $msg = login();
+        $error = login();
     }
     else{
-        $msg = "Invalid request";
+        $error = "Invalid request";
     }
     
 
-    return $msg;
+    return $error;
 }
 
 ?>

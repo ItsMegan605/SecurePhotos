@@ -4,17 +4,18 @@
 
     start_secure_session();
 
-    if(isset($_SESSION["username"])){
+    
+    if(isset($_SESSION["username"])){ // user is already logged in, and is redirected to main page
         header("Location: ./php/pages/main_menu.php");
         exit;
     }
 
-    $msg = "";
+    $error = "";
     if(isset($_POST["TYPE"])){
         
-        $msg = authenticate();
+        $error = authenticate();
 
-        if($msg === ""){
+        if($error === ""){
             header("Location: ./php/pages/main_menu.php");
             exit;
         }
@@ -51,7 +52,7 @@
             
             <label id="label-email" for="email" hidden>Email:</label>
             <input id="email" name="email" type="email"
-            pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+            pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"
             hidden placeholder="gianni@pancakes.com">
 
             <label for="password">Password:</label>
@@ -60,7 +61,7 @@
             
             <label id="label-retry" for="retry_password" hidden>Repeat Password:</label>
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
-            <input id="retry_password" name="retry_password" type="password"  hidden placeholder="...">
+            <input id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
             
             <input type="hidden" value="ANTI xss" required>
 
@@ -75,16 +76,12 @@
         <p id="auth-hint" class="auth-hint">Do not have an account? Register now!</p>
         <button id ="change-button"> Register </button>
         <?php 
-            $msg = "";
-            if($msg !== ""){
-                echo "<p style=\"color: red; font-size: 18px; text-align: center;\">" . $msg . "</p>";
+            if($error !== ""){
+                echo "<p id=\"error-mess\" style=\"color: red; font-size: 18px; text-align: center;\">" . $error . "</p>";
+                $error = "";
             }
         ?>        
     </div>
 </body>
 </html>
-
-
-
-    
 

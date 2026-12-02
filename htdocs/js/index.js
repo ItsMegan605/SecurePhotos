@@ -7,6 +7,7 @@ const hints = ["Already have an account? Login now!", "Do not have an account? R
 const button_values = ["Register" ,"Login"];
     
 let form = null;
+let username = null;
 let email = null;
 let password = null;
 let retry_password = null;
@@ -31,14 +32,40 @@ function checkPasswordsAreEqual(){
         retry_password.setCustomValidity("");
 }
 
+function checkAllValidities(elements){
+    let valid = true;
+
+    for(let elem of elements){
+        valid = valid && elem.checkValidity();
+    }
+
+    return valid;
+}
+
+
+function checkInputs(){
+
+    checkPasswordPattern();
+    checkPasswordsAreEqual();
+
+    const submitBtn = document.getElementById("submit");
+
+    const elements = (current_mode === LOGIN_MODE) ? [username, password] : [username, email, password, retry_password];
+    
+    submitBtn.disabled = !checkAllValidities(elements);
+
+}
+
 function hide_elem(elem){
     elem.value = "";
     elem.hidden = true;
+    elem.disabled = true;
     elem.required = false;
 }
 
 function show_elem(elem){
     elem.hidden = false;
+    elem.disabled = false;
     elem.required = true;
 }
 
@@ -54,24 +81,29 @@ function changeMode(){
 
     const submitBtn = document.getElementById("submit");
     submitBtn.value = button_values[next_mode];
+    submitBtn.disabled = true;
 
     const email_label = document.getElementById("label-email");
     const retry_label = document.getElementById("label-retry");
+
+    const elements = [email_label, email, retry_label, retry_password];
     
-    if(next_mode == LOGIN_MODE){ // FARE UN BEL FOR
-        hide_elem(email_label);
-        hide_elem(email);
-        hide_elem(retry_label);
-        hide_elem(retry_password);
+    if(next_mode == LOGIN_MODE){
+        elements.forEach(elem => hide_elem(elem));
     }else{
-        show_elem(email_label);
-        show_elem(email);
-        show_elem(retry_password);
-        show_elem(retry_label);
+        elements.forEach(elem => show_elem(elem));
     }
 
     username.value="";
     password.value="";
+
+    const error_mess = document.getElementById("error-mess");
+
+    if(error_mess){
+        const div = document.getElementById("form-background");
+        div.removeChild(error_mess);
+    }
+
 
     current_mode = next_mode;
 }
@@ -99,17 +131,24 @@ function initialize(){
 
     form = document.getElementById("auth_form")
 
+    username = document.getElementById("username");
     email = document.getElementById("email");
     password = document.getElementById("password");
     retry_password = document.getElementById("retry_password");
 
+
     let changeBtn = document.getElementById("change-button");
     changeBtn.addEventListener("click", changeMode);
     
-    // Equality password check
-    password.addEventListener("input", checkPasswordPattern);
-    password.addEventListener("input", checkPasswordsAreEqual);
-    retry_password.addEventListener("input", checkPasswordsAreEqual);
+    username.addEventListener("input", checkInputs);
+    email.addEventListener("input", checkInputs);
+    password.addEventListener("input", checkInputs);
+    retry_password.addEventListener("input", checkInputs);
+
+    const submitBtn = document.getElementById("submit");
+    submitBtn.disabled = true;
+
+    checkInputs(); 
     /*
     password.addEventListener("input", merda);
     userField.addEventListener("input", merda);
