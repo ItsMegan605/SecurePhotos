@@ -1,11 +1,19 @@
 "use strict";
 
+const REGISTER_MODE = 0;
+const LOGIN_MODE = 1;
+
+const hints = ["Already have an account? Login now!", "Do not have an account? Register now!"];
+const button_values = ["Register" ,"Login"];
+    
 let form = null;
+let email = null;
 let password = null;
 let retry_password = null;
 
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
+let current_mode = LOGIN_MODE;
 
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
 
 
 function checkPasswordPattern() {
@@ -16,7 +24,6 @@ function checkPasswordPattern() {
 }
 
 
-
 function checkPasswordsAreEqual(){
     if(password.value.localeCompare(retry_password.value)){
         retry_password.setCustomValidity("Passwords do not match.");
@@ -24,36 +31,90 @@ function checkPasswordsAreEqual(){
         retry_password.setCustomValidity("");
 }
 
+function hide_elem(elem){
+    elem.value = "";
+    elem.hidden = true;
+    elem.required = false;
+}
+
+function show_elem(elem){
+    elem.hidden = false;
+    elem.required = true;
+}
+
+function changeMode(){
+
+    const next_mode = (current_mode + 1) % 2;   // 0 -> 1, 1 -> 0
+
+    const hint = document.getElementById("auth-hint");
+    hint.textContent = hints[next_mode];
+    
+    const changeBtn = document.getElementById("change-button");
+    changeBtn.textContent = button_values[current_mode];
+
+    const submitBtn = document.getElementById("submit");
+    submitBtn.value = button_values[next_mode];
+
+    const email_label = document.getElementById("label-email");
+    const retry_label = document.getElementById("label-retry");
+    
+    if(next_mode == LOGIN_MODE){ // FARE UN BEL FOR
+        hide_elem(email_label);
+        hide_elem(email);
+        hide_elem(retry_label);
+        hide_elem(retry_password);
+    }else{
+        show_elem(email_label);
+        show_elem(email);
+        show_elem(retry_password);
+        show_elem(retry_label);
+    }
+
+    username.value="";
+    password.value="";
+
+    current_mode = next_mode;
+}
+
+
+/*
 let userField;
 let mailField;
 let bar;
 let label;
 let hintsEl;
 let submitBtn;
-
+*/
 
 function initialize(){
 
+    /* 
     userField = document.getElementById("username");
     mailField = document.getElementById("email");
     bar       = document.getElementById("strengthBar");
     label     = document.getElementById("strengthLabel");
     hintsEl   = document.getElementById("hints");
     submitBtn = document.getElementById("submit");
+    */
 
     form = document.getElementById("auth_form")
 
+    email = document.getElementById("email");
     password = document.getElementById("password");
     retry_password = document.getElementById("retry_password");
 
+    let changeBtn = document.getElementById("change-button");
+    changeBtn.addEventListener("click", changeMode);
+    
+    // Equality password check
     password.addEventListener("input", checkPasswordPattern);
     password.addEventListener("input", checkPasswordsAreEqual);
     retry_password.addEventListener("input", checkPasswordsAreEqual);
-
+    /*
     password.addEventListener("input", merda);
-    // rivaluta anche se cambiano username/email (incide sullo score)
     userField.addEventListener("input", merda);
     mailField.addEventListener("input", merda);
+    */
 
 }
 
@@ -61,11 +122,11 @@ function initialize(){
 document.addEventListener("DOMContentLoaded", initialize);
 
 
-/* PARTE SCHIFOSA SLIDER */
+/* PARTE SCHIFOSA SLIDER 
 
 const { zxcvbn, zxcvbnOptions } = zxcvbnts.core;
 /*const common = zxcvbntsLanguageCommon;
-const english = zxcvbntsLanguageEn;*/
+const english = zxcvbntsLanguageEn;
 
 const common  = zxcvbnts['language-common'];
 const english = zxcvbnts['language-en'];
@@ -105,10 +166,10 @@ function merda() {
 
     // score 0..4
     bar.value = result.score;
-    const labels = ["Molto debole", "Debole", "Discreta", "Buona", "Forte"];
+    const labels = ["Very weak", "Weak", "Discrete", "Good", "Strong"];
     label.textContent = labels[result.score];
 
-    // hint sui difetti
+    //TODO: togleire, hint sui difetti
     hintsEl.innerHTML = "";
     if (result.feedback.warning) {
         const li = document.createElement("li");
@@ -124,6 +185,6 @@ function merda() {
     // abilita il submit solo sopra la soglia
     submitBtn.disabled = result.score < MIN_SCORE;
 }
-
+*/
 
 

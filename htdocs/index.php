@@ -1,5 +1,25 @@
 <?php 
-echo "ciao da PHP";
+    require_once "./php/auth/auth.php";
+    require_once "./php/session/session_utilities.php";
+
+    start_secure_session();
+
+    if(isset($_SESSION["username"])){
+        header("Location: ./php/pages/main_menu.php");
+        exit;
+    }
+
+    $msg = "";
+    if(isset($_POST["TYPE"])){
+        
+        $msg = authenticate();
+
+        if($msg === ""){
+            header("Location: ./php/pages/main_menu.php");
+            exit;
+        }
+    }
+
 ?> 
 
 <!DOCTYPE html>
@@ -18,40 +38,49 @@ echo "ciao da PHP";
 </head>
 <body>
     <h1>
-    <img src="logo.png" alt="SecurePhotos" class="logo">
+    <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h2>Welcome to our beautiful website</h2>
     <h3>Login in to our service</h3>
 
     <div id="form-background">
-        <form id="auth_form" action="./php/auth/register.php" method="POST">
+        <form id="auth_form" action="index.php" method="POST">
             <!-- AGGIUNGERE INPUT NASCOSTO PER PREVENIRE DRIVE BY -->
             <label for="username">Username:</label>
             <input id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" required placeholder="Gianni">
             
-            <label for="email">Email:</label>
+            <label id="label-email" for="email" hidden>Email:</label>
             <input id="email" name="email" type="email"
             pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-            required placeholder="gianni@pancakes.com">
+            hidden placeholder="gianni@pancakes.com">
 
             <label for="password">Password:</label>
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
             <input id="password" name="password" type="password"  required placeholder="SecurePassword1!">
             
-            <label for="retry_password">Ripeti Password:</label>
+            <label id="label-retry" for="retry_password" hidden>Repeat Password:</label>
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
-            <input id="retry_password" name="retry_password" type="password"  required placeholder="...">
+            <input id="retry_password" name="retry_password" type="password"  hidden placeholder="...">
             
-            <!-- VALUTARE SE TENERE O MENO, BARRA STRENGTH PASSWORD -->
+            <input type="hidden" value="ANTI xss" required>
+
+            <!-- VALUTARE SE TENERE O MENO, BARRA STRENGTH PASSWORD
             <meter id="strengthBar" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>
             <span id="strengthLabel"></span>
             <ul id="hints"></ul>
+            -->
 
-            <input type="submit" id="submit" value="Register">
+            <input type="submit" id="submit" name="TYPE" value="Login">
         </form>
+        <p id="auth-hint" class="auth-hint">Do not have an account? Register now!</p>
+        <button id ="change-button"> Register </button>
+        <?php 
+            $msg = "";
+            if($msg !== ""){
+                echo "<p style=\"color: red; font-size: 18px; text-align: center;\">" . $msg . "</p>";
+            }
+        ?>        
     </div>
-
-
 </body>
 </html>
 

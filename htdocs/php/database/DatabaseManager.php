@@ -25,13 +25,11 @@ class DatabaseManager {
         
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
-            http_response_code(500); 
-            // invia risposta
-            exit();
+            return null;
         }
 
         $rows = mysqli_stmt_get_result($query);
-        $result = mysqli_fetch_all($rows, MYSQLI_ASSOC);
+        $result = mysqli_fetch_assoc($rows);
 
         mysqli_stmt_close($query);
 
@@ -46,14 +44,12 @@ class DatabaseManager {
 
         mysqli_stmt_bind_param($query,"sss", $username, $hashed_password, $email);
 
-        if(!mysqli_stmt_execute($query)){
-            mysqli_stmt_close($query);
-            http_response_code(500); 
-            // invia risposta
-            exit();
-        }
+        $response_ok = mysqli_stmt_execute($query);
 
         mysqli_stmt_close($query);
+
+        return $response_ok;
+        
     }
 
     public function __destruct(){
