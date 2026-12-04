@@ -10,18 +10,21 @@ echo "aagggiungere controllo se sei admin!";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../../css/admin.css">
+    <link rel="stylesheet" href="../../css/admin.css"> <!-- questo controllare perchè logout è uguale-->
+    <link rel="stylesheet" href="../../css/style.css">
     <title>Admin Panel</title>
 </head>
 <body>
-    <div id ="form-background">
+    <div id ="page-background">
     <h1>
         <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
+    <h1>Admin Dashboard</h1>
+        <div class = "profile-info">
+        <p class= "user-details" >Promote/demote a user</p>
+    </div>
     
-    
-    
-    <a href="../auth/logout.php" class="logout">Logout from the service
-
+    <a href="../auth/logout.php" class="logout">Logout from the service </a>
+    </div>
 </body>
 </html>
