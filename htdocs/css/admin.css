@@ -1,0 +1,13 @@
+.logout{
+    background-color: #D32F2F;
+    display: block;
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: black;
+    border: none;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}

@@ -38,7 +38,7 @@ class DatabaseManager {
 
     public function insertUser($username, $password, $email){  // aggiungere log
         
-        $query = mysqli_prepare($this->connection,"INSERT INTO users (username, password, email, role) VALUES (?,?,?, 'USER')");
+        $query = mysqli_prepare($this->connection,"INSERT INTO users (username, password, email) VALUES (?,?,?)");
         
         $hashed_password =  password_hash($password, PASSWORD_ARGON2ID);
 

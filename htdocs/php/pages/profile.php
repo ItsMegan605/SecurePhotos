@@ -1,0 +1,46 @@
+<?php
+
+require "../utility/session_utilities.php";
+
+start_secure_session();
+
+if(!isset($_SESSION["username"])){
+    header("Location: /index.php");
+    exit;
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile page</title>
+    <link rel="stylesheet" href="../../css/style.css">    
+    <link rel="stylesheet" href="../../css/profile.css">    
+</head>
+
+<body>
+
+    <div id ="page-background">
+    <h1>
+        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+    </h1>
+    <h1>Profile Page</h1>
+
+    <div class = "profile-info">
+        <p class= "user-details" >USERNAME: <?php echo htmlspecialchars($_SESSION["username"]);  ?></p>
+        <p class= "user-details" >EMAIL: <?php echo htmlspecialchars("PLACEHOLDER");  ?></p>       <!-- Gestire la mail -->
+        <p class= "user-details" >ROLE: <?php echo htmlspecialchars($_SESSION["role"]); ?></p>
+    </div>
+
+
+    <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
+
+   </div>
+
+</body>
+
+</html>

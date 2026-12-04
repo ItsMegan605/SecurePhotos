@@ -1,0 +1,40 @@
+<?php
+
+require "../utility/session_utilities.php";
+
+start_secure_session();
+
+if(!isset($_SESSION["username"])){
+    header("Location: /index.php");
+    exit;
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Photo</title>
+    <link rel="stylesheet" href="../../css/style.css">    
+</head>
+
+<body>
+
+    <div id ="page-background">
+    <h1>
+        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+    </h1>
+    <h1>Upload Photo</h1>
+
+
+
+    <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
+
+   </div>
+
+</body>
+
+</html>

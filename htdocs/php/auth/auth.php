@@ -48,14 +48,14 @@ function register(){
         return $check;
     }
     
-    $error = $db->insertUser($username, $password, $email);
-    if($error == false)
+    $inserted = $db->insertUser($username, $password, $email);
+    if($inserted == false)
         return "Registration failed <br>";
     
     $_SESSION['username'] = $username;
     $_SESSION['role'] = "NORMAL";
 
-    return $error;
+    return "";
 }
 
 /**

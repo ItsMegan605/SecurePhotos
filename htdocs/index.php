@@ -12,10 +12,11 @@
     }
 
     $error = "";
-    if( isset($_POST["TYPE"]) && csrf_tokens_are_present()){
 
-        if(csrf_tokens_are_equals()){
-            $error = authenticate();
+    if(isset($_POST["TYPE"]) && csrf_tokens_are_present()){
+
+        if(csrf_tokens_are_equals()){ // aggiungere log!
+            $error = authenticate(); // aggiungere log!
         }else 
             $error = "Authentication error";
 
@@ -24,7 +25,8 @@
             header("Location: ./php/pages/main_menu.php");
             exit;
         }
-    }
+
+    }   
 
     generate_csrf_token();
 
@@ -45,13 +47,14 @@
     <script src="js/index.js"></script>
 </head>
 <body>
+    <div id="page-background">
     <h1>
-    <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h2>Welcome to our beautiful website</h2>
     <h3>Login in to our service</h3>
 
-    <div id="form-background">
+    
         <form id="auth_form" action="index.php" method="POST">
             <!-- AGGIUNGERE INPUT NASCOSTO PER PREVENIRE DRIVE BY -->
             <label for="username">Username:</label>
@@ -78,16 +81,28 @@
             <ul id="hints"></ul>
             -->
 
-            <input type="submit" id="submit" name="TYPE" value="Login">
+            <button type="submit" id="submit" name="TYPE" value="Login">Login</button>
         </form>
-        <p id="auth-hint" class="auth-hint">Do not have an account? Register now!</p>
-        <button id ="change-button"> Register </button>
+
+        <button>Recupera account</button>
+        
+        <div id="mode-container">
+            <p id="auth-hint">Do not have an account?</p>
+            <button id ="change-button">Register now</button>
+        </div>
+        
         <?php 
-            if($error !== ""){
+            if($error !== ""){ // all the possible error strings are constant strings
                 echo "<p id=\"error-mess\" style=\"color: red; font-size: 18px; text-align: center;\">" . $error . "</p>";
                 $error = "";
             }
-        ?>        
+        ?> 
+        
+        <p id="last_mode" hidden><?php 
+            if(isset($_POST["TYPE"]) && $_POST["TYPE"] == "Register")
+                echo "Register";
+        ?></p>
+
     </div>
 </body>
 </html>

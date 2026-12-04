@@ -2,6 +2,8 @@
 
 const SESSION_TIMEOUT = 600;  // 10 minutes
 
+// aggiungere impostazioni apache che levano override dlele impostazioni con .htaccess 
+
 function create_secure_header(){
     header("Content-Security-Policy: script-src 'self'; frame-ancestors 'none'");
     header("X-XSS-Protection: 1; mode=block");

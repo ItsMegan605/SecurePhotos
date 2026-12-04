@@ -3,7 +3,7 @@
 const REGISTER_MODE = 0;
 const LOGIN_MODE = 1;
 
-const hints = ["Already have an account? Login now!", "Do not have an account? Register now!"];
+const hints = ["Already have an account?", "Do not have an account?"];
 const button_values = ["Register" ,"Login"];
     
 let form = null;
@@ -77,10 +77,11 @@ function changeMode(){
     hint.textContent = hints[next_mode];
     
     const changeBtn = document.getElementById("change-button");
-    changeBtn.textContent = button_values[current_mode];
+    changeBtn.textContent = button_values[current_mode] + " now";
 
     const submitBtn = document.getElementById("submit");
     submitBtn.value = button_values[next_mode];
+    submitBtn.textContent = button_values[next_mode];
     submitBtn.disabled = true;
 
     const email_label = document.getElementById("label-email");
@@ -98,11 +99,13 @@ function changeMode(){
     password.value="";
 
     const error_mess = document.getElementById("error-mess");
+    const last_mode = document.getElementById("last_mode");
 
-    if(error_mess){
-        const div = document.getElementById("form-background");
+    if(error_mess && last_mode.textContent != "Register"){
+        const div = document.getElementById("page-background");
         div.removeChild(error_mess);
     }
+    last_mode.textContent = "";
 
 
     current_mode = next_mode;
@@ -155,6 +158,9 @@ function initialize(){
     mailField.addEventListener("input", merda);
     */
 
+    let last_mode = document.getElementById("last_mode");
+    if(last_mode.textContent == "Register")
+        changeMode();
 }
 
 

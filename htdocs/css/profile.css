@@ -1,0 +1,14 @@
+
+.profile-info {
+    background-color: #ded2f6;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 4px 16px;
+}
+
+.user-details {
+    color: #6C3FC5;
+    font-size: 1em;
+    margin: 8px 0;
+}
+
