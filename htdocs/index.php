@@ -57,21 +57,21 @@
     
         <form id="auth_form" action="index.php" method="POST">
             <!-- AGGIUNGERE INPUT NASCOSTO PER PREVENIRE DRIVE BY -->
-            <label for="username">Username:</label>
-            <input id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" required placeholder="Gianni">
+            <label class= "info-label" for="username">Username:</label>
+            <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" required placeholder="Gianni">
             
-            <label id="label-email" for="email" hidden>Email:</label>
-            <input id="email" name="email" type="email"
+            <label class= "info-label" id="label-email" for="email" hidden>Email:</label>
+            <input class="placeholder" id="email" name="email" type="email"
             pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"
             hidden placeholder="gianni@pancakes.com">
 
-            <label for="password">Password:</label>
+            <label class= "info-label" for="password">Password:</label>
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
-            <input id="password" name="password" type="password"  required placeholder="SecurePassword1!">
+            <input class="placeholder"id="password" name="password" type="password"  required placeholder="SecurePassword1!">
             
-            <label id="label-retry" for="retry_password" hidden>Repeat Password:</label>
+            <label class= "info-label" id="label-retry" for="retry_password" hidden>Repeat Password:</label>
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
-            <input id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
+            <input class="placeholder" id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
             
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($_SESSION['anti_csrf_token'], ENT_QUOTES) ?>" required>
 

@@ -15,6 +15,10 @@
     width: 40%;
 
 }
+.logout:hover {
+    background-color: #B71C1C;
+    transform: translateY(-2px);
+}
 
 .welcome {
     color: #6C3FC5;
