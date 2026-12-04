@@ -1,6 +1,14 @@
 <?php
 
-echo "aagggiungere controllo se sei admin!";
+    require_once "../utility/session_utilities.php";
+    require_once "../utility/role_utilities.php";
+
+    start_secure_session();
+
+    if(!has_role("ADMIN")){
+        header("Location: /index.php");
+        exit;
+    }
 
 ?>
 

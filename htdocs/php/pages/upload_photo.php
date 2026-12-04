@@ -1,10 +1,11 @@
 <?php
 
-require "../utility/session_utilities.php";
+require_once "../utility/session_utilities.php";
+require_once "../utility/role_utilities.php";
 
 start_secure_session();
 
-if(!isset($_SESSION["username"])){
+if(!is_authenticated()){
     header("Location: /index.php");
     exit;
 }

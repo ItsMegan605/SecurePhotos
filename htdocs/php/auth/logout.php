@@ -1,5 +1,5 @@
 <?php 
-require "../utility/session_utilities.php";
+require_once "../utility/session_utilities.php";
 
 start_secure_session();
 

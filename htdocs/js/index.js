@@ -112,25 +112,9 @@ function changeMode(){
 }
 
 
-/*
-let userField;
-let mailField;
-let bar;
-let label;
-let hintsEl;
-let submitBtn;
-*/
 
 function initialize(){
 
-    /* 
-    userField = document.getElementById("username");
-    mailField = document.getElementById("email");
-    bar       = document.getElementById("strengthBar");
-    label     = document.getElementById("strengthLabel");
-    hintsEl   = document.getElementById("hints");
-    submitBtn = document.getElementById("submit");
-    */
 
     form = document.getElementById("auth_form")
 
@@ -152,11 +136,7 @@ function initialize(){
     submitBtn.disabled = true;
 
     checkInputs(); 
-    /*
-    password.addEventListener("input", merda);
-    userField.addEventListener("input", merda);
-    mailField.addEventListener("input", merda);
-    */
+
 
     let last_mode = document.getElementById("last_mode");
     if(last_mode.textContent == "Register")
@@ -165,71 +145,5 @@ function initialize(){
 
 
 document.addEventListener("DOMContentLoaded", initialize);
-
-
-/* PARTE SCHIFOSA SLIDER 
-
-const { zxcvbn, zxcvbnOptions } = zxcvbnts.core;
-/*const common = zxcvbntsLanguageCommon;
-const english = zxcvbntsLanguageEn;
-
-const common  = zxcvbnts['language-common'];
-const english = zxcvbnts['language-en'];
-
-
-zxcvbnOptions.setOptions({
-    dictionary: {
-        ...common.dictionary,
-        ...english.dictionary,
-    },
-    graphs: common.adjacencyGraphs,
-    translations: english.translations, 
-});
-
-// 2) VALUTAZIONE IN TEMPO REALE
-
-
-const MIN_SCORE = 3; // soglia minima richiesta per registrarsi
-
-function merda() {
-    //const password = password.value;
-
-    const pwd = password.value;
-
-    if (pwd === "") {
-        bar.value = 0;
-        label.textContent = "";
-        hintsEl.innerHTML = "";
-        submitBtn.disabled = true;
-        return;
-    }
-
-    // userInputs: la password non deve assomigliare a questi valori
-    const userInputs = [userField.value, mailField.value].filter(Boolean);
-
-    const result = zxcvbn(pwd, userInputs);
-
-    // score 0..4
-    bar.value = result.score;
-    const labels = ["Very weak", "Weak", "Discrete", "Good", "Strong"];
-    label.textContent = labels[result.score];
-
-    //TODO: togleire, hint sui difetti
-    hintsEl.innerHTML = "";
-    if (result.feedback.warning) {
-        const li = document.createElement("li");
-        li.innerHTML = "<b>" + result.feedback.warning + "</b>";
-        hintsEl.appendChild(li);
-    }
-    result.feedback.suggestions.forEach(s => {
-        const li = document.createElement("li");
-        li.textContent = s;
-        hintsEl.appendChild(li);
-    });
-
-    // abilita il submit solo sopra la soglia
-    submitBtn.disabled = result.score < MIN_SCORE;
-}
-*/
 
 
