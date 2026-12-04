@@ -12,8 +12,8 @@ function login(){
 
     $db = new DatabaseManager(); 
     
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = $_POST['username'] ?? "";
+    $password = $_POST['password'] ?? "";
     
     $user = $db->getUser($username);
 
@@ -39,9 +39,9 @@ function register(){
 
     $db = new DatabaseManager(); 
     
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-    $email = $_POST['email'];
+    $username = $_POST['username'] ?? "";
+    $password = $_POST['password'] ?? "";
+    $email = $_POST['email'] ?? "";
 
     $check = checkInput($username, $password, $email);
     if($check != ""){

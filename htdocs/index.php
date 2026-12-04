@@ -1,6 +1,7 @@
 <?php 
     require_once "./php/auth/auth.php";
-    require_once "./php/session/session_utilities.php";
+    require_once "./php/utility/session_utilities.php";
+    require_once "./php/utility/token_utilities.php";
 
     start_secure_session();
 
@@ -11,15 +12,21 @@
     }
 
     $error = "";
-    if(isset($_POST["TYPE"])){
-        
-        $error = authenticate();
+    if( isset($_POST["TYPE"]) && csrf_tokens_are_present()){
+
+        if(csrf_tokens_are_equals()){
+            $error = authenticate();
+        }else 
+            $error = "Authentication error";
 
         if($error === ""){
+            unset_csrf_token();
             header("Location: ./php/pages/main_menu.php");
             exit;
         }
     }
+
+    generate_csrf_token();
 
 ?> 
 
@@ -31,10 +38,10 @@
     <title>Secure Photos</title>
     <link rel="stylesheet" href="css/style.css">
     
-    <script src="https://cdn.jsdelivr.net/npm/@zxcvbn-ts/core@3/dist/zxcvbn-ts.js"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/@zxcvbn-ts/core@3/dist/zxcvbn-ts.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@zxcvbn-ts/language-common@3/dist/zxcvbn-ts.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@zxcvbn-ts/language-en@3/dist/zxcvbn-ts.js"></script>
-    
+    -->
     <script src="js/index.js"></script>
 </head>
 <body>
@@ -63,7 +70,7 @@
             <!-- CONTROLLARE REGEXP, METTERE VALUTATORE FORZA PASSWIORD -->
             <input id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
             
-            <input type="hidden" value="ANTI xss" required>
+            <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($_SESSION['anti_csrf_token'], ENT_QUOTES) ?>" required>
 
             <!-- VALUTARE SE TENERE O MENO, BARRA STRENGTH PASSWORD
             <meter id="strengthBar" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>
