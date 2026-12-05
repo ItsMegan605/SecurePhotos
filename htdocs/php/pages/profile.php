@@ -33,7 +33,7 @@ if(!is_authenticated()){
 
     <div class = "profile-info">
         <p class= "user-details" >USERNAME: <?php echo htmlspecialchars($_SESSION["username"]);  ?></p>
-        <p class= "user-details" >EMAIL: <?php echo htmlspecialchars("PLACEHOLDER");  ?></p>       <!-- Gestire la mail -->
+        <p class= "user-details" >EMAIL: <?php echo htmlspecialchars($_SESSION["email"]);  ?></p>       <!-- Gestire la mail -->
         <p class= "user-details" >ROLE: <?php echo htmlspecialchars($_SESSION["role"]); ?></p>
     </div>
 

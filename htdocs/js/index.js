@@ -146,4 +146,31 @@ function initialize(){
 
 document.addEventListener("DOMContentLoaded", initialize);
 
+/*
+// true  -> la password NON contiene frammenti dello username/email (ok)
+// false -> trovata una sottostringa di >=3 caratteri in comune (debole)
+function passwordHasNoIdentifierFragment(passwordValue, usernameValue, emailValue) {
+    const MIN_LEN = 3;
 
+    const password = passwordValue.toLowerCase();
+
+    // sorgenti da controllare: username + parte locale dell'email (prima della @)
+    const sources = [];
+    if (usernameValue) sources.push(usernameValue.toLowerCase());
+    if (emailValue) {
+        const localPart = emailValue.split("@")[0];
+        if (localPart) sources.push(localPart.toLowerCase());
+    }
+
+    for (const source of sources) {
+        // finestra scorrevole di lunghezza MIN_LEN
+        for (let i = 0; i + MIN_LEN <= source.length; i++) {
+            const fragment = source.substring(i, i + MIN_LEN);
+            if (password.includes(fragment)) {
+                return false; // trovato un frammento in comune
+            }
+        }
+    }
+
+    return true; // nessun frammento in comune
+}*/

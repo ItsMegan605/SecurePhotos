@@ -24,6 +24,7 @@
 
         if($error === ""){
             unset_csrf_token();
+            session_regenerate_id(true);
             header("Location: ./php/pages/main_menu.php");
             exit;
         }

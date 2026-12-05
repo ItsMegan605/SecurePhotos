@@ -6,7 +6,8 @@
     start_secure_session();
 
     if(!has_role("ADMIN")){
-        header("Location: /index.php");
+        http_response_code(403);
+        include "../error/error.php";
         exit;
     }
 

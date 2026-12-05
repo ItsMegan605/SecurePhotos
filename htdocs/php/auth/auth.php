@@ -22,9 +22,10 @@ function login(){
 
     $hash = $user['password'];
     if(!password_verify($_POST["password"], $hash))
-        return "Login failed <br>";
+        return "Login failed";
 
     $_SESSION['username'] = $username;
+    $_SESSION['email'] = $user['email'];
     $_SESSION['role'] = $user['role'];
 
     return "";
@@ -50,9 +51,10 @@ function register(){
     
     $inserted = $db->insertUser($username, $password, $email);
     if($inserted == false)
-        return "Registration failed <br>";
+        return "Registration failed";
     
     $_SESSION['username'] = $username;
+    $_SESSION['email'] = $email;
     $_SESSION['role'] = "NORMAL";
 
     return "";
@@ -100,7 +102,6 @@ function authenticate(){
     else{
         $error = "Invalid request";
     }
-    
 
     return $error;
 }

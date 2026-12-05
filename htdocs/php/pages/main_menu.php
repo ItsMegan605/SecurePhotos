@@ -42,7 +42,7 @@ if(!is_authenticated()){
 
     <?php 
         if($_SESSION["role"] === "ADMIN"){
-            echo "<a href=\"../admin/admin.php\" class=\"click-action\">Admin Dashboard</a>";
+            echo "<a href=\"../admin/dashboard.php\" class=\"click-action\">Admin Dashboard</a>";
         }
     ?>
 
