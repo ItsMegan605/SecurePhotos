@@ -12,8 +12,6 @@ if(!is_authenticated()){
 
 ?>
 
-
-
 <!----------------- Web page ------------------>
 <!DOCTYPE html>
 <html lang="en">
@@ -41,7 +39,7 @@ if(!is_authenticated()){
     <a href="search_photo.php" class="click-action">Search Photo</a>
 
     <?php 
-        if($_SESSION["role"] === "ADMIN"){
+        if(has_role("ADMIN")){
             echo "<a href=\"../admin/dashboard.php\" class=\"click-action\">Admin Dashboard</a>";
         }
     ?>

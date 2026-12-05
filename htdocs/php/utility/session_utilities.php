@@ -26,13 +26,13 @@ function create_secure_header(){
 
 function update_last_access(){
     if(isset($_SESSION["last_access"]) && time() - $_SESSION["last_access"] > SESSION_TIMEOUT){
-        clear_session();
-        header("Location: ../../index.php");
-        exit;
+        session_unset();
+        session_regenerate_id(true);
     }
-    else
-        $_SESSION["last_access"] = time();
+    $_SESSION["last_access"] = time();
 }
+
+
 
 function start_secure_session(){
 

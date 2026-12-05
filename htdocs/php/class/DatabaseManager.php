@@ -1,6 +1,9 @@
 <?php
 
-require_once __DIR__ . '/DB_parameters.php';
+define('DBHOST', 'localhost');
+define('DBNAME', 'secure_photos_db');
+define('DBUSER', 'MES');
+define('DBPASS', 'MES');
 
 class DatabaseManager {
 
@@ -17,11 +20,11 @@ class DatabaseManager {
         }
     }
 
-    public function getUser(String $username){ // aggiungere log
+    public function getUser(String $email){ // aggiungere log
 
         
-        $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE username = ?");
-        mysqli_stmt_bind_param($query,"s", $username);
+        $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ?");
+        mysqli_stmt_bind_param($query,"s", $email);
         
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);

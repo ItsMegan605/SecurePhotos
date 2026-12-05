@@ -19,7 +19,10 @@ if(!is_authenticated()){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Photo</title>
-    <link rel="stylesheet" href="../../css/style.css">    
+    <link rel="stylesheet" href="../../css/style.css"> 
+    <link rel="stylesheet" href="../../css/photo.css">   
+    <script src="/js/upload_photo.js"></script>
+
 </head>
 
 <body>
@@ -30,11 +33,42 @@ if(!is_authenticated()){
     </h1>
     <h1>Upload Photo</h1>
 
+    <!-- Blocco upload immagine -->
+    <div class ="photo-background" id="upload-block">
 
+        <!-- Anteprima / placeholder -->
+        <img class="photo-preview" id="preview" src="/Assets/placeholder.png" alt="Image preview">
+
+        <!-- Nome file / messaggi -->
+        <p class="no-img" id="path">No image selected</p>
+        
+        <label class="info-label" for="privilege">Choose privilege:</label><br>
+        <select class="placeholder" name="privilege" id="privilege-level">            
+            <option value="NORMAL" selected>Normal</option>
+            <option value="PRIVILEGED">Privileged</option>
+        </select><br>
+
+        <label class="info-label" for="description">Image description (max 500 characters):</label><br>
+        <textarea class="placeholder" name="description" id="img-description" rows="5" maxlength="500"></textarea>
+        
+    </div>
+
+    <div id = "buttons-background">
+        <!-- Bottone "Scegli immagine": l'input file è nascosto e attivato dalla label -->
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif" hidden>
+        <label for="fileInput" class="click-action">Choose image</label>
+
+        <!-- Bottone invia: disabilitato finché l'immagine non è valida -->
+        <button type="button" id="send_file" disabled>Send Image</button>
+        <button type="button" class="remove" id="remove_image" disabled>Remove image</button>
+        <!-- Messaggio di risposta del server -->
+        <p id="server-message"></p>
+
+    </div>
 
     <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
 
-   </div>
+</div>
 
 </body>
 

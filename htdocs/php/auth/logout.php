@@ -15,6 +15,6 @@ session_start([
 
 clear_session();
 
-header("Location: ../../index.php"); // absolute
+header("Location: /index.php"); // absolute
 exit();
 ?>

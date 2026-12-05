@@ -50,7 +50,7 @@ function checkInputs(){
 
     const submitBtn = document.getElementById("submit");
 
-    const elements = (current_mode === LOGIN_MODE) ? [username, password] : [username, email, password, retry_password];
+    const elements = (current_mode === LOGIN_MODE) ? [email, password] : [username, email, password, retry_password];
     
     submitBtn.disabled = !checkAllValidities(elements);
 
@@ -84,10 +84,10 @@ function changeMode(){
     submitBtn.textContent = button_values[next_mode];
     submitBtn.disabled = true;
 
-    const email_label = document.getElementById("label-email");
+    const username_label = document.getElementById("label-username");
     const retry_label = document.getElementById("label-retry");
 
-    const elements = [email_label, email, retry_label, retry_password];
+    const elements = [username_label, username, retry_label, retry_password];
     
     if(next_mode == LOGIN_MODE){
         elements.forEach(elem => hide_elem(elem));

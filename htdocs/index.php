@@ -57,11 +57,11 @@
     
         <form id="auth_form" action="index.php" method="POST">
 
-            <label class= "info-label" for="username">Username:</label>
-            <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" required placeholder="Gianni">
+            <label class= "info-label" id="label-username" for="username" hidden >Username:</label>
+            <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" placeholder="Gianni" hidden>
             
-            <label class= "info-label" id="label-email" for="email" hidden>Email:</label>
-            <input class="placeholder" id="email" name="email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" hidden placeholder="gianni@pancakes.com">
+            <label class= "info-label"  for="email" >Email:</label>
+            <input class="placeholder" id="email" name="email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
 
             <!-- CONTROLLARE REGEXP -->
             <label class= "info-label" for="password">Password:</label>
@@ -72,10 +72,10 @@
             
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($_SESSION['anti_csrf_token'], ENT_QUOTES) ?>" required>
 
-            <button type="submit" id="submit" name="TYPE" value="Login">Login</button>
+            <button type="submit" id="submit" name="TYPE" value="Login" disabled>Login</button>
         </form>
 
-        <button>Recupera account</button>
+        <button>Recover account</button>
         
         <div id="mode-container">
             <p id="auth-hint">Do not have an account?</p>

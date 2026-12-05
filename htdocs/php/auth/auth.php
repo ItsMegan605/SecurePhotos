@@ -1,7 +1,6 @@
 <?php
 
-require_once "php/database/DatabaseManager.php";
-
+require_once __DIR__ . "/../class/DatabaseManager.php";
 /**
  * Authenticates an already existing user.
  * 
@@ -10,22 +9,25 @@ require_once "php/database/DatabaseManager.php";
 
 function login(){
 
+    if(!isset($_POST['email']) || !isset($_POST['password']))
+        return "Fields are missing";
+
     $db = new DatabaseManager(); 
     
-    $username = $_POST['username'] ?? "";
-    $password = $_POST['password'] ?? "";
+    $email = $_POST['email'];
+    $password = $_POST['password'];
     
-    $user = $db->getUser($username);
+    $user = $db->getUser($email);
 
     if($user == null)
-        return "Login failed <br>";
+        return "Login failed";
 
     $hash = $user['password'];
     if(!password_verify($_POST["password"], $hash))
         return "Login failed";
 
-    $_SESSION['username'] = $username;
-    $_SESSION['email'] = $user['email'];
+    $_SESSION['email'] = $email;
+    $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
 
     return "";
@@ -37,17 +39,19 @@ function login(){
  * @return string generic error message if user already exists or database fails, empty string otherwise.
  */
 function register(){
-
-    $db = new DatabaseManager(); 
     
-    $username = $_POST['username'] ?? "";
-    $password = $_POST['password'] ?? "";
-    $email = $_POST['email'] ?? "";
+    if(!isset($_POST['username']) || !isset($_POST['email']) || !isset($_POST['password']))
+        return "Fields are missing";
+
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+    $email = $_POST['email'];
 
     $check = checkInput($username, $password, $email);
-    if($check != ""){
+    if($check != "")
         return $check;
-    }
+
+    $db = new DatabaseManager(); 
     
     $inserted = $db->insertUser($username, $password, $email);
     if($inserted == false)
@@ -72,18 +76,23 @@ function checkInput($username, $password, $email){
     $passwCrit = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
     $emailCrit ="/^[^@\s]+@[^@\s]+\.[^@\s]+$/";
 
+    $prefix =  "The following fields are invalid: [ ";
+
     if(!preg_match($userCrit,$username))
-        $error= $error."The username provided is not valid <br>";
+        $error= $error."username ";
 
     if(!preg_match($passwCrit,$password))
-        $error= $error."The password provided is not valid <br>";
+        $error= $error."password ";
 
     if(!preg_match($emailCrit, $email))
-        $error= $error."The email provided is not valid <br>";
+        $error= $error."email ";
 
-
-    return $error;
+    if($error === ""){
+        return "";
+    }else
+        return $prefix . $error . "]";
 }
+
 
 /**
  * Authenticates the user based on the request type.

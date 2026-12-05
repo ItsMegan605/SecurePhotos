@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Creato il: Dic 02, 2026 alle 09:38
+-- Creato il: Dic 05, 2026 alle 16:32
 -- Versione del server: 5.7.28
 -- Versione PHP: 8.0.10
 
@@ -56,15 +56,10 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`username`, `password`, `email`, `role`) VALUES
-('Alberto', '$argon2id$v=19$m=65536,t=4,p=1$ZHlySEYyc3U1VkVGVFE1VQ$omPmIihrXrmjFxPTDAyBaitDMgEVffNdaDa9Pg2T6NM', 'Alberti@cool.com', 'USER'),
-('Awdawd', '$argon2id$v=19$m=65536,t=4,p=1$UWpmZXBsajBnendSQWJKVg$hDSuc9NEPWBC3ftaN5ZgO3NhUTCIOvSIiIK8kQR4yNA', 'awdawd@xn--dwad-uoa.ca', 'USER'),
-('AWDA_bruno', '$argon2id$v=19$m=65536,t=4,p=1$RktnTFNBOEYwcUpNVHZpLg$nx/FClf4HF/RLanj7L/HJr6niFSbLEVecMy0rxEfnx0', 'awdihawd@dda', 'USER'),
-('Formaggio', '$argon2id$v=19$m=65536,t=4,p=1$ZHNCMkxmWEFBTkMwV2w0Rg$ahhZ6xYc8GWVnzDS+xMW1Jj30BYHN6xdxUVql4hRWfk', 'formaggio@nice.com', 'USER'),
-('Giaanni', '$argon2id$v=19$m=65536,t=4,p=1$Z3ptM0F2c1Z3RmVuNWdKdw$ikyOtZwUE++uySJMDy7EUbUXZO1hC3G48AqmngqPY3s', 'Gianni@cool.com', 'USER'),
-('Gianni', '$argon2id$v=19$m=65536,t=4,p=1$RTFPWWNMSGouNTlydjUzVg$+MbpNpZ+OafEwNwX896Uu8lZ92iwr6QUQ2TfflxspMM', 'Gianni@cool.com', 'USER'),
-('Ifbastian', '$argon2id$v=19$m=65536,t=4,p=1$dGtjZm1HSC9rRmpKUWdSOQ$rNrrsXbJY75GwiA3tkw8KN6ElkZCQfFVnB35BFkLEKU', 'ifbastian@pisellino.com', 'USER'),
-('Megan', '$argon2id$v=19$m=65536,t=4,p=1$SVNmNS51Y2xjYkpUYWd1Yw$UyXPojXmwMOOetY2nbop2XO99L6u7tQnylBE2rCKvss', 'megan@pancakes.com', 'USER'),
-('Sebastiano', '$argon2id$v=19$m=65536,t=4,p=1$T01Eb0pYNUtBV044ZksxOQ$vZa/qrZLlYsX1z1mXdBjMLefgvfcfQTcjq021xymhW4', 'Alberti@cool.com', 'USER');
+('Eleonora', '$argon2id$v=19$m=65536,t=4,p=1$clFURmU2dEkyenVYN3pnbg$BBod1hEAEZyJOX+CleJ7YGBhLJoeFsRuDpm+8KSiHEc', 'e.sgorbini@studenti.unipi.it', 'NORMAL'),
+('AWDA_bruno', '$argon2id$v=19$m=65536,t=4,p=1$UUxuOGJ1WjdxYzh4U0M2eg$OwosLrN1KcVmIoqE4tu5G60I/VCDFBXAlEv971cwOZ8', 'massimo@pericolo.com', 'NORMAL'),
+('MeganGasa', '$argon2id$v=19$m=65536,t=4,p=1$Mk5vUmc5Nmdkd05IWlFycQ$DcZgFjocpjfNGnTAMWJ1QJ7YKi9plrFcyB9VoWJTP88', 'megan@for.c', 'NORMAL'),
+('Sebas', '$argon2id$v=19$m=65536,t=4,p=1$V1ZXcEpsdWpoMHV4YmlJYw$bt9Rew3isAuWKWTUMSzhwDTrSA3aeiLL4Nv90bg4fl4', 'seba@seba.com', 'ADMIN');
 
 --
 -- Indici per le tabelle scaricate
@@ -81,7 +76,8 @@ ALTER TABLE `images`
 -- Indici per le tabelle `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`username`);
+  ADD PRIMARY KEY (`email`),
+  ADD UNIQUE KEY `username` (`username`);
 
 --
 -- Limiti per le tabelle scaricate

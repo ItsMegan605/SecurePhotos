@@ -22,7 +22,7 @@
     <h1>
         <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
-    <h1>Main Menu</h1>
+    <h1>Error page</h1>
 
 
     <h2><?php
@@ -31,6 +31,6 @@
 
     <a href="../../index.php" class="click-action">Back to main menu</a>
 
-   </div>
+    </div>
 </body>
 </html>

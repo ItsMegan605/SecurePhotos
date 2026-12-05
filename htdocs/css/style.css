@@ -1,23 +1,27 @@
+/*base*/
 * {
     border-radius: 12px;
 }
 
 body {
     font-family: 'Trebuchet MS', Arial, sans-serif;
-    background-color: #EDE4FB;
     color: #2E1A47;
+    background: linear-gradient(135deg, #EDE4FB, #b29cd7);
     margin: 0;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
 }
+
 h1 {
-    font-family: 'Trebuchet MS', Arial, sans-serif;
-    font-weight: 700;
     font-size: 2.5em;
+}
+
+h1, h2, h3 {
     color: #6C3FC5;
 }
+
 .logo {
     display: block;
     width: 80%;
@@ -25,40 +29,80 @@ h1 {
     margin: 0 auto;
 }
 
-h2, h3 {
-    color: #6C3FC5; 
-}
+/*layout*/
 #page-background {
-    background-color: #FFF8DC;
-    padding: 20px;
-    margin: 20px;
-    border: #F6C445;
+    background-color: white;
     width: 100%;
     max-width: 400px;
-    text-align: center;
+    margin: 20px;
+    padding: 32px;
     box-sizing: border-box;
+    border-top: 6px solid #f1d58f;
+    box-shadow: 0 10px 30px rgba(100, 64, 173, 0.25);
+    text-align: center;
 }
+
 form {
     display: flex;
     flex-direction: column;
     gap: 8px;
     text-align: left;
 }
-button { 
-    background-color: #6C3FC5;
+
+/*bottoni*/
+button, .click-action {
+    box-sizing: border-box;
     display: block;
-    margin-bottom: 10px;
-    text-decoration: none;
-    color: white;
-    border: none;
+    width: 60%;
+    margin: 0 auto 8px;
     padding: 12px 20px;
+    border: none;
+    background-color: #6C3FC5;
+    color: white;
     font-size: 1rem;
     font-weight: bold;
+    text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.2s;
-    margin: 0 auto 8px;
-    width: 60%;
+    transition: 0.2s;
 }
+
+.click-action:hover, button:enabled:hover {
+    background-color: #55309E;
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px 2px rgba(85, 48, 158, 0.6);
+}
+
+#submit:disabled {
+    background-color: #b8b0c8;
+    color: #f4f0fa;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/*campi*/
+.placeholder {
+    background-color: white;
+    width: 170pt;
+    margin: 0 auto 16px;
+    padding: 10px 16px;
+    border: 1px solid #C9B8E8;
+}
+
+.info-label {
+    color: #6C3FC5;
+    margin: 8px 0;
+    text-align: center;
+}
+
+input:invalid {
+    background-color: #ffcccc;
+}
+
+input::placeholder {
+    color: #7D6A9E;
+}
+
+/*login-register*/
 #mode-container {
     display: flex;
     justify-content: center;
@@ -66,11 +110,13 @@ button {
     gap: 6px;
     margin: 12px 0;
 }
+
 #auth-hint {
     margin: 0;
     color: #6C3FC5;
     font-style: italic;
 }
+
 #change-button {
     background: none;
     color: #6C3FC5;
@@ -78,77 +124,7 @@ button {
     margin: 0;
     padding: 0;
 }
+
 #change-button:hover {
     text-decoration: underline;
-}
-#submit:disabled {
-    background-color: grey;
-}
-input:invalid{
-    background-color: #ffcccc;
-}
-input::placeholder {
-    color: #7D6A9E;
-}
-
-.click-action{
-
-    background-color: #6C3FC5;
-    display: block;
-    margin-bottom: 10px;
-    text-decoration: none;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    margin: 0 auto 8px;
-    width: 60%;
-
-}
-
-.placeholder {
-    background-color: #F5B5C0;
-    width: 170pt;
-    margin: 0 auto 16px;
-    padding: 4px 16px;
-}
-
-.info-label{
-    color: #6C3FC5;
-    font-size: 1em;
-    margin: 8px 0;
-    text-align: center;
-
-}
-
-/* sfondo sfumato */
-body {
-    background: linear-gradient(135deg, #EDE4FB, #b29cd7);
-}
-
-/* card bianca con ombra e bordo giallo in alto */
-#page-background {
-    background-color: white;
-    padding: 32px;
-    border-top: 6px solid #f1d58f;
-    box-shadow: 0 10px 30px rgba(100, 64, 173, 0.25);
-}
-
-/* i tasti si scuriscono e si sollevano al passaggio del mouse */
-.click-action, button {
-    transition: 0.2s;
-}
-.click-action:hover, button:enabled:hover {
-    background-color: #55309E;
-    transform: translateY(-2px);
-}
-
-/* campi bianchi con bordo lilla */
-.placeholder {
-    background-color: white;
-    border: 1px solid #C9B8E8;
-    padding: 10px 16px;
 }

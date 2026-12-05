@@ -30,8 +30,6 @@ if(!is_authenticated()){
     </h1>
     <h1>Search Photo</h1>
 
-
-
     <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
 
    </div>
