@@ -1,0 +1,1 @@
+This folder contains the code required for the PHPMailer class, and was downloaded as-is.
