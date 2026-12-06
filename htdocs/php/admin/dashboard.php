@@ -31,9 +31,15 @@
     </h1>
     <h1>Admin Dashboard</h1>
         <div class = "profile-info">
-        <p class= "user-details" >Promote/demote a user</p>
+        <label class= "user-details" >Promote/demote a user</label>
+    <div class="search-bar" role="search">
+    <label for="search-input" hidden>Search photos</label>
+    <input type="search" id="search-input" class="placeholder"placeholder="Search by user or description..." maxlength="100">
+    <button type="button" id="search-button">Search</button>
+    </div>
     </div>
     
+    <a href="../../index.php" class="click-action">Back to main menu</a>
     <a href="../auth/logout.php" class="logout">Logout from the service </a>
     </div>
 </body>

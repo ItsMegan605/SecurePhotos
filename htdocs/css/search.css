@@ -1,0 +1,122 @@
+/* pagina più larga per contenere la griglia */
+#page-background {
+    max-width: 1000px;
+}
+
+#status {
+    font-size: 1.1em;
+    font-weight: normal;
+}
+
+/* griglia delle foto: tante colonne quante ne entrano, ognuna almeno 200px */
+#photos-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 20px 0 24px;
+}
+
+/* singola casella */
+.photo-box {
+    position: relative;               /* serve per posizionare il tag PRO */
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    background-color: #faf7ff;
+    border: 1px solid #C9B8E8;
+    box-shadow: 0 4px 12px rgba(100, 64, 173, 0.15);
+    text-align: left;
+    transition: 0.2s;
+}
+
+.photo-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(100, 64, 173, 0.3);
+}
+
+/* immagine: stessa dimensione per tutte, ritagliata senza deformarla */
+.photo-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: #f2f2f2;
+    border-radius: 8px;
+    cursor: pointer;                  /* indica che l'immagine è cliccabile */
+}
+
+.photo-author {
+    margin-top: 8px;
+    font-weight: bold;
+    color: #6C3FC5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.photo-timestamp {
+    margin-top: 2px;
+    font-size: 0.85em;
+    color: #7D6A9E;
+}
+
+.photo-caption {
+    margin: 6px 0 0;
+    font-size: 0.9em;
+    color: #2E1A47;
+    overflow-wrap: anywhere;          /* va a capo anche con parole lunghissime */
+}
+
+/* paginazione: freccia sinistra - "2 / 5" - freccia destra */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 24px;
+}
+
+.pagination[hidden] {
+    display: none;                    /* altrimenti display:flex vincerebbe su hidden */
+}
+
+/* sovrascrive lo stile generico dei bottoni (width 60%, display block) */
+.page-arrow {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.4rem;
+    border-radius: 50%;
+}
+
+.page-arrow:disabled {
+    background-color: #b8b0c8;
+    color: #f4f0fa;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.page-indicator {
+    min-width: 70px;
+    font-weight: bold;
+    color: #6C3FC5;
+}
+
+/* etichetta PRO sopra l'immagine, in alto a destra */
+.pro-tag {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    padding: 3px 8px;
+    background-color: #f1d58f;
+    color: #2E1A47;
+    font-size: 0.75em;
+    font-weight: bold;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}

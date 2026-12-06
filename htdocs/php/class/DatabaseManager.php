@@ -55,6 +55,138 @@ class DatabaseManager {
         
     }
 
+    public function insertPhoto($photo_id, $username, $description, $premium){
+        
+        $query = mysqli_prepare($this->connection,"INSERT INTO images (id, username, description, premium) VALUES (?,?,?,?)");
+        
+        mysqli_stmt_bind_param ($query,"sssi", $photo_id, $username, $description, $premium);
+
+        $response_ok = mysqli_stmt_execute($query);
+
+        mysqli_stmt_close($query);
+
+        return $response_ok;
+
+    }
+
+    public function getPhotoInfo(String $photo_id){ // aggiungere log
+        
+        $query = mysqli_prepare($this->connection,"SELECT * FROM images WHERE id = ?");
+        mysqli_stmt_bind_param($query,"s", $photo_id);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+
+        mysqli_stmt_close($query);
+
+        return $result;
+    }
+
+    public function getPhotos($page_size, $page_number, $premium){
+    
+        $query_header = "SELECT id AS image_id, username AS author, description AS caption, timestamp AS image_date, premium";
+
+        if($premium)
+            $sql_query = $query_header . " FROM images ORDER BY timestamp DESC LIMIT ? OFFSET ?";
+        else
+            $sql_query = $query_header . " FROM images WHERE premium = 0 ORDER BY timestamp DESC LIMIT ? OFFSET ?";
+
+        $query = mysqli_prepare($this->connection, $sql_query);
+        
+        $offset = ($page_number - 1) * $page_size;
+        mysqli_stmt_bind_param ($query, "ii", $page_size, $offset);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_all($rows, MYSQLI_ASSOC);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
+    
+    public function countPhotos($premium){
+
+        if($premium)
+            $sql_query = "SELECT COUNT(*) AS total FROM images";
+        else
+            $sql_query = "SELECT COUNT(*) AS total FROM images WHERE premium = 0";
+
+        $rows = mysqli_prepare($this->connection, $sql_query); // no user inputs, standard query
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
+
+    public function searchUsers($substring){
+
+        $query = mysqli_prepare($this->connection, "SELECT * FROM images WHERE username LIKE ?");
+
+        $pattern = "%" . $substring . "%";
+        mysqli_stmt_bind_param($query, "s", $pattern);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_all($rows, MYSQLI_ASSOC);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
+    public function changeRole($role, $username){
+        $query = mysqli_prepare($this->connection, "UPDATE users SET role = ? WHERE username = ?");
+        mysqli_stmt_bind_param($query,"ss", $role, $username);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+
+        mysqli_stmt_close($query);
+
+        return $rows;
+    }
+
+
+    public function countUsers(){
+        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users"); // no user inputs, standard query
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
     public function __destruct(){
 
         if(!is_null($this->connection)){
@@ -62,6 +194,7 @@ class DatabaseManager {
             $this->connection = null;
         }
     }
+
 }
 
 ?>

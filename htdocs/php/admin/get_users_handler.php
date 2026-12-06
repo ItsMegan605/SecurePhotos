@@ -1,0 +1,41 @@
+<?php 
+
+require_once "../utility/session_utilities.php";
+require_once "../utility/role_utilities.php";
+require_once "../utility/pagination_utilities.php";
+require_once "../class/DatabaseManager.php";
+
+
+start_secure_session();
+
+if(!has_role("ADMIN")){
+    http_response_code(403);
+    include "../error/error.php";
+    exit;
+}
+
+[$page_size, $page_num] = get_pagination_parameters();
+
+$substring = $_GET["substring"] ?? "";
+
+$db = new DatabaseManager();
+
+$users = $db->searchUsers($substring);
+$total_rows  = $db->countUsers();
+
+if($users === null || $total_rows === null){ // errore del database
+    http_response_code(500);
+    exit;
+}
+
+// almeno 1 pagina, anche se non ci sono utenti
+$total_pages = get_total_pages($total_rows, $page_size);
+
+header("Content-Type: application/json");
+echo json_encode([
+    "photos"      => $users,
+    "page"        => $page_num,
+    "total_pages" => $total_pages
+]);
+
+?>

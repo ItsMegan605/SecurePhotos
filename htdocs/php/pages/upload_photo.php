@@ -42,15 +42,18 @@ if(!is_authenticated()){
         <!-- Nome file / messaggi -->
         <p class="no-img" id="path">No image selected</p>
         
-        <label class="info-label" for="privilege">Choose privilege:</label><br>
-        <select class="placeholder" name="privilege" id="privilege-level">            
-            <option value="NORMAL" selected>Normal</option>
-            <option value="PRIVILEGED">Privileged</option>
-        </select><br>
+        <!-- Dettagli immagine: visibili solo dopo aver scelto un'immagine valida -->
+        <div id="image-details" hidden>
+            <label class="info-label" for="privilege-level">Choose privilege:</label><br>
+            <select class="placeholder" name="privilege" id="privilege-level">
+                <option value="NORMAL" selected>Normal</option>
+                <option value="PRIVILEGED">Privileged</option>
+            </select><br>
 
-        <label class="info-label" for="description">Image description (max 500 characters):</label><br>
-        <textarea class="placeholder" name="description" id="img-description" rows="5" maxlength="500"></textarea>
-        
+            <label class="info-label" for="img-description">Image description (max 500 characters):</label><br>
+            <textarea class="placeholder" name="description" id="img-description" rows="5" maxlength="500"></textarea>
+        </div>
+
     </div>
 
     <div id = "buttons-background">

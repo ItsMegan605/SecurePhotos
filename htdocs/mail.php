@@ -4,7 +4,7 @@
  *   composer require phpmailer/phpmailer
  */
 
-require __DIR__ . '/mail/autoload.php';
+require __DIR__ . '/lib/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;

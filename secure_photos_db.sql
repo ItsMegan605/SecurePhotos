@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Creato il: Dic 05, 2026 alle 16:32
+-- Creato il: Dic 06, 2026 alle 15:54
 -- Versione del server: 5.7.28
 -- Versione PHP: 8.0.10
 
@@ -31,10 +31,11 @@ USE `secure_photos_db`;
 
 DROP TABLE IF EXISTS `images`;
 CREATE TABLE `images` (
-  `id` varchar(100) CHARACTER SET armscii8 NOT NULL,
+  `id` varchar(25) CHARACTER SET armscii8 NOT NULL,
   `username` varchar(100) CHARACTER SET armscii8 NOT NULL,
-  `description` varchar(500) CHARACTER SET armscii8 NOT NULL,
-  `premium` tinyint(1) NOT NULL DEFAULT '0'
+  `description` varchar(500) CHARACTER SET armscii8 DEFAULT NULL,
+  `premium` tinyint(1) NOT NULL DEFAULT '0',
+  `timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------

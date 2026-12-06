@@ -19,7 +19,7 @@ function check_https_status(){
 }
 
 function create_secure_header(){
-    //header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     header("Content-Security-Policy: script-src 'self'; frame-ancestors 'none'");
     header("X-XSS-Protection: 1; mode=block");
 }
@@ -41,7 +41,7 @@ function start_secure_session(){
     create_secure_header();
 
     session_start([
-        "cookie_secure"   => false,   // TODO: da cambiare, in locale usa http senza s
+        "cookie_secure"   => true,  
         "cookie_httponly" => true,   
         "use_only_cookies" => true,
         "use_strict_mode" => true, 
