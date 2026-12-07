@@ -29,11 +29,11 @@ if($users === null || $total_rows === null){ // errore del database
 }
 
 // almeno 1 pagina, anche se non ci sono utenti
-$total_pages = get_total_pages($total_rows, $page_size);
+$total_pages = get_total_pages($total_rows["total"], $page_size);
 
 header("Content-Type: application/json");
 echo json_encode([
-    "photos"      => $users,
+    "users"      => $users,
     "page"        => $page_num,
     "total_pages" => $total_pages
 ]);

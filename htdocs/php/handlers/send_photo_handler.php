@@ -5,7 +5,6 @@ require_once "../utility/role_utilities.php";
 require_once "../utility/pagination_utilities.php";
 require_once "../class/DatabaseManager.php";
 
-const MAX_PAGE_SIZE = 100;
 
 start_secure_session();
 
@@ -29,7 +28,7 @@ if($photos === null || $total_rows === null){ // errore del database
 }
 
 // almeno 1 pagina, anche se non ci sono foto
-$total_pages = get_total_pages($total_rows, $page_size);
+$total_pages = get_total_pages($total_rows["total"], $page_size);
 
 header("Content-Type: application/json");
 echo json_encode([

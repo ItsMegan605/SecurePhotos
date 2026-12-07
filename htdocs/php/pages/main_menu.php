@@ -44,7 +44,7 @@ if(!is_authenticated()){
         }
     ?>
 
-    <a href="../auth/logout.php" class="logout">Logout</a>
+    <a href="logout.php" class="logout">Logout</a>
 
    </div>
 </body>

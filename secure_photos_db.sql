@@ -31,7 +31,7 @@ USE `secure_photos_db`;
 
 DROP TABLE IF EXISTS `images`;
 CREATE TABLE `images` (
-  `id` varchar(25) CHARACTER SET armscii8 NOT NULL,
+  `id` varchar(40) CHARACTER SET armscii8 NOT NULL,
   `username` varchar(100) CHARACTER SET armscii8 NOT NULL,
   `description` varchar(500) CHARACTER SET armscii8 DEFAULT NULL,
   `premium` tinyint(1) NOT NULL DEFAULT '0',

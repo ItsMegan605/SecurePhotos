@@ -20,7 +20,7 @@ class DatabaseManager {
         }
     }
 
-    public function getUser(String $email){ // aggiungere log
+    public function getUser($email){ // aggiungere log
 
         
         $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ?");
@@ -121,7 +121,7 @@ class DatabaseManager {
         else
             $sql_query = "SELECT COUNT(*) AS total FROM images WHERE premium = 0";
 
-        $rows = mysqli_prepare($this->connection, $sql_query); // no user inputs, standard query
+        $query = mysqli_prepare($this->connection, $sql_query); // no user inputs, standard query
 
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
@@ -138,7 +138,7 @@ class DatabaseManager {
 
     public function searchUsers($substring){
 
-        $query = mysqli_prepare($this->connection, "SELECT * FROM images WHERE username LIKE ?");
+        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ?");
 
         $pattern = "%" . $substring . "%";
         mysqli_stmt_bind_param($query, "s", $pattern);
@@ -156,19 +156,19 @@ class DatabaseManager {
     }
 
     public function changeRole($role, $username){
-        $query = mysqli_prepare($this->connection, "UPDATE users SET role = ? WHERE username = ?");
+        $query = mysqli_prepare($this->connection, "UPDATE users SET role = ? WHERE username = ? AND role <> 'ADMIN'");
         mysqli_stmt_bind_param($query,"ss", $role, $username);
         
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
-            return null;
+            return false;
         }
 
-        $rows = mysqli_stmt_get_result($query);
+        $rows = mysqli_stmt_affected_rows($query);
 
         mysqli_stmt_close($query);
 
-        return $rows;
+        return (bool)$rows;
     }
 
 

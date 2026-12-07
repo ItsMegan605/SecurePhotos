@@ -51,7 +51,13 @@ $db = new DatabaseManager();
 
 $inserted = $db->insertPhoto($file_id, $_SESSION["username"], $description, $premium);
 
-if($inserted && move_uploaded_file($tmpName, __DIR__ . "/../../../uploads/" . $file_id)){
+$uploads_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/uploads/";
+
+if (!is_dir($uploads_folder)) {
+    mkdir($uploads_folder, 0755);
+}
+
+if($inserted && move_uploaded_file($tmpName, $uploads_folder . $file_id)){
     echo "Photo uploaded correctly!";
 }else{
     http_response_code(500);
