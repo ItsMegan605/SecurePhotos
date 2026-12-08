@@ -55,8 +55,9 @@ class MailManager{
     }
 
     public function sendVerificationMail(){
-        $token = generate_verification_token();
-        $link = "https://" . $this->getHttpHost() . VERIFICATION_PAGE . "?verification_token=" . $token;
+        $token_name = "email";
+        $token = generate_verification_token($token_name);
+        $link = "https://" . $this->getHttpHost() . VERIFICATION_PAGE . "?" . $token_name . "_token=" . $token;
         $this->setSubject('Email Verification Link');
         $this->setBody("Hello,\n".
                     "To confirm your email, follow this link:\n\n".
@@ -65,7 +66,7 @@ class MailManager{
         $outcome = $this->sendMail();
 
         if(!$outcome)
-            unset_verification_token();
+            unset_verification_token("email");
 
         return $outcome;
     }
@@ -79,8 +80,9 @@ class MailManager{
     }
 
     public function sendRecoveryMail(){
-        $token = generate_verification_token();
-        $link = "https://" . $this->getHttpHost() . RECOVERY_PAGE . "?verification_token=" . $token;
+        $token_name = "recovery";
+        $token = generate_verification_token($token_name);
+        $link = "https://" . $this->getHttpHost() . RECOVERY_PAGE . "?" . $token_name . "_token=" . $token;
         $this->setSubject('Password Recovery Link');
         $this->setBody("Hello,\n".
                     "To recover your account, follow this link:\n\n".
@@ -89,7 +91,7 @@ class MailManager{
         $outcome = $this->sendMail();
 
         if(!$outcome)
-            unset_verification_token();
+            unset_verification_token("recovery");
 
         return $outcome;
     }
@@ -106,7 +108,9 @@ class MailManager{
 
         $this->setBody("Hello,\n".
                     "\n".
-                    $link. "\n");
+                    $string. "\n");
+
+        return $this->sendMail();
     } 
     
 }

@@ -7,32 +7,43 @@ require_once "../class/DatabaseManager.php";
 require_once "../class/MailManager.php";
 
 start_secure_session();
-$csrf_tokens_valid = csrf_tokens_are_present() && csrf_tokens_are_equals();
 
 if(is_authenticated()){
     http_response_code(403); 
     include "../info/error.php";
     exit;
 }
-
+    
 $msg = "";
-if(is_POST_string("recovery_email") && is_valid_email($_POST["recovery_email"])){
-
-    $email = strtolower($_POST["recovery_email"]);
-
-    unset($_POST["recovery_email"]);
-
-    $db = new DatabaseManager();
-    $user = $db->getUser($email);
     
-    $mail = new MailManager($email);
-    
-    if($user && $mail->sendRecoveryMail()){
-        $_SESSION["recovery_email"] = $email;
-    }   
+$csrf_tokens_valid = csrf_tokens_are_present() && csrf_tokens_are_equals();
 
-    $msg = "Mail sent! Check your inbox.";
+if(is_POST_string("recovery_email")){
+
+    if(!$csrf_tokens_valid)
+        $msg = "Invalid request.";
+    elseif(is_valid_email($_POST["recovery_email"])){
+
+        $email = strtolower($_POST["recovery_email"]);
+
+        $db = new DatabaseManager();
+        $user = $db->getUser($email);
+        
+        $mail = new MailManager($email);
+        
+        unset($_SESSION["recovery_email"]);
+        unset_verification_token("recovery");
+
+        if($user && $mail->sendRecoveryMail()){
+            $_SESSION["recovery_email"] = $email;
+        }   
+
+        $msg = "Mail sent! Check your inbox.";
+    }else
+        $msg = "Invalid email format.";
 }
+
+$token = generate_csrf_token();
 
 ?>
 
@@ -56,11 +67,12 @@ if(is_POST_string("recovery_email") && is_valid_email($_POST["recovery_email"]))
         <form id="auth_form" action="recovery_mail_handler.php" method="POST">
             <?php if($msg !== "") echo "<p>" . htmlspecialchars($msg) . "</p>"; ?>
             <label class= "info-label"  for="recovery_email" >Email:</label>
-            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" required placeholder="gianni@pancakes.com">
+            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token)?>">
             
             <button type="submit" id="submit" name="TYPE" value="SendMail">Send Mail</button>
         </form>
+        <p>VALIDARE INPUT DAL CLIENT</p>
         <a href="/index.php" class="click-action">Back to Initial Page</a>
 
     </div>

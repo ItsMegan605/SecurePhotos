@@ -12,9 +12,9 @@ if(is_authenticated()){ // user is already logged in, and is redirected to main 
     exit;
 }
 
-if(verification_tokens_are_present() && verification_token_are_equals()){
+if(verification_tokens_are_present("email") && verification_tokens_are_equals("email")){
     
-    unset_verification_token();
+    unset_verification_token("email");
     
     $username = $_SESSION["temp_username"];
     $password = $_SESSION["temp_password"];
@@ -38,7 +38,7 @@ if(verification_tokens_are_present() && verification_token_are_equals()){
     $_SESSION["role"] = "NORMAL";
 }
 else{
-    unset_verification_token();
+    unset_verification_token("email");
     http_response_code(400);
     include "../info/error.php";
     exit;

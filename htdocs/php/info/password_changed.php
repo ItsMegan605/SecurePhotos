@@ -5,7 +5,7 @@ require_once "../utility/validity_checks.php";
 
 start_secure_session();
 
-if(!is_authenticated() || !isset($_SESSION["password_changed"])){ // user is already logged in, and is redirected to main page
+if(!isset($_SESSION["password_changed"])){ // user is already logged in, and is redirected to main page
     header("Location: /index.php");
     exit;
 }
@@ -30,7 +30,7 @@ session_unset(); // logout
         <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h1>Operation completed</h1>
-    <h2>"A mail has been sent to your account with the outcome of the operation</h2>
+    <h2>A mail has been sent to your account with the outcome of the operation</h2>
 
     <a href="../../index.php" class="click-action">Go Back</a>
 
