@@ -1,0 +1,186 @@
+/* pagina un po' più larga per la lista utenti */
+#page-background {
+    max-width: 560px;
+}
+
+/* il riquadro lilla occupa tutta la larghezza (in profile.css è fit-content) */
+.admin-panel {
+    width: auto;
+    padding: 8px 16px 16px;
+}
+
+/* ---------- barra di ricerca ---------- */
+.search-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.search-bar input {
+    flex: 1;
+    width: auto;
+    margin: 0;
+}
+
+/* annulla width: 60% e display: block dei bottoni di style.css */
+.search-bar button {
+    width: auto;
+    margin: 0;
+}
+
+.search-bar button:disabled {
+    background-color: #b8b0c8;
+    cursor: not-allowed;
+}
+
+.search-status {
+    margin: 4px 0 8px;
+    color: #6C3FC5;
+    font-style: italic;
+}
+
+.search-status:empty {
+    display: none;
+}
+
+/* ---------- lista utenti ---------- */
+.users-list {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.user-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background-color: white;
+    border: 1px solid #C9B8E8;
+    text-align: left;
+}
+
+.user-name {
+    flex: 1;
+    font-weight: bold;
+    color: #2E1A47;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* etichetta del ruolo */
+.user-role {
+    padding: 3px 10px;
+    font-size: 0.8em;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.role-normal {
+    background-color: #ede4fb;
+    color: #6C3FC5;
+}
+
+.role-privileged {
+    background-color: #f1d58f;      /* stesso giallo del tag PRO delle foto */
+    color: #2E1A47;
+}
+
+.role-admin {
+    background-color: #2E1A47;
+    color: white;
+}
+
+.role-unknown {
+    background-color: #e0e0e0;
+    color: #555;
+}
+
+/* bottone promote / demote */
+.role-button {
+    width: 100px;
+    margin: 0;
+    padding: 8px 0;
+    font-size: 0.9rem;
+}
+
+.role-button[hidden] {
+    display: none;                  /* style.css dà display:block a tutti i bottoni */
+}
+
+.role-button.demote {
+    background-color: #e00d0d;
+}
+
+.role-button.demote:enabled:hover {
+    background-color: #b71c1c;
+    box-shadow: 0 0 12px 2px rgba(224, 13, 13, 0.6);
+}
+
+.role-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ---------- paginazione ---------- */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 12px;
+}
+
+.pagination[hidden] {
+    display: none;                  /* altrimenti display:flex vincerebbe su hidden */
+}
+
+.page-arrow {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.3rem;
+    border-radius: 50%;
+}
+
+.page-arrow:disabled {
+    background-color: #b8b0c8;
+    color: #f4f0fa;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.page-indicator {
+    min-width: 60px;
+    font-weight: bold;
+    color: #6C3FC5;
+}
+
+/* ---------- esito operazione ---------- */
+.operation-result {
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    font-weight: bold;
+    border: 1px solid;
+}
+
+.operation-result.success {
+    background-color: #e6f6ea;
+    border-color: #6bbf7f;
+    color: #1e6b33;
+}
+
+.operation-result.error {
+    background-color: #fdeaea;
+    border-color: #e57373;
+    color: #b71c1c;
+}

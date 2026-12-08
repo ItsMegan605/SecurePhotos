@@ -1,7 +1,7 @@
 <?php 
 
 require_once "../utility/session_utilities.php";
-require_once "../utility/role_utilities.php";
+require_once "../utility/validity_checks.php";
 require_once "../utility/pagination_utilities.php";
 require_once "../class/DatabaseManager.php";
 
@@ -10,7 +10,7 @@ start_secure_session();
 
 if(!has_role("ADMIN")){
     http_response_code(403);
-    include "../error/error.php";
+    include "../info/error.php";
     exit;
 }
 

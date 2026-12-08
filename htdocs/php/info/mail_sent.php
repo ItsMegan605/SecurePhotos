@@ -1,12 +1,12 @@
 <?php
 
 require_once "../utility/session_utilities.php";
-require_once "../utility/role_utilities.php";
+require_once "../utility/validity_checks.php";
 
 start_secure_session();
 
 if(is_authenticated()){ // user is already logged in, and is redirected to main page
-    header("Location: ./php/pages/main_menu.php");
+    header("Location: /php/pages/main_menu.php");
     exit;
 }
 

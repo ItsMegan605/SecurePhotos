@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . "/../class/DatabaseManager.php";
+require_once __DIR__ . "/../class/MailManager.php";
+
 /**
  * Authenticates an already existing user.
  * 
@@ -9,7 +11,7 @@ require_once __DIR__ . "/../class/DatabaseManager.php";
 
 function login(){
 
-    if(!isset($_POST['email']) || !isset($_POST['password']))
+    if(!is_POST_string('email') || !is_POST_string('password'))
         return "Fields are missing";
 
     $db = new DatabaseManager(); 
@@ -25,7 +27,7 @@ function login(){
     $hash = $user['password'];
     if(!password_verify($_POST["password"], $hash))
         return "Login failed";
-
+    
     $_SESSION['email'] = $email;
     $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
@@ -33,35 +35,45 @@ function login(){
     return "";
 }
 
-/**
- * Creates a new user account, and then performs login.
- * 
- * @return string generic error message if user already exists or database fails, empty string otherwise.
- */
 function register(){
     
-    if(!isset($_POST['username']) || !isset($_POST['email']) || !isset($_POST['password']))
+    if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password'))
         return "Fields are missing";
 
     $username = $_POST['username'];
     $password = $_POST['password'];
-    $email = $_POST['email'];
+    $email = strtolower($_POST['email']);
 
-    $check = checkInput($username, $password, $email);
-    if($check != "")
-        return $check;
+    $error = checkInput($username, $password, $email);
+    if($error != "")
+        return $error;
 
     $db = new DatabaseManager(); 
-    
-    $inserted = $db->insertUser($username, $password, $email);
-    if($inserted == false)
-        return "Registration failed";
-    
-    $_SESSION['username'] = $username;
-    $_SESSION['email'] = $email;
-    $_SESSION['role'] = "NORMAL";
 
-    return "";
+    $collisions = $db->getCredentialsCollisions($email, $username);
+    
+    [$usernamePresent, $emailPresent] = checkCollisions($collisions, $username, $email);
+    
+    $mailer = new MailManager($email); 
+    
+    if($emailPresent)
+        $mailer->sendAlertMail("10.0.0.1"); // the provided email is already present, so we send the alert mail there
+    
+    $error = "";
+    
+    if($usernamePresent){
+        $error = "Username is already present."; // username is public.
+    }elseif(!$emailPresent){ // if both email and username are not present, the verification mail is sent.
+        if($mailer->sendVerificationMail()){
+            $_SESSION['temp_username'] = $username;
+            $_SESSION['temp_email'] = $email;
+            $_SESSION['temp_password'] = password_hash($password, PASSWORD_ARGON2ID);
+        }else{
+            $error = "Registration failed";
+        }
+    }
+
+    return $error;
 }
 
 /**
@@ -74,7 +86,6 @@ function checkInput($username, $password, $email){
 
     $userCrit = "/^[A-Za-z0-9_]{5,18}$/";
     $passwCrit = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
-    $emailCrit ="/^[^@\s]+@[^@\s]+\.[^@\s]+$/";
 
     $prefix =  "The following fields are invalid: [ ";
 
@@ -84,7 +95,8 @@ function checkInput($username, $password, $email){
     if(!preg_match($passwCrit,$password))
         $error= $error."password ";
 
-    if(!preg_match($emailCrit, $email))
+
+    if(!filter_var($email, FILTER_VALIDATE_EMAIL))
         $error= $error."email ";
 
     if($error === ""){
@@ -93,6 +105,20 @@ function checkInput($username, $password, $email){
         return $prefix . $error . "]";
 }
 
+function checkCollisions($presentUsers, $newUsername, $newEmail){
+
+    $newUsernameLower = strtolower($newUsername);
+
+    $usernameCollision = false;
+    $emailCollision = false;
+
+    foreach ($presentUsers as $user) {
+        $usernameCollision = $usernameCollision || strtolower($user['username']) == $newUsernameLower;
+        $emailCollision = $emailCollision || $user['email'] == $newEmail; // email is already lowercase
+    }
+
+    return [$usernameCollision, $emailCollision];
+}
 
 /**
  * Authenticates the user based on the request type.

@@ -32,8 +32,6 @@ function update_last_access(){
     $_SESSION["last_access"] = time();
 }
 
-
-
 function start_secure_session(){
 
     //check_https_status();
@@ -45,7 +43,7 @@ function start_secure_session(){
         "cookie_httponly" => true,   
         "use_only_cookies" => true,
         "use_strict_mode" => true, 
-        "cookie_samesite"=> "strict",
+        "cookie_samesite"=> "lax",
     ]);
 
     update_last_access();
@@ -55,5 +53,8 @@ function clear_session(){
     session_unset();
     session_destroy();
 }
+
+
+
 
 ?>

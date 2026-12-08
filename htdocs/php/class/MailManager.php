@@ -1,0 +1,66 @@
+<?php
+
+require_once __DIR__ . '/../../lib/autoload.php';
+require_once __DIR__ ."/../utility/token_utilities.php";
+
+use PHPMailer\PHPMailer\PHPMailer;
+
+const VERIFICATION_PAGE = "/php/info/mail_confirmation_page.php";
+const BASE_URL = "https://localhost";
+
+class MailManager{
+    
+    private PHPMailer $mail;
+
+    public function __construct($dest_mail_addr){
+        $this->mail = new PHPMailer(); 
+        
+        $this->mail->isSMTP();
+        $this->mail->Host = 'localhost'; // mailpit configuration
+        $this->mail->Port = 1025;
+        $this->mail->SMTPAuth = false;
+        $this->mail->SMTPAutoTLS = false; 
+
+        $this->mail->setFrom('noreply@securephotos.com', 'Secure Photos');
+        $this->mail->addAddress($dest_mail_addr);
+    }
+   
+    private function setSubject($subject){
+        $this->mail->Subject = $subject;
+    }
+
+    private function setBody($body){
+        $this->mail->Body = $body;
+    }
+
+    private function sendMail(){
+        return $this->mail->send();
+    }
+   
+    public function sendAlertMail($source_ip_address){  
+        $this->setSubject('Account Authentication Alert');
+        $this->setBody( "Beware,\n".
+                        "Someone attempted to create an account on SecurePhotos using your email.\n".
+                        "The request came from this address: ". $source_ip_address);
+        return $this->sendMail();
+    }
+
+    public function sendVerificationMail(){
+        $token = generate_verification_token();
+        $link = BASE_URL . VERIFICATION_PAGE . "?verification_token=" . $token;
+        $this->setSubject('Email Verification Link');
+        $this->setBody("Hello,\n".
+                    "To confirm your email, follow this link:\n\n".
+                    $link. "\n");
+                    
+        $outcome = $this->sendMail();
+
+        if(!$outcome)
+            unset_verification_token();
+
+        return $outcome;
+    }
+
+}
+
+?>

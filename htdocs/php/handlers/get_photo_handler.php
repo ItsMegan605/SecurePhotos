@@ -1,7 +1,7 @@
 <?php
 
 require_once "../utility/session_utilities.php";
-require_once "../utility/role_utilities.php";
+require_once "../utility/validity_checks.php";
 require_once "../class/DatabaseManager.php";
 
 const MAX_PHOTO_ID_LEN = 40;
@@ -13,7 +13,7 @@ if(!is_authenticated()){
     exit;
 }
 
-if(!isset($_GET["id"]) || strlen($_GET["id"]) > MAX_PHOTO_ID_LEN){ // invalid inputs
+if(!is_GET_string("id") || strlen($_GET["id"]) > MAX_PHOTO_ID_LEN){ // invalid inputs
     http_response_code(400); 
     exit;
 }

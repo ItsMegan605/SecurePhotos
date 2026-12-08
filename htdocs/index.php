@@ -1,8 +1,8 @@
 <?php 
-    require_once "./php/auth/auth.php";
+    require_once "./php/utility/auth_utilities.php";
     require_once "./php/utility/session_utilities.php";
     require_once "./php/utility/token_utilities.php";
-    require_once "./php/utility/role_utilities.php";
+    require_once "./php/utility/validity_checks.php";
 
 
     start_secure_session();
@@ -15,7 +15,7 @@
 
     $error = "";
 
-    if(isset($_POST["TYPE"]) && csrf_tokens_are_present()){
+    if(is_POST_string("TYPE") && csrf_tokens_are_present()){
 
         if(csrf_tokens_are_equals()){   // aggiungere log!
             $error = authenticate();    // aggiungere log!
@@ -25,11 +25,15 @@
         if($error === ""){
             unset_csrf_token();
             session_regenerate_id(true);
-            header("Location: ./php/pages/main_menu.php");
+
+            if($_POST["TYPE"] == "Login")
+                header("Location: ./php/pages/main_menu.php");
+            else
+                header("Location: ./php/info/mail_sent.php");
+
             exit;
         }
-
-    }   
+    }
 
     generate_csrf_token();
 
@@ -90,7 +94,7 @@
         ?> 
         
         <p id="last_mode" hidden><?php 
-            if(isset($_POST["TYPE"]) && $_POST["TYPE"] == "Register")
+            if(is_POST_string("TYPE") && $_POST["TYPE"] == "Register")
                 echo "Register";
         ?></p>
 

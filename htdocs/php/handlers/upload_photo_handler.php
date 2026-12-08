@@ -1,7 +1,7 @@
 <?php 
 
 require_once "../utility/session_utilities.php";
-require_once "../utility/role_utilities.php";
+require_once "../utility/validity_checks.php";
 require_once "../class/DatabaseManager.php";
 
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
@@ -17,7 +17,7 @@ if(!is_authenticated()){
 
 $description = $_POST["description"] ?? null;
 
-if(isset($_POST["privilege"]) && $_POST["privilege"] == "PRIVILEGED") 
+if(is_POST_string("privilege") && $_POST["privilege"] == "PRIVILEGED") 
     $premium = 1;
 else
     $premium = 0;
