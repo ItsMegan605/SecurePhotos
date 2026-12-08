@@ -12,13 +12,14 @@ class DatabaseManager {
     public function __construct(){
 
         $this->connection = mysqli_connect(DBHOST, DBUSER, DBPASS, DBNAME);
-        mysqli_set_charset($this->connection, "utf8mb4");
         
         if($this->connection === false){    
-            http_response_code(500);  
+            http_response_code(500);  //???
             // invia risposta status 500
             exit();
         }
+        
+        mysqli_set_charset($this->connection, "utf8mb4");
     }
 
     public function getUser($email){ // aggiungere log
@@ -53,12 +54,13 @@ class DatabaseManager {
         
     }
 
-    public function searchUsers($substring){
+    public function searchUsers($substring, $page_number, $page_size){
 
-        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ?");
+        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? LIMIT ? OFFSET ?");
 
         $pattern = "%" . $substring . "%";
-        mysqli_stmt_bind_param($query, "s", $pattern);
+        $offset = ($page_number - 1) * $page_size;
+        mysqli_stmt_bind_param($query, "sii", $pattern, $page_size, $offset);
 
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);

@@ -14,13 +14,20 @@ if(!has_role("ADMIN")){
     exit;
 }
 
-[$page_size, $page_num] = get_pagination_parameters();
+$substring = is_GET_string("substring") ? $_GET["substring"] : "";
 
-$substring = $_GET["substring"] ?? "";
+$substring_pattern = "/^[A-Za-z0-9_]{0,18}$/"; // same as username, but with lower character limit
+
+if(!preg_match($substring_pattern,$substring)){
+    http_response_code(400);
+    exit;
+}
+
+[$page_num, $page_size] = get_pagination_parameters();
 
 $db = new DatabaseManager();
 
-$users = $db->searchUsers($substring);
+$users = $db->searchUsers($substring, $page_num, $page_size);
 $total_rows  = $db->countUsers();
 
 if($users === null || $total_rows === null){ // errore del database

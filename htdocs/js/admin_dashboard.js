@@ -54,6 +54,8 @@ searchInput.addEventListener("keydown", (event) => {
 prev.addEventListener("click", () => loadUsers(currentPage - 1));
 next.addEventListener("click", () => loadUsers(currentPage + 1));
 
+
+document.addEventListener("DOMContentLoaded", () => {alert("MEttere regex al campo search"); alert("aggiungere crtf token!");});
 // ---------- Utility ----------
 
 // Sostituisce il contenuto di un elemento con un nodo di testo (niente HTML interpretato: no XSS)

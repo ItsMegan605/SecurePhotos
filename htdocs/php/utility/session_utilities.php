@@ -43,7 +43,7 @@ function start_secure_session(){
         "cookie_httponly" => true,   
         "use_only_cookies" => true,
         "use_strict_mode" => true, 
-        "cookie_samesite"=> "lax",
+        "cookie_samesite"=> "lax",  // required for mail links
     ]);
 
     update_last_access();

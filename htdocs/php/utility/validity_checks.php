@@ -1,5 +1,20 @@
 <?php
 
+    const USER_PATTERN = "/^[A-Za-z0-9_]{5,18}$/";
+    const PASSW_PATTERN = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
+
+    function is_valid_username($username){
+        return preg_match(USER_PATTERN,$username);
+    }
+
+    function is_valid_password($password){
+        return preg_match(PASSW_PATTERN,$password);
+    }
+
+    function is_valid_email($email){
+        return filter_var($email, FILTER_VALIDATE_EMAIL);
+    }
+
     function is_POST_string($key){
         return (isset($_POST[$key]) && is_string($_POST[$key]));
     }

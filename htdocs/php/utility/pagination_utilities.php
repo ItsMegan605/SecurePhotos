@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . "/validity_checks.php"
+require_once __DIR__ . "/validity_checks.php";
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = "10";
 
@@ -24,7 +24,7 @@ function get_pagination_parameters(){
         exit;
     }
 
-    return [$page_size, $page_num];
+    return [$page_num, $page_size];
 }
 
 function get_total_pages($total_rows, $page_size){

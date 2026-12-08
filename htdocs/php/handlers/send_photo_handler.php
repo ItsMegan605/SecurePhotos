@@ -13,7 +13,7 @@ if(!is_authenticated()){
     exit;
 }
 
-[$page_size, $page_num] = get_pagination_parameters();
+[$page_num, $page_size] = get_pagination_parameters();
 
 //0 è user normale, 1 è premium
 $premium = !has_role("NORMAL");

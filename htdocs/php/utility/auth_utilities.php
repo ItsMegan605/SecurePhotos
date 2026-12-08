@@ -2,6 +2,7 @@
 
 require_once __DIR__ . "/../class/DatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
 
 /**
  * Authenticates an already existing user.
@@ -13,11 +14,14 @@ function login(){
 
     if(!is_POST_string('email') || !is_POST_string('password'))
         return "Fields are missing";
-
-    $db = new DatabaseManager(); 
     
     $email = $_POST['email'];
     $password = $_POST['password'];
+    
+    if(!is_valid_email($email) || !is_valid_password($password))
+        return "Login failed";    
+    
+    $db = new DatabaseManager(); 
     
     $user = $db->getUser($email);
 
@@ -84,20 +88,16 @@ function register(){
 function checkInput($username, $password, $email){
     $error ="";
 
-    $userCrit = "/^[A-Za-z0-9_]{5,18}$/";
-    $passwCrit = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
-
     $prefix =  "The following fields are invalid: [ ";
 
-    if(!preg_match($userCrit,$username))
-        $error= $error."username ";
+    if(!is_valid_username($username))
+        $error= $error . "username ";
 
-    if(!preg_match($passwCrit,$password))
-        $error= $error."password ";
+    if(!is_valid_password($password))
+        $error= $error . "password ";
 
-
-    if(!filter_var($email, FILTER_VALIDATE_EMAIL))
-        $error= $error."email ";
+    if(!is_valid_email($email))
+        $error= $error . "email ";
 
     if($error === ""){
         return "";

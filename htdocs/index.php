@@ -84,6 +84,7 @@
         <div id="mode-container">
             <p id="auth-hint">Do not have an account?</p>
             <button id ="change-button">Register now</button>
+            <p>GUARDARE REGEX EMAIL! UGUALE A PHP?</p>
         </div>
         
         <?php 

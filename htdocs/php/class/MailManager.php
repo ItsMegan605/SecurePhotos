@@ -6,7 +6,6 @@ require_once __DIR__ ."/../utility/token_utilities.php";
 use PHPMailer\PHPMailer\PHPMailer;
 
 const VERIFICATION_PAGE = "/php/info/mail_confirmation_page.php";
-const BASE_URL = "https://localhost";
 
 class MailManager{
     
@@ -45,9 +44,18 @@ class MailManager{
         return $this->sendMail();
     }
 
+    // consequence of having different development setups
+    private function getHttpHost(){
+        $hostPattern = "/^localhost(:\d{1,5})?$/";
+        if(preg_match($hostPattern, $_SERVER['HTTP_HOST']))
+            return $_SERVER['HTTP_HOST'];
+        else
+            return "vm";
+    }
+
     public function sendVerificationMail(){
         $token = generate_verification_token();
-        $link = BASE_URL . VERIFICATION_PAGE . "?verification_token=" . $token;
+        $link = "https://" . $this->getHttpHost() . VERIFICATION_PAGE . "?verification_token=" . $token;
         $this->setSubject('Email Verification Link');
         $this->setBody("Hello,\n".
                     "To confirm your email, follow this link:\n\n".

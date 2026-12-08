@@ -13,10 +13,9 @@ if(!has_role("ADMIN")){
     exit;
 }
 
-$pattern = "/^[A-Za-z0-9_]{5,18}$/";
 $roles = ["NORMAL", "PRIVILEGED"];
 
-if(!is_POST_string("username") || !preg_match($pattern, $_POST["username"])){
+if(!is_POST_string("username") || !is_valid_username($_POST["username"])){
     http_response_code(400);
     echo "Invalid username.";
     exit;
@@ -27,7 +26,6 @@ if(!is_POST_string("role")  || !in_array($_POST["role"], $roles)){
     echo "Invalid role.";
     exit;
 }
-
 
 $username = $_POST["username"];
 $role = $_POST["role"];

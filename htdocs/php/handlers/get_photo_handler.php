@@ -18,7 +18,7 @@ if(!is_GET_string("id") || strlen($_GET["id"]) > MAX_PHOTO_ID_LEN){ // invalid i
     exit;
 }
 
-if(!preg_match('/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i', $_GET["id"])){ // id is not hexadecimal plus extension
+if(!preg_match('/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i', $_GET["id"])){ // id is not lowercase hexadecimal plus extension
     http_response_code(400);
     exit;
 }
