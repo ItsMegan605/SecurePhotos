@@ -6,6 +6,7 @@ require_once __DIR__ ."/../utility/token_utilities.php";
 use PHPMailer\PHPMailer\PHPMailer;
 
 const VERIFICATION_PAGE = "/php/info/mail_confirmation_page.php";
+const RECOVERY_PAGE = "/php/pages/recover_account.php";
 
 class MailManager{
     
@@ -35,7 +36,7 @@ class MailManager{
     private function sendMail(){
         return $this->mail->send();
     }
-   
+
     public function sendAlertMail($source_ip_address){  
         $this->setSubject('Account Authentication Alert');
         $this->setBody( "Beware,\n".
@@ -69,6 +70,45 @@ class MailManager{
         return $outcome;
     }
 
+    public function sendWarningToAdmin($file){
+        $this->setSubject('Invalid request to Admin Resource');
+        $this->setBody("Hello,\n".
+                        "Your Admin account has requested the following resource: ". $file."\n".
+                        "The CSRF token was missing/incorrect! Are have you been victim of some attack?");
+        return $this->sendMail();
+    }
+
+    public function sendRecoveryMail(){
+        $token = generate_verification_token();
+        $link = "https://" . $this->getHttpHost() . RECOVERY_PAGE . "?verification_token=" . $token;
+        $this->setSubject('Password Recovery Link');
+        $this->setBody("Hello,\n".
+                    "To recover your account, follow this link:\n\n".
+                    $link. "\n");
+                    
+        $outcome = $this->sendMail();
+
+        if(!$outcome)
+            unset_verification_token();
+
+        return $outcome;
+    }
+
+
+    public function notifyPasswordChangeOutcome($changed){
+        $this->setSubject('Password Change Outcome');
+        $string = "The password change operation was";
+
+        if($changed)
+            $string = $string . " successful!";
+        else
+            $string = $string . " NOT successful! Please retry the operation.";
+
+        $this->setBody("Hello,\n".
+                    "\n".
+                    $link. "\n");
+    } 
+    
 }
 
 ?>

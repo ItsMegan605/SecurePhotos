@@ -35,7 +35,7 @@
         }
     }
 
-    generate_csrf_token();
+    $token = generate_csrf_token();
 
 ?> 
 
@@ -56,7 +56,7 @@
         <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h2>Welcome to our beautiful website</h2>
-    <h3>Login in to our service</h3>
+    <h3 id="auth-banner">Login to our service</h3>
 
     
         <form id="auth_form" action="index.php" method="POST">
@@ -65,7 +65,7 @@
             <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" placeholder="Gianni" hidden>
             
             <label class= "info-label"  for="email" >Email:</label>
-            <input class="placeholder" id="email" name="email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
+            <input class="placeholder" id="email" name="email" type="email" required placeholder="gianni@pancakes.com">
 
             <!-- CONTROLLARE REGEXP -->
             <label class= "info-label" for="password">Password:</label>
@@ -74,17 +74,16 @@
             <label class= "info-label" id="label-retry" for="retry_password" hidden>Repeat Password:</label>
             <input class="placeholder" id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
             
-            <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($_SESSION['anti_csrf_token'], ENT_QUOTES) ?>" required>
+            <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token) ?>" required>
 
             <button type="submit" id="submit" name="TYPE" value="Login" disabled>Login</button>
         </form>
 
-        <button>Recover account</button>
+        <a  class="click-action" href="/php/handlers/recovery_mail_handler.php">Recover account</a>
         
         <div id="mode-container">
             <p id="auth-hint">Do not have an account?</p>
             <button id ="change-button">Register now</button>
-            <p>GUARDARE REGEX EMAIL! UGUALE A PHP?</p>
         </div>
         
         <?php 

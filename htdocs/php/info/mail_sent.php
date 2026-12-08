@@ -10,7 +10,6 @@ if(is_authenticated()){ // user is already logged in, and is redirected to main 
     exit;
 }
 
-
 ?>
 
 <!----------------- Web page ------------------>
@@ -19,7 +18,7 @@ if(is_authenticated()){ // user is already logged in, and is redirected to main 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo "error ". htmlspecialchars(http_response_code()); ?></title>
+    <title>Email sent!</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/menu.css">
     
@@ -31,7 +30,7 @@ if(is_authenticated()){ // user is already logged in, and is redirected to main 
     </h1>
     <h1>Mail verification sent!</h1>
 
-    <a href="../../index.php" class="click-action">Back to main menu</a>
+    <a href="../../index.php" class="click-action">Go Back</a>
 
     </div>
 </body>

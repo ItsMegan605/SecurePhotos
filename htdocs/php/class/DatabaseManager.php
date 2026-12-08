@@ -54,10 +54,28 @@ class DatabaseManager {
         
     }
 
+    public function modifyPassword($email, $password){
+
+        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ? WHERE email = ?");
+        mysqli_stmt_bind_param($query,"ss", $password, $email);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return false;
+        }
+
+        $rows = mysqli_stmt_affected_rows($query);
+
+        mysqli_stmt_close($query);
+
+        return (bool)$rows;
+    }
+
     public function searchUsers($substring, $page_number, $page_size){
 
-        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? LIMIT ? OFFSET ?");
-
+        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? ORDER BY username LIMIT ? OFFSET ?");
+        
+        str_replace("_", "\\_", $substring);
         $pattern = "%" . $substring . "%";
         $offset = ($page_number - 1) * $page_size;
         mysqli_stmt_bind_param($query, "sii", $pattern, $page_size, $offset);
@@ -91,9 +109,12 @@ class DatabaseManager {
     }
 
 
-    public function countUsers(){
-        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users"); // no user inputs, standard query
-
+    public function countUsers($substring){
+    
+        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users WHERE username LIKE ?");
+        $pattern = "%" . $substring . "%";
+        mysqli_stmt_bind_param($query, "s", $pattern);
+        
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
             return null;
@@ -156,7 +177,7 @@ class DatabaseManager {
         return $result;
     }
 
-    public function getPhotos($page_size, $page_number, $premium){
+    public function getPhotos($page_number, $page_size, $premium){
     
         $query_header = "SELECT id AS image_id, username AS author, description AS caption, timestamp AS image_date, premium";
 

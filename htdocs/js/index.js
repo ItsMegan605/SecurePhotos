@@ -73,6 +73,9 @@ function changeMode(){
 
     const next_mode = (current_mode + 1) % 2;   // 0 -> 1, 1 -> 0
 
+    const auth_banner = document.getElementById("auth-banner");
+    auth_banner.textContent=  button_values[next_mode] + " to our service";
+
     const hint = document.getElementById("auth-hint");
     hint.textContent = hints[next_mode];
     

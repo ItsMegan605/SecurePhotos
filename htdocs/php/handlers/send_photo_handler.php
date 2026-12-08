@@ -19,7 +19,7 @@ if(!is_authenticated()){
 $premium = !has_role("NORMAL");
 
 $db = new DatabaseManager();
-$photos = $db->getPhotos($page_size, $page_num, $premium);
+$photos = $db->getPhotos($page_num, $page_size, $premium);
 $total_rows  = $db->countPhotos($premium);
 
 if($photos === null || $total_rows === null){ // errore del database

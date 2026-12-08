@@ -32,7 +32,7 @@ function login(){
     if(!password_verify($_POST["password"], $hash))
         return "Login failed";
     
-    $_SESSION['email'] = $email;
+    $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
 

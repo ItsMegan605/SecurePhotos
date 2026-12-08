@@ -2,6 +2,7 @@
 
     require_once "../utility/session_utilities.php";
     require_once "../utility/validity_checks.php";
+    require_once "../utility/token_utilities.php";
 
     start_secure_session();
 
@@ -10,6 +11,8 @@
         include "../info/error.php";
         exit;
     }
+
+    $token = generate_csrf_token();
 ?>
 
 <!----------------- Web page ------------------>
@@ -59,8 +62,9 @@
             <!-- Esito dell'ultima operazione promote/demote -->
             <p id="operation-result" class="operation-result" aria-live="polite" hidden></p>
         </div>
-
         <a href="../../index.php" class="click-action">Back to main menu</a>
+        
+        <input id="token" type="hidden" value = "<?= htmlspecialchars($token) ?>" hidden>
     </div>
 </body>
 </html>

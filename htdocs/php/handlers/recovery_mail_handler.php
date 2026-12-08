@@ -1,0 +1,68 @@
+<?php
+
+require_once "../utility/session_utilities.php";
+require_once "../utility/validity_checks.php";
+require_once "../utility/token_utilities.php";
+require_once "../class/DatabaseManager.php";
+require_once "../class/MailManager.php";
+
+start_secure_session();
+$csrf_tokens_valid = csrf_tokens_are_present() && csrf_tokens_are_equals();
+
+if(is_authenticated()){
+    http_response_code(403); 
+    include "../info/error.php";
+    exit;
+}
+
+$msg = "";
+if(is_POST_string("recovery_email") && is_valid_email($_POST["recovery_email"])){
+
+    $email = strtolower($_POST["recovery_email"]);
+
+    unset($_POST["recovery_email"]);
+
+    $db = new DatabaseManager();
+    $user = $db->getUser($email);
+    
+    $mail = new MailManager($email);
+    
+    if($user && $mail->sendRecoveryMail()){
+        $_SESSION["recovery_email"] = $email;
+    }   
+
+    $msg = "Mail sent! Check your inbox.";
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/menu.css">
+    
+</head>
+<body>
+    <div id="page-background">
+    <h1>
+        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+    </h1>
+    <h3 id="auth-banner">Recover your account</h3>
+    
+        <form id="auth_form" action="recovery_mail_handler.php" method="POST">
+            <?php if($msg !== "") echo "<p>" . htmlspecialchars($msg) . "</p>"; ?>
+            <label class= "info-label"  for="recovery_email" >Email:</label>
+            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" required placeholder="gianni@pancakes.com">
+            <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token)?>">
+            
+            <button type="submit" id="submit" name="TYPE" value="SendMail">Send Mail</button>
+        </form>
+        <a href="/index.php" class="click-action">Back to Initial Page</a>
+
+    </div>
+</body>
+</html>

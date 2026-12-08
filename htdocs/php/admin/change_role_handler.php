@@ -4,26 +4,45 @@ require_once "../utility/session_utilities.php";
 require_once "../utility/validity_checks.php";
 require_once "../class/DatabaseManager.php";
 
+function sendResponse($string, $token = NULL){
+    header("Content-Type: application/json");
+    $response = [];
+    
+    $response["outcome"] = $string;
+    
+    if(!is_null($token))
+        $response["token"] = $token;
+
+    echo json_encode($response);
+}
 
 start_secure_session();
 
 if(!has_role("ADMIN")){
     http_response_code(403);
-    echo "Forbidden.";
+    sendResponse("Forbidden");
     exit;
 }
+
+if(!csrf_tokens_are_present() || !csrf_tokens_are_equals()){
+    $mailer = new MailManager($_SESSION["email"]);
+    $mailer->sendWarningToAdmin(__FILE__);
+    http_response_code(400);
+    exit;
+}else
+    $token = generate_csrf_token();
 
 $roles = ["NORMAL", "PRIVILEGED"];
 
 if(!is_POST_string("username") || !is_valid_username($_POST["username"])){
     http_response_code(400);
-    echo "Invalid username.";
+    sendResponse("Invalid Username", $token);
     exit;
 }
 
 if(!is_POST_string("role")  || !in_array($_POST["role"], $roles)){
     http_response_code(400);
-    echo "Invalid role.";
+    sendResponse("Invalid role.", $token);
     exit;
 }
 
@@ -32,16 +51,19 @@ $role = $_POST["role"];
 
 if($username == $_SESSION["username"]){
     http_response_code(403);
-    echo "Admin can't change his/her own role.";
+    sendResponse("Admin can't change his/her own role.", $token);
     exit;
 }
 
 $db = new DatabaseManager();
 
+$outcome = "";
 if($db->changeRole($role, $username)){
-    echo "User role changed successfully.";
+    $outcome = "User role changed successfully.";
 }else{
-    echo "Error occurred while changing user role.";
+    http_response_code(500);
+    $outcome = "Error occurred while changing user role.";
 }
 
+sendResponse($outcome, $token);
 ?>

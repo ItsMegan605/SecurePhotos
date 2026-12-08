@@ -1,18 +1,29 @@
 <?php 
 
 require_once "../utility/session_utilities.php";
+require_once "../utility/token_utilities.php";
 require_once "../utility/validity_checks.php";
 require_once "../utility/pagination_utilities.php";
+
 require_once "../class/DatabaseManager.php";
+require_once "../class/MailManager.php";
 
 
 start_secure_session();
 
 if(!has_role("ADMIN")){
     http_response_code(403);
-    include "../info/error.php";
     exit;
 }
+
+if(!csrf_tokens_are_present() || !csrf_tokens_are_equals()){
+    $mailer = new MailManager($_SESSION["email"]);
+    $mailer->sendWarningToAdmin(__FILE__);
+    http_response_code(400);
+    exit;
+}else
+    $token = generate_csrf_token();
+
 
 $substring = is_GET_string("substring") ? $_GET["substring"] : "";
 
@@ -28,7 +39,7 @@ if(!preg_match($substring_pattern,$substring)){
 $db = new DatabaseManager();
 
 $users = $db->searchUsers($substring, $page_num, $page_size);
-$total_rows  = $db->countUsers();
+$total_rows  = $db->countUsers($substring);
 
 if($users === null || $total_rows === null){ // errore del database
     http_response_code(500);
@@ -42,7 +53,8 @@ header("Content-Type: application/json");
 echo json_encode([
     "users"      => $users,
     "page"        => $page_num,
-    "total_pages" => $total_pages
+    "total_pages" => $total_pages,
+    "token" => $token
 ]);
 
 ?>

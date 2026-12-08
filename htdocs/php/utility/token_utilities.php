@@ -3,6 +3,7 @@ require_once __DIR__ . "/validity_checks.php";
 // csrf tokens
 function generate_csrf_token(){
     $_SESSION['anti_csrf_token'] = bin2hex(random_bytes(32));
+    return $_SESSION['anti_csrf_token'];
 }
 
 function csrf_tokens_are_present(){
@@ -31,7 +32,7 @@ function verification_tokens_are_present(){
 
 function verification_token_are_equals(){
     return hash_equals($_SESSION['verification_token'], $_GET['verification_token']);
-    }
+}
         
 function unset_verification_token(){
     unset($_SESSION['verification_token']);
