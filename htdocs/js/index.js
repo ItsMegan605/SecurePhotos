@@ -92,7 +92,7 @@ function changeMode(){
 
     const elements = [username_label, username, retry_label, retry_password];
     
-    if(next_mode == LOGIN_MODE){
+    if(next_mode === LOGIN_MODE){
         elements.forEach(elem => hide_elem(elem));
     }else{
         elements.forEach(elem => show_elem(elem));
@@ -142,7 +142,7 @@ function initialize(){
 
 
     let last_mode = document.getElementById("last_mode");
-    if(last_mode.textContent == "Register")
+    if(last_mode.textContent === "Register")
         changeMode();
 }
 

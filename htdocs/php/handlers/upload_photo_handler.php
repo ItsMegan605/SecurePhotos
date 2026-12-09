@@ -17,7 +17,7 @@ if(!is_authenticated()){
 
 $description = $_POST["description"] ?? null;
 
-if(is_POST_string("privilege") && $_POST["privilege"] == "PRIVILEGED") 
+if(is_POST_string("privilege") && $_POST["privilege"] === "PRIVILEGED") 
     $premium = 1;
 else
     $premium = 0;

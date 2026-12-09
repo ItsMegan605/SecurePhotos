@@ -51,7 +51,7 @@ if(!is_POST_string("role")  || !in_array($_POST["role"], $roles)){
 $username = $_POST["username"];
 $role = $_POST["role"];
 
-if($username == $_SESSION["username"]){
+if($username === $_SESSION["username"]){
     http_response_code(403);
     sendResponse("Admin can't change his/her own role.", $token);
     exit;

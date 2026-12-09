@@ -5,7 +5,7 @@ const SESSION_TIMEOUT = 600;  // 10 minutes
 // aggiungere impostazioni apache che levano override dlele impostazioni con .htaccess 
 
 function check_https_status(){
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? null) == 443);
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? null) === '443');
 
     if (!$isHttps) {
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';

@@ -26,7 +26,7 @@
             unset_csrf_token();
             session_regenerate_id(true);
 
-            if($_POST["TYPE"] == "Login")
+            if($_POST["TYPE"] === "Login")
                 header("Location: ./php/pages/main_menu.php");
             else
                 header("Location: ./php/info/mail_sent.php");
@@ -94,7 +94,7 @@
         ?> 
         
         <p id="last_mode" hidden><?php 
-            if(is_POST_string("TYPE") && $_POST["TYPE"] == "Register")
+            if(is_POST_string("TYPE") && $_POST["TYPE"] === "Register")
                 echo "Register";
         ?></p>
 

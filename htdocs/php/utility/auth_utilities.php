@@ -25,7 +25,7 @@ function login(){
     
     $user = $db->getUser($email);
 
-    if($user == null)
+    if(is_null($user))
         return "Login failed";
 
     $hash = $user['password'];
@@ -49,7 +49,7 @@ function register(){
     $email = strtolower($_POST['email']);
 
     $error = checkInput($username, $password, $email);
-    if($error != "")
+    if($error !== "")
         return $error;
 
     $db = new DatabaseManager(); 
@@ -113,8 +113,8 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
     $emailCollision = false;
 
     foreach ($presentUsers as $user) {
-        $usernameCollision = $usernameCollision || strtolower($user['username']) == $newUsernameLower;
-        $emailCollision = $emailCollision || $user['email'] == $newEmail; // email is already lowercase
+        $usernameCollision = $usernameCollision || strtolower($user['username']) === $newUsernameLower;
+        $emailCollision = $emailCollision || $user['email'] === $newEmail; // email is already lowercase
     }
 
     return [$usernameCollision, $emailCollision];
@@ -128,10 +128,10 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
 function authenticate(){
     
     $error = "";
-    if($_POST["TYPE"] == "Register"){
+    if($_POST["TYPE"] === "Register"){
         $error = register(); 
     }
-    elseif($_POST["TYPE"] == "Login"){
+    elseif($_POST["TYPE"] === "Login"){
         $error = login();
     }
     else{
