@@ -4,12 +4,14 @@
  * admin_dashboard.js
  *
  * - Search (click o Invio): chiede al server gli utenti che contengono il testo cercato
- *   risposta di get_users_handler.php: { users: [{username, role}], page: N, total_pages: M }
+ *   risposta di get_users_handler.php: { users: [{username, role}], page: N, total_pages: M, token? }
+ * - Ogni richiesta invia il token anti-CSRF (campo "anti_csrf_token" in POST),
+ *   letto dall'input #token di dashboard.php
  * - Per ogni utente mostra username, ruolo e un bottone:
  *     NORMAL     -> "Promote" (diventa PRIVILEGED)
  *     PRIVILEGED -> "Demote"  (diventa NORMAL)
  *     ADMIN      -> nessun bottone
- * - Il click sul bottone chiama change_role_handler.php (POST username, role) e,
+ * - Il click sul bottone chiama change_role_handler.php (POST username, role, token) e,
  *   se va a buon fine, aggiorna SOLO quella riga senza rifare la ricerca.
  * - L'esito dell'operazione viene scritto nella casella #operation-result.
  * - Le frecce caricano la pagina precedente / successiva della stessa ricerca.
@@ -20,9 +22,12 @@ const PAGE_SIZE = 10;
 const USERS_ENDPOINT = "/php/admin/get_users_handler.php";
 const CHANGE_ROLE_ENDPOINT = "/php/admin/change_role_handler.php";
 
-// change_role_handler.php risponde sempre 200, anche quando l'UPDATE fallisce:
-// l'unico modo per distinguere il successo è il testo della risposta.
+// change_role_handler.php risponde in JSON { outcome: "...", token?: "..." }:
+// il successo è HTTP 200 + questo testo in "outcome".
 const CHANGE_ROLE_SUCCESS = "User role changed successfully.";
+
+// Stessa regola del server (get_users_handler.php): lettere, cifre e "_", massimo 18 caratteri
+const SEARCH_PATTERN = /^[A-Za-z0-9_]{0,18}$/;
 
 // Nomi dei ruoli mostrati a schermo
 const ROLE_LABELS = {
@@ -47,6 +52,10 @@ const next          = document.getElementById("next-page");
 const indicator     = document.getElementById("page-indicator");
 const resultBox     = document.getElementById("operation-result");
 
+// Token anti-CSRF generato da dashboard.php e inviato con ogni richiesta.
+// "let": se un handler ne restituisce uno nuovo nella risposta, lo sostituiamo.
+let csrfToken = document.getElementById("token").value;
+
 searchButton.addEventListener("click", startSearch);
 searchInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter") startSearch();
@@ -54,8 +63,6 @@ searchInput.addEventListener("keydown", (event) => {
 prev.addEventListener("click", () => loadUsers(currentPage - 1));
 next.addEventListener("click", () => loadUsers(currentPage + 1));
 
-
-document.addEventListener("DOMContentLoaded", () => {alert("MEttere regex al campo search"); alert("aggiungere crtf token!");});
 // ---------- Utility ----------
 
 // Sostituisce il contenuto di un elemento con un nodo di testo (niente HTML interpretato: no XSS)
@@ -82,10 +89,35 @@ function showResult(message, success) {
     resultBox.hidden = false;
 }
 
+// Se la risposta contiene un token nuovo, lo usa per le richieste successive
+function updateToken(data) {
+    if (data && typeof data.token === "string") {
+        csrfToken = data.token;
+    }
+}
+
+// Legge il corpo JSON della risposta; null se il corpo è vuoto o non è JSON
+// (es. 400/403 per token non valido, che non hanno corpo)
+async function readJson(response) {
+    try {
+        return await response.json();
+    } catch {
+        return null;
+    }
+}
+
 // ---------- Ricerca e paginazione ----------
 
 function startSearch() {
-    currentSearch = searchInput.value.trim();
+    const text = searchInput.value.trim();
+
+    // controllo lato client per un messaggio immediato (il server ricontrolla comunque)
+    if (!SEARCH_PATTERN.test(text)) {
+        setText(searchStatus, "Invalid search: use only letters, digits and _ (max 18).");
+        return;
+    }
+
+    currentSearch = text;
     loadUsers(1); // nuova ricerca: si riparte dalla prima pagina
 }
 
@@ -101,9 +133,14 @@ async function loadUsers(pageNum) {
     });
 
     try {
-        const response = await fetch(`${USERS_ENDPOINT}?${params}`);
+        // Parametri di ricerca nell'URL ($_GET), token nel corpo POST ($_POST)
+        const response = await fetch(`${USERS_ENDPOINT}?${params}`, {
+            method: "POST",
+            body: new URLSearchParams({ anti_csrf_token: csrfToken })
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
+        updateToken(data);
 
         currentPage = pageNum;
         totalPages = data.total_pages;
@@ -190,9 +227,11 @@ async function changeRole(username, role) {
         const response = await fetch(CHANGE_ROLE_ENDPOINT, {
             method: "POST",
             // URLSearchParams viene inviato come form: PHP lo legge in $_POST
-            body: new URLSearchParams({ username, role })
+            body: new URLSearchParams({ username, role, anti_csrf_token: csrfToken })
         });
-        const message = (await response.text()).trim();
+        const data = await readJson(response);
+        updateToken(data);
+        const message = (data && typeof data.outcome === "string") ? data.outcome : "";
 
         const success = response.ok && message === CHANGE_ROLE_SUCCESS;
         showResult(

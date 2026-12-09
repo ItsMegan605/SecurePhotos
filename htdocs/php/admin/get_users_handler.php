@@ -16,7 +16,7 @@ if(!has_role("ADMIN")){
     exit;
 }
 
-if(!csrf_tokens_are_present() || !csrf_tokens_are_equals()){
+if(!csrf_tokens_are_valid()){
     $mailer = new MailManager($_SESSION["email"]);
     $mailer->sendWarningToAdmin(__FILE__);
     http_response_code(400);

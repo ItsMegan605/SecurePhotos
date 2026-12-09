@@ -37,7 +37,7 @@ if(!is_authenticated()){
         <p class= "user-details" >ROLE: <?php echo htmlspecialchars($_SESSION["role"]); ?></p>
     </div>
 
-
+    <a href="recover_account.php" class="click-action">Change Password</a>
     <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
 
    </div>

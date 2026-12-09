@@ -16,7 +16,7 @@ if(is_authenticated()){
     
 $msg = "";
     
-$csrf_tokens_valid = csrf_tokens_are_present() && csrf_tokens_are_equals();
+$csrf_tokens_valid = csrf_tokens_are_valid();
 
 if(is_POST_string("recovery_email")){
 
@@ -32,7 +32,7 @@ if(is_POST_string("recovery_email")){
         $mail = new MailManager($email);
         
         unset($_SESSION["recovery_email"]);
-        unset_verification_token("recovery");
+        unset_token("recovery");
 
         if($user && $mail->sendRecoveryMail()){
             $_SESSION["recovery_email"] = $email;

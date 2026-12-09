@@ -1,5 +1,10 @@
 <?php
 require_once __DIR__ . "/validity_checks.php";
+
+const TOKEN_DURATION = 300;
+const FROM_GET = 0;
+const FROM_POST = 1;
+
 // csrf tokens
 function generate_csrf_token(){
     $_SESSION['anti_csrf_token'] = bin2hex(random_bytes(32));
@@ -10,8 +15,12 @@ function csrf_tokens_are_present(){
     return isset($_SESSION['anti_csrf_token']) && is_POST_string('anti_csrf_token');
 }
 
-function csrf_tokens_are_equals(){
+function csrf_tokens_are_equal(){
     return hash_equals($_SESSION['anti_csrf_token'], $_POST["anti_csrf_token"]);
+}
+
+function csrf_tokens_are_valid(){
+    return csrf_tokens_are_present() && csrf_tokens_are_equal();
 }
 
 function unset_csrf_token(){
@@ -20,22 +29,46 @@ function unset_csrf_token(){
 
 
 // verification token
-function generate_verification_token($tag){
+function generate_token($tag){
     $_SESSION[$tag . '_token'] = bin2hex(random_bytes(32));
+    $_SESSION[$tag . '_token_ts'] = time();
     return $_SESSION[$tag . '_token'];
 }
 
 
-function verification_tokens_are_present($tag){
-    return isset($_SESSION[$tag . '_token']) && is_GET_string($tag . '_token');    
+
+function tokens_are_present($tag, $source = FROM_GET){
+    $valid = ($source === FROM_GET) ? is_GET_string($tag . '_token') : is_POST_string($tag . '_token');
+    return isset($_SESSION[$tag . '_token']) && $valid;    
 }
 
-function verification_tokens_are_equals($tag){
-    return hash_equals($_SESSION[$tag . '_token'], $_GET[$tag . '_token']);
+function tokens_are_equal($tag, $source = FROM_GET){
+    $array = ($source === FROM_GET) ? $_GET : $_POST;
+    return hash_equals($_SESSION[$tag . '_token'], $array[$tag . '_token']);
 }
-        
-function unset_verification_token($tag){
+    
+function is_token_expired($tag, $duration = TOKEN_DURATION){
+    $timestamp_present = isset($_SESSION[$tag . '_token_ts']);
+
+    if($timestamp_present){
+        if(time() - $_SESSION[$tag . '_token_ts'] < $duration)
+            return false;
+        else{
+            unset_token($tag);
+            return true;
+        }
+    }
+    
+    return true;
+}
+
+function tokens_are_valid($tag, $source = FROM_GET, $duration = TOKEN_DURATION){
+    return !is_token_expired($tag, $duration) && tokens_are_present($tag, $source) && tokens_are_equal($tag, $source);
+}
+
+function unset_token($tag){
     unset($_SESSION[$tag . '_token']);
+    unset($_SESSION[$tag . '_token_ts']);
 }
 
 ?>
