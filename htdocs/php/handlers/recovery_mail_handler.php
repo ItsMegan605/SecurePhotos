@@ -1,10 +1,10 @@
 <?php
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
-require_once "../utility/token_utilities.php";
-require_once "../class/DatabaseManager.php";
-require_once "../class/MailManager.php";
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/token_utilities.php";
+require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+require_once __DIR__ . "/../class/MailManager.php";
 
 start_secure_session();
 
@@ -26,7 +26,7 @@ if(is_POST_string("recovery_email")){
 
         $email = strtolower($_POST["recovery_email"]);
 
-        $db = new DatabaseManager();
+        $db = new UsersDatabaseManager();
         $user = $db->getUser($email);
         
         $mail = new MailManager($email);

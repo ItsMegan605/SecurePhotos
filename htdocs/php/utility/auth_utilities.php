@@ -1,9 +1,8 @@
 <?php
 
-require_once __DIR__ . "/../class/DatabaseManager.php";
+require_once __DIR__ . "/validity_checks.php";
+require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
-require_once __DIR__ . "/../utility/validity_checks.php";
-
 /**
  * Authenticates an already existing user.
  * 
@@ -21,7 +20,7 @@ function login(){
     if(!is_valid_email($email) || !is_valid_password($password))
         return "Login failed";    
     
-    $db = new DatabaseManager(); 
+    $db = new UsersDatabaseManager(); 
     
     $user = $db->getUser($email);
 
@@ -52,7 +51,7 @@ function register(){
     if($error !== "")
         return $error;
 
-    $db = new DatabaseManager(); 
+    $db = new UsersDatabaseManager(); 
 
     $collisions = $db->getCredentialsCollisions($email, $username);
     

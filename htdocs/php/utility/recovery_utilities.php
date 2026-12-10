@@ -1,13 +1,12 @@
 <?php
-require_once "validity_checks.php";
-require_once "token_utilities.php";
-require_once "../class/DatabaseManager.php";
-require_once "../class/MailManager.php";
-
+require_once __DIR__ . "/validity_checks.php";
+require_once __DIR__ . "/token_utilities.php";
+require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+require_once __DIR__ . "/../class/MailManager.php";
 
 function change_password_attempt(){
     unset_csrf_token();
-    $db = new DatabaseManager();
+    $db = new UsersDatabaseManager();
     $user = $db->getUser($_SESSION["email"]);
 
     $changed = false;
@@ -33,7 +32,7 @@ function recovery_password_attempt(){
     unset_token("recovery");
     unset_csrf_token();
     $password = password_hash($_POST["new_password"], PASSWORD_ARGON2ID);
-    $db = new DatabaseManager();
+    $db = new UsersDatabaseManager();
 
     $changed = $db->modifyPassword($_SESSION["recovery_email"], $password);     
         

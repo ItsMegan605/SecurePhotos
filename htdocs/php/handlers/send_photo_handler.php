@@ -1,10 +1,9 @@
 <?php 
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
-require_once "../utility/pagination_utilities.php";
-require_once "../class/DatabaseManager.php";
-
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/pagination_utilities.php";
+require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 
 start_secure_session();
 
@@ -18,7 +17,7 @@ if(!is_authenticated()){
 //0 è user normale, 1 è premium
 $premium = !has_role("NORMAL");
 
-$db = new DatabaseManager();
+$db = new ImagesDatabaseManager();
 $photos = $db->getPhotos($page_num, $page_size, $premium);
 $total_rows  = $db->countPhotos($premium);
 

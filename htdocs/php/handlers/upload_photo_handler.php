@@ -1,8 +1,8 @@
 <?php 
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
-require_once "../class/DatabaseManager.php";
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
@@ -47,7 +47,7 @@ if ($_FILES["photo"]["size"] > MAX_FILE_SIZE) {
 
 $file_id = bin2hex(random_bytes(16)) . "." . $fileExt;
 
-$db = new DatabaseManager(); 
+$db = new ImagesDatabaseManager(); 
 
 $inserted = $db->insertPhoto($file_id, $_SESSION["username"], $description, $premium);
 

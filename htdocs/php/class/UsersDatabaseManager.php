@@ -1,0 +1,132 @@
+<?php
+
+require_once __DIR__ . "/DatabaseManager.php";
+
+class UsersDatabaseManager extends DatabaseManager{
+
+    public function getUser($email){ // aggiungere log
+
+        $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ?");
+        mysqli_stmt_bind_param($query,"s", $email);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+
+        mysqli_stmt_close($query);
+
+        return $result;
+    }
+
+    public function insertUser($username, $password, $email){  // aggiungere log
+        
+        $query = mysqli_prepare($this->connection,"INSERT INTO users (username, password, email) VALUES (?,?,?)");
+
+        mysqli_stmt_bind_param($query,"sss", $username, $password, $email);
+
+        $response_ok = mysqli_stmt_execute($query);
+
+        mysqli_stmt_close($query);
+
+        return $response_ok;
+        
+    }
+
+    public function modifyPassword($email, $password){
+
+        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ? WHERE email = ?");
+        mysqli_stmt_bind_param($query,"ss", $password, $email);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return false;
+        }
+
+        $rows = mysqli_stmt_affected_rows($query);
+
+        mysqli_stmt_close($query);
+
+        return (bool)$rows;
+    }
+
+    public function searchUsers($substring, $page_number, $page_size){
+
+        $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? ORDER BY username LIMIT ? OFFSET ?");
+        
+        str_replace("_", "\\_", $substring);
+        $pattern = "%" . $substring . "%";
+        $offset = ($page_number - 1) * $page_size;
+        mysqli_stmt_bind_param($query, "sii", $pattern, $page_size, $offset);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_all($rows, MYSQLI_ASSOC);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
+    public function changeRole($role, $username){
+        $query = mysqli_prepare($this->connection, "UPDATE users SET role = ? WHERE username = ? AND role <> 'ADMIN'");
+        mysqli_stmt_bind_param($query,"ss", $role, $username);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return false;
+        }
+
+        $rows = mysqli_stmt_affected_rows($query);
+
+        mysqli_stmt_close($query);
+
+        return (bool)$rows;
+    }
+
+
+    public function countUsers($substring){
+    
+        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users WHERE username LIKE ?");
+        $pattern = "%" . $substring . "%";
+        mysqli_stmt_bind_param($query, "s", $pattern);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+
+        mysqli_stmt_close($query);
+        return $result;
+    }
+
+    
+    public function getCredentialsCollisions($email, $username){
+
+        $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ? OR username = ?");
+        mysqli_stmt_bind_param($query,"ss", $email, $username);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_all($rows, MYSQLI_ASSOC);
+        
+        mysqli_stmt_close($query);
+
+        return $result;
+    }
+}
+
+?>

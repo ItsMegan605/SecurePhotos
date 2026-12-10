@@ -1,8 +1,8 @@
 <?php
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
-require_once "../class/DatabaseManager.php";
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 
 const MAX_PHOTO_ID_LEN = 40;
 
@@ -25,7 +25,7 @@ if(!preg_match('/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i', $_GET["id"])){ // id is 
 
 $image_id = $_GET["id"];
 
-$db = new DatabaseManager();
+$db = new ImagesDatabaseManager();
 
 $image_info = $db->getPhotoInfo($image_id);
 
