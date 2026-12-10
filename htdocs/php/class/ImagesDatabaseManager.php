@@ -2,14 +2,14 @@
 
 require_once __DIR__ . "/DatabaseManager.php";
 
-define('MAX_OCCUPIED_MEMORY', 500*1024*1024);
-
 
 class ImagesDatabaseManager extends DatabaseManager{
 
+    const MAX_OCCUPIED_MEMORY = 500*1024*1024;
+
     public function insertPhoto($photo_id, $username, $description, $premium, $dimension){
         
-        $max_memory = MAX_OCCUPIED_MEMORY;
+        $max_memory = self::MAX_OCCUPIED_MEMORY;
         mysqli_begin_transaction($this->connection);
 
         $query = mysqli_prepare($this->connection, "UPDATE users SET occupied_memory = occupied_memory + ? WHERE username = ? AND occupied_memory + ? <= ?");
@@ -28,9 +28,9 @@ class ImagesDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
 
-        $query = mysqli_prepare($this->connection,"INSERT INTO images (id, username, description, premium) VALUES (?,?,?,?)");
+        $query = mysqli_prepare($this->connection,"INSERT INTO images (id, username, description, premium, dimension) VALUES (?,?,?,?, ?)");
 
-        mysqli_stmt_bind_param ($query,"sssi", $photo_id, $username, $description, $premium);
+        mysqli_stmt_bind_param ($query,"sssii", $photo_id, $username, $description, $premium, $dimension);
 
         $response = mysqli_stmt_execute($query);
 

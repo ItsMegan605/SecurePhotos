@@ -2,6 +2,7 @@
 
 require_once __DIR__ . "/validity_checks.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
 /**
  * Authenticates an already existing user.
@@ -125,8 +126,14 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
  * @return string error message if authentication fails, empty string otherwise.
  */
 function authenticate(){
+
+    $access_db = new AccessDatabaseManager();
+    if(!$access_db->controlAccess($_POST["email"], "10.0.0.3")){
+        return "Locked out"; // DA CAMBIARE
+    }
     
     $error = "";
+    
     if($_POST["TYPE"] === "Register"){
         $error = register(); 
     }

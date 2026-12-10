@@ -2,6 +2,7 @@
 
 require_once "../utility/session_utilities.php";
 require_once "../utility/validity_checks.php";
+require_once "../utility/token_utilities.php";
 
 start_secure_session();
 
@@ -9,6 +10,8 @@ if(!is_authenticated()){
     header("Location: /index.php");
     exit;
 }
+
+$token = generate_csrf_token();
 
 ?>
 
@@ -69,7 +72,11 @@ if(!is_authenticated()){
 
     </div>
 
-    <a href="main_menu.php" class="click-action">Back to Main Menu</a>        
+    <a href="main_menu.php" class="click-action">Back to Main Menu</a>
+
+    <!-- Token anti-CSRF iniziale: upload_photo.js lo legge una volta, poi usa quelli
+         restituiti da upload_photo_handler.php (che lo rigenera a ogni richiesta) -->
+    <input id="token" type="hidden" value="<?= htmlspecialchars($token) ?>">
 
 </div>
 

@@ -103,6 +103,9 @@ function createBox(item) {
     const img = addElement(box, "img", "photo-img");
     img.alt = `Photo by ${item.author}`;
     img.loading = "lazy"; // carica l'immagine solo quando sta per entrare nello schermo
+    // Se il file non esiste più, get_photo_handler.php risponde 404 e cancella la foto dal DB:
+    // qui mostro "Image not found", alla prossima richiesta la casella non ci sarà più.
+    img.addEventListener("error", () => showImageNotFound(img));
     img.src = PHOTO_ENDPOINT + "?id=" + encodeURIComponent(item.image_id);
     img.addEventListener("click", () => openPhotoWindow(item, img.src));
 
@@ -111,6 +114,15 @@ function createBox(item) {
     if (item.caption) addElement(box, "p", "photo-caption", item.caption);
 
     return box;
+}
+
+// Sostituisce l'immagine che il server non ha restituito (404, 403, ...) con una scritta.
+// Il riquadro prende il posto dell'<img>, quindi non è cliccabile (niente popup).
+function showImageNotFound(img) {
+    const missing = img.ownerDocument.createElement("div");
+    missing.className = "photo-missing";
+    setText(missing, "Image not found");
+    img.replaceWith(missing);
 }
 
 /*

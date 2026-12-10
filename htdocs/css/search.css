@@ -45,6 +45,21 @@
     cursor: pointer;                  /* indica che l'immagine è cliccabile */
 }
 
+/* al posto dell'immagine quando il file non esiste più: stessa dimensione di .photo-img */
+.photo-missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #f2f2f2;
+    border: 2px dashed #C9B8E8;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #7D6A9E;
+    font-weight: bold;
+}
+
 .photo-author {
     margin-top: 8px;
     font-weight: bold;

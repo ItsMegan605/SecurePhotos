@@ -25,6 +25,10 @@ let currentFile = null;
 // true mentre la richiesta di upload è in corso
 let sending = false;
 
+// Token anti-CSRF: il primo viene da upload_photo.php (#token), poi l'handler
+// ne restituisce uno nuovo a ogni risposta (anche di errore) e lo sostituiamo.
+let csrfToken = null;
+
 
 // Riporta la pagina allo stato iniziale (nessuna immagine scelta)
 function resetSelection() {
@@ -159,6 +163,7 @@ async function sendFile() {
     const formData = new FormData();
     formData.append("photo", currentFile);
     formData.append("privilege", privilege_level.value);
+    formData.append("anti_csrf_token", csrfToken);
 
     if (description !== "")
         formData.append("description", description);
@@ -172,17 +177,20 @@ async function sendFile() {
             body: formData
         });
 
-        const response_msg = await response.text();
+        const { outcome, token } = await readResponse(response);
+
+        // anche per le risposte di errore: il server ha già cambiato token
+        if (token) csrfToken = token;
 
         if (!response.ok) {
-            setServerMessage("Error" + (response_msg ? ": " + response_msg : ""), "red");
+            setServerMessage("Error" + (outcome ? ": " + outcome : ` (HTTP ${response.status})`), "red");
         } else {
             // upload riuscito: si riparte da zero, così la stessa foto non viene inviata due volte
             sending = false;
             resetSelection();
             img_description.value = "";
             privilege_level.value = "NORMAL";
-            setServerMessage(response_msg || "Photo uploaded correctly!", "green");
+            setServerMessage(outcome || "Photo uploaded correctly!", "green");
         }
 
     } catch (err) {
@@ -190,6 +198,22 @@ async function sendFile() {
     }
 
     setSending(false);
+}
+
+// L'handler risponde in JSON { outcome: "...", token?: "..." }.
+// Alcune risposte non sono JSON (es. 403 "Not authenticated." se la sessione è scaduta):
+// in quel caso il testo diventa il messaggio e non c'è un token nuovo.
+async function readResponse(response) {
+    const text = await response.text();
+    try {
+        const data = JSON.parse(text);
+        return {
+            outcome: typeof data.outcome === "string" ? data.outcome : "",
+            token: typeof data.token === "string" ? data.token : null
+        };
+    } catch {
+        return { outcome: text, token: null };
+    }
 }
 
 function removeImage() {
@@ -211,6 +235,8 @@ function initialize() {
 
     img_description = document.getElementById("img-description");
     privilege_level = document.getElementById("privilege-level");
+
+    csrfToken = document.getElementById("token").value;
 
     fileInput.addEventListener("change", checkFile);
     submit.addEventListener("click", sendFile);
