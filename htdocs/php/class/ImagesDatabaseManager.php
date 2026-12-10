@@ -14,26 +14,35 @@ class ImagesDatabaseManager extends DatabaseManager{
 
         $query = mysqli_prepare($this->connection, "UPDATE users SET occupied_memory = occupied_memory + ? WHERE username = ? AND occupied_memory + ? <= ?");
         mysqli_stmt_bind_param($query, "isii", $dimension, $username, $dimension, $max_memory);
-        mysqli_stmt_execute($query);
-        
-        if (mysqli_stmt_affected_rows($query) === 0){
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
             mysqli_rollback($this->connection);
-            return false; 
+            return "FAIL";
         }
-        
+        if(mysqli_stmt_affected_rows($query) !== 1){
+            mysqli_stmt_close($query);
+            mysqli_rollback($this->connection);
+            return "FULL";
+        }
+
+        mysqli_stmt_close($query);
+
         $query = mysqli_prepare($this->connection,"INSERT INTO images (id, username, description, premium) VALUES (?,?,?,?)");
-        
+
         mysqli_stmt_bind_param ($query,"sssi", $photo_id, $username, $description, $premium);
 
         $response = mysqli_stmt_execute($query);
 
+        mysqli_stmt_close($query);
+
         if(!$response){
             mysqli_rollback($this->connection);
-            return false; 
+            return "FAIL"; 
         }
 
         mysqli_commit($this->connection);
-        return true;
+        return "OK";
     }
 
 
@@ -101,6 +110,69 @@ class ImagesDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
         return $result;
+    }
+
+    private function selectAndLockPhoto($photo_id){
+        $query = mysqli_prepare($this->connection, "SELECT username, dimension FROM images WHERE id = ? FOR UPDATE");
+        mysqli_stmt_bind_param($query, "s", $photo_id);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $photo = mysqli_fetch_assoc($rows);
+        mysqli_stmt_close($query);
+
+        return $photo;
+    }
+
+    private function decreaseUserMemory($photo){
+
+        $username  = $photo["username"];
+        $dimension = $photo["dimension"];
+
+        $query = mysqli_prepare($this->connection, "UPDATE users SET occupied_memory = occupied_memory - ? WHERE username = ?");
+        mysqli_stmt_bind_param($query, "is", $dimension, $username);
+
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return false;
+        }
+        mysqli_stmt_close($query);
+        return true;
+    }
+
+    private function deletePhotoRow($photo_id){
+        $query = mysqli_prepare($this->connection, "DELETE FROM images WHERE id = ?");
+        mysqli_stmt_bind_param($query, "s", $photo_id);
+
+        $response = mysqli_stmt_execute($query);
+        mysqli_stmt_close($query);
+
+        return $response;
+    }
+
+    public function deletePhoto($photo_id){
+
+        mysqli_begin_transaction($this->connection);
+
+        $photo = $this->selectAndLockPhoto($photo_id);
+
+        if(is_null($photo)){
+            mysqli_rollback($this->connection);
+            return "NOT_FOUND";
+        }
+
+        if(!$this->decreaseUserMemory($photo) ||
+           !$this->deletePhotoRow($photo_id)){
+            mysqli_rollback($this->connection);
+            return "FAIL";
+        }
+
+        mysqli_commit($this->connection);
+        return "OK";
     }
 }
 

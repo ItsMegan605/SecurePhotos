@@ -6,7 +6,11 @@
  * - Search (click o Invio): chiede al server gli utenti che contengono il testo cercato
  *   risposta di get_users_handler.php: { users: [{username, role}], page: N, total_pages: M, token? }
  * - Ogni richiesta invia il token anti-CSRF (campo "anti_csrf_token" in POST),
- *   letto dall'input #token di dashboard.php
+ *   letto all'inizio dall'input #token di dashboard.php.
+ *   Gli handler generano un token NUOVO a ogni risposta (anche di errore) e lo
+ *   restituiscono nel JSON: il JS lo sostituisce e lo usa per la richiesta dopo.
+ *   Per questo le richieste partono UNA ALLA VOLTA (coda): due richieste in
+ *   parallelo userebbero lo stesso token e la seconda verrebbe rifiutata.
  * - Per ogni utente mostra username, ruolo e un bottone:
  *     NORMAL     -> "Promote" (diventa PRIVILEGED)
  *     PRIVILEGED -> "Demote"  (diventa NORMAL)
@@ -97,13 +101,38 @@ function updateToken(data) {
 }
 
 // Legge il corpo JSON della risposta; null se il corpo è vuoto o non è JSON
-// (es. 400/403 per token non valido, che non hanno corpo)
+// (es. 403 per utente non admin, o errori senza corpo)
 async function readJson(response) {
     try {
         return await response.json();
     } catch {
         return null;
     }
+}
+
+// Coda delle richieste: ogni richiesta parte solo quando la precedente è finita,
+// così usa sempre il token restituito dalla risposta precedente.
+let requestQueue = Promise.resolve();
+
+function enqueue(task) {
+    const run = requestQueue.then(task, task);
+    requestQueue = run.catch(() => {}); // un errore non blocca le richieste successive
+    return run;
+}
+
+// POST con il token anti-CSRF; aggiorna il token con quello della risposta.
+// Restituisce { response, data } (data = JSON della risposta oppure null).
+function postWithToken(url, fields = {}) {
+    return enqueue(async () => {
+        const response = await fetch(url, {
+            method: "POST",
+            // URLSearchParams viene inviato come form: PHP lo legge in $_POST
+            body: new URLSearchParams({ ...fields, anti_csrf_token: csrfToken })
+        });
+        const data = await readJson(response);
+        updateToken(data); // anche per le risposte di errore: il server ha già cambiato token
+        return { response, data };
+    });
 }
 
 // ---------- Ricerca e paginazione ----------
@@ -134,13 +163,8 @@ async function loadUsers(pageNum) {
 
     try {
         // Parametri di ricerca nell'URL ($_GET), token nel corpo POST ($_POST)
-        const response = await fetch(`${USERS_ENDPOINT}?${params}`, {
-            method: "POST",
-            body: new URLSearchParams({ anti_csrf_token: csrfToken })
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        updateToken(data);
+        const { response, data } = await postWithToken(`${USERS_ENDPOINT}?${params}`);
+        if (!response.ok || data === null) throw new Error(`HTTP ${response.status}`);
 
         currentPage = pageNum;
         totalPages = data.total_pages;
@@ -224,13 +248,7 @@ function createUserRow(user) {
 // Chiede al server di cambiare il ruolo. Restituisce true se è andata a buon fine.
 async function changeRole(username, role) {
     try {
-        const response = await fetch(CHANGE_ROLE_ENDPOINT, {
-            method: "POST",
-            // URLSearchParams viene inviato come form: PHP lo legge in $_POST
-            body: new URLSearchParams({ username, role, anti_csrf_token: csrfToken })
-        });
-        const data = await readJson(response);
-        updateToken(data);
+        const { response, data } = await postWithToken(CHANGE_ROLE_ENDPOINT, { username, role });
         const message = (data && typeof data.outcome === "string") ? data.outcome : "";
 
         const success = response.ok && message === CHANGE_ROLE_SUCCESS;

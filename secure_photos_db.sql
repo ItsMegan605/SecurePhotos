@@ -53,7 +53,7 @@ DROP TABLE IF EXISTS `blocked_ips`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `blocked_ips` (
   `ip_address` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `locked_until` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `blocked_until` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`ip_address`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -109,7 +109,7 @@ CREATE TABLE `users` (
   `email` varchar(100) CHARACTER SET armscii8 NOT NULL,
   `role` varchar(100) CHARACTER SET armscii8 NOT NULL DEFAULT 'NORMAL',
   `occupied_memory` int(11) NOT NULL DEFAULT '0',
-  `locked_until` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `blocked_until` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`email`),
   UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

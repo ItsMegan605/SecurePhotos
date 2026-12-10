@@ -57,7 +57,7 @@ class UsersDatabaseManager extends DatabaseManager{
 
         $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? ORDER BY username LIMIT ? OFFSET ?");
         
-        str_replace("_", "\\_", $substring);
+        $substring = str_replace("_", "\\_", $substring);
         $pattern = "%" . $substring . "%";
         $offset = ($page_number - 1) * $page_size;
         mysqli_stmt_bind_param($query, "sii", $pattern, $page_size, $offset);
@@ -80,20 +80,20 @@ class UsersDatabaseManager extends DatabaseManager{
         
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
-            return false;
+            return null;
         }
 
         $rows = mysqli_stmt_affected_rows($query);
 
         mysqli_stmt_close($query);
 
-        return (bool)$rows;
+        return $rows; 
     }
-
 
     public function countUsers($substring){
     
         $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users WHERE username LIKE ?");
+        $substring = str_replace("_", "\\_", $substring);
         $pattern = "%" . $substring . "%";
         mysqli_stmt_bind_param($query, "s", $pattern);
         

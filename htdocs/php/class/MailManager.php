@@ -71,6 +71,7 @@ class MailManager{
         return $outcome;
     }
 
+    /*
     public function sendWarningToAdmin($file){
         $this->setSubject('Invalid request to Admin Resource');
         $this->setBody("Hello,\n".
@@ -78,6 +79,7 @@ class MailManager{
                         "The CSRF token was missing/incorrect! Are have you been victim of some attack?");
         return $this->sendMail();
     }
+    */
 
     public function sendRecoveryMail(){
         $token_name = "recovery";

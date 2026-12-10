@@ -5,7 +5,6 @@ require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/pagination_utilities.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
-require_once __DIR__ . "/../class/MailManager.php";
 
 
 start_secure_session();
@@ -15,10 +14,11 @@ if(!has_role("ADMIN")){
     exit;
 }
 
+header("Content-Type: application/json");
+
 if(!csrf_tokens_are_valid()){
-    $mailer = new MailManager($_SESSION["email"]);
-    $mailer->sendWarningToAdmin(__FILE__);
     http_response_code(400);
+    echo json_encode(["token" => generate_csrf_token() ]);
     exit;
 }else
     $token = generate_csrf_token();
@@ -30,10 +30,17 @@ $substring_pattern = "/^[A-Za-z0-9_]{0,18}$/"; // same as username, but with low
 
 if(!preg_match($substring_pattern,$substring)){
     http_response_code(400);
+    echo json_encode(["token" => $token ]);
     exit;
 }
 
 [$page_num, $page_size] = get_pagination_parameters();
+
+if(is_null($page_num) || is_null($page_size)){
+    http_response_code(400);
+    echo json_encode(["token" => $token ]);
+    exit;
+}
 
 $db = new UsersDatabaseManager();
 
@@ -42,13 +49,13 @@ $total_rows  = $db->countUsers($substring);
 
 if($users === null || $total_rows === null){ // errore del database
     http_response_code(500);
+    echo json_encode(["token" => $token ]);
     exit;
 }
 
 // almeno 1 pagina, anche se non ci sono utenti
 $total_pages = get_total_pages($total_rows["total"], $page_size);
 
-header("Content-Type: application/json");
 echo json_encode([
     "users"      => $users,
     "page"        => $page_num,

@@ -22,7 +22,8 @@ function change_password_attempt(){
 
     // redirection regardless of outcome
     $_SESSION["password_changed"] = true;
-    header("Location: ../info/password_changed.php");
+    include __DIR__ . "/../info/password_changed.php";
+    exit;
 }
 
 
@@ -42,7 +43,8 @@ function recovery_password_attempt(){
         
     // redirection regardless of outcome
     $_SESSION["password_changed"] = true;
-    header("Location: ../info/password_changed.php");
+    include __DIR__ . "/../info/password_changed.php";
+    exit;
 }
 
 ?>

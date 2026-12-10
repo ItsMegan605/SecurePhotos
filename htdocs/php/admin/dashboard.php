@@ -1,8 +1,8 @@
 <?php
 
-    require_once "../utility/session_utilities.php";
-    require_once "../utility/validity_checks.php";
-    require_once "../utility/token_utilities.php";
+    require_once __DIR__ . "/../utility/session_utilities.php";
+    require_once __DIR__ . "/../utility/validity_checks.php";
+    require_once __DIR__ . "/../utility/token_utilities.php";
 
     start_secure_session();
 
@@ -62,9 +62,11 @@
             <!-- Esito dell'ultima operazione promote/demote -->
             <p id="operation-result" class="operation-result" aria-live="polite" hidden></p>
         </div>
-        <a href="../../index.php" class="click-action">Back to main menu</a>
-        
-        <input id="token" type="hidden" value = "<?= htmlspecialchars($token) ?>" hidden>
+        <a href="/php/pages/main_menu.php" class="click-action">Back to main menu</a>
+
+        <!-- Token anti-CSRF iniziale: admin_dashboard.js lo legge una volta, poi usa quelli
+             restituiti dagli handler (che lo rigenerano a ogni richiesta) -->
+        <input id="token" type="hidden" value="<?= htmlspecialchars($token) ?>">
     </div>
 </body>
 </html>

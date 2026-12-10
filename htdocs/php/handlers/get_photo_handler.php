@@ -42,6 +42,11 @@ if(has_role("NORMAL") && $image_info['premium']){ // user has no privileges
 $uploads_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/uploads/";
 
 $image_path = $uploads_folder . $image_id;
+if(!is_file($image_path)){ // database and file system are not in sync
+    $db->deletePhoto($image_id);
+    http_response_code(404);
+    exit;
+}
 
 $image_type = pathinfo($image_id, PATHINFO_EXTENSION);
 

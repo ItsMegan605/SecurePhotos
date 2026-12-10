@@ -3,14 +3,18 @@
 require_once "../utility/session_utilities.php";
 require_once "../utility/validity_checks.php";
 
-start_secure_session();
+// this page should only be reached via "include" directive, and the session should already be active
+if(session_status() !== PHP_SESSION_ACTIVE){
+    start_secure_session();
+}
 
-if(!isset($_SESSION["password_changed"])){ // user is already logged in, and is redirected to main page
+if(!isset($_SESSION["password_changed"])){
     header("Location: /index.php");
     exit;
 }
 
-session_unset(); // logout
+session_unset();  // logout
+session_regenerate_id(true);
 ?>
 
 <!----------------- Web page ------------------>
@@ -20,8 +24,8 @@ session_unset(); // logout
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password change</title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/menu.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
     
 </head>
 <body>

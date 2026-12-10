@@ -14,6 +14,11 @@ if(!is_authenticated()){
 
 [$page_num, $page_size] = get_pagination_parameters();
 
+if(is_null($page_num) || is_null($page_size)){
+    http_response_code(400);
+    exit;
+}
+
 //0 è user normale, 1 è premium
 $premium = !has_role("NORMAL");
 

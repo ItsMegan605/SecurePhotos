@@ -33,6 +33,7 @@ if(is_POST_string("recovery_email")){
         
         unset($_SESSION["recovery_email"]);
         unset_token("recovery");
+        unset_token("change_password");
 
         if($user && $mail->sendRecoveryMail()){
             $_SESSION["recovery_email"] = $email;
@@ -52,7 +53,7 @@ $token = generate_csrf_token();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
+    <title>Recovery Account</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/menu.css">
     

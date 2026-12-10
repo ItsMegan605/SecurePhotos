@@ -18,6 +18,7 @@
     if(is_POST_string("TYPE")){
 
         if(csrf_tokens_are_valid()){   // aggiungere log!
+            unset_csrf_token();
             $error = authenticate();    // aggiungere log!
         }else 
             $error = "Authentication error";

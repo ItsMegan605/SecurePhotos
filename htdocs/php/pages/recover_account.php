@@ -9,6 +9,8 @@ require_once __DIR__ . "/../utility/recovery_utilities.php";
 start_secure_session();
 
 $csrf_tokens_valid = csrf_tokens_are_valid();
+unset_csrf_token();
+
 $password_token = null;
 
 $new_password_valid = is_POST_string("new_password") && is_valid_password($_POST["new_password"]);
@@ -22,19 +24,20 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
         change_password_attempt();
         exit;        
     }
+    
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
     unset_token("recovery");
     $password_token = generate_token("change_password");
 }
-elseif(tokens_are_valid("change_password", FROM_POST)){
-    if($csrf_tokens_valid && $new_password_valid){
-        recovery_password_attempt();
+elseif(tokens_are_valid("change_password", FROM_POST) 
+        && $csrf_tokens_valid 
+        && $new_password_valid){
+
         unset_token("change_password");
+        recovery_password_attempt();
         exit;        
-    }
 }
 else{
-    unset_csrf_token();
     unset_token("recovery");
     unset_token("change_password");
     http_response_code(400);
@@ -55,7 +58,7 @@ $token = generate_csrf_token();
     <title>Recover account</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/menu.css">
-    
+    <script src="/js/recover_account.js"></script>
 </head>
 <body>
     <div id="page-background">

@@ -29,17 +29,58 @@ h1, h2, h3 {
     margin: 0 auto;
 }
 
-/*layout*/
+/*sfondo: macchie di colore sfocate*/
+body::before, body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;                 /* sotto il riquadro (che ha z-index: 1) */
+    width: 45vmax;
+    height: 45vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.6;
+    pointer-events: none;       /* non intercettano i clic */
+    animation: fluttua 24s ease-in-out infinite alternate;
+}
+
+body::before {
+    background: #9b6bff;
+    top: -15vmax;
+    left: -10vmax;
+}
+
+body::after {
+    background: #f1d58f;
+    bottom: -15vmax;
+    right: -10vmax;
+    animation-delay: -12s;      /* le due macchie non si muovono insieme */
+}
+
+@keyframes fluttua {
+    to { transform: translate(8vmax, 6vmax) scale(1.15); }
+}
+
+/*layout: riquadro a vetro*/
 #page-background {
-    background-color: white;
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 400px;
     margin: 20px;
     padding: 32px;
     box-sizing: border-box;
+    background-color: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);      /* Safari */
+    border: 1px solid rgba(255, 255, 255, 0.7);
     border-top: 6px solid #f1d58f;
     box-shadow: 0 10px 30px rgba(100, 64, 173, 0.25);
     text-align: center;
+    animation: entrata 0.45s ease-out;
+}
+
+@keyframes entrata {
+    from { opacity: 0; transform: translateY(16px); }
 }
 
 form {
@@ -58,6 +99,9 @@ button, .click-action {
     padding: 12px 20px;
     border: none;
     background-color: #6C3FC5;
+    /* riflesso chiaro -> scuro sopra il colore: funziona con qualsiasi background-color,
+       quindi anche i bottoni rossi o grigi definiti negli altri CSS mantengono il loro colore */
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.18));
     color: white;
     font-size: 1rem;
     font-weight: bold;
@@ -74,6 +118,7 @@ button, .click-action {
 
 #submit:disabled {
     background-color: #b8b0c8;
+    background-image: none;
     color: #f4f0fa;
     cursor: not-allowed;
     opacity: 0.7;
@@ -86,6 +131,13 @@ button, .click-action {
     margin: 0 auto 16px;
     padding: 10px 16px;
     border: 1px solid #C9B8E8;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.placeholder:focus {
+    outline: none;
+    border-color: #6C3FC5;
+    box-shadow: 0 0 0 4px rgba(108, 63, 197, 0.2);
 }
 
 .info-label {
@@ -94,7 +146,8 @@ button, .click-action {
     text-align: center;
 }
 
-input:invalid {
+/* rosso solo dopo che l'utente ha scritto qualcosa, non sui campi ancora vuoti */
+input:not(:placeholder-shown):invalid {
     background-color: #ffcccc;
 }
 
@@ -125,6 +178,17 @@ input::placeholder {
     padding: 0;
 }
 
+/* è un link testuale: niente sfondo, ombra o spostamento dei bottoni normali */
 #change-button:hover {
+    background: none;
+    box-shadow: none;
+    transform: none;
     text-decoration: underline;
+}
+
+/*chi ha disattivato le animazioni nel sistema*/
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after, #page-background {
+        animation: none;
+    }
 }

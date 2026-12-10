@@ -4,7 +4,6 @@ require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
-require_once __DIR__ . "/../class/MailManager.php";
 
 function sendResponse($string, $token = NULL){
     header("Content-Type: application/json");
@@ -26,10 +25,9 @@ if(!has_role("ADMIN")){
     exit;
 }
 
-if(!csrf_tokens_are_valid()){     
-    $mailer = new MailManager($_SESSION["email"]);
-    $mailer->sendWarningToAdmin(__FILE__);
+if(!csrf_tokens_are_valid()){  
     http_response_code(400);
+    sendResponse("Invalid Request", generate_csrf_token());
     exit;
 }else
     $token = generate_csrf_token();
@@ -60,11 +58,16 @@ if($username === $_SESSION["username"]){
 $db = new UsersDatabaseManager();
 
 $outcome = "";
-if($db->changeRole($role, $username)){
-    $outcome = "User role changed successfully.";
-}else{
+$result = $db->changeRole($role, $username);
+
+if($result === null){
     http_response_code(500);
     $outcome = "Error occurred while changing user role.";
+}elseif($result === 0){
+    http_response_code(404);
+    $outcome = "User not found or role not changeable.";
+}else{
+    $outcome = "User role changed successfully.";
 }
 
 sendResponse($outcome, $token);
