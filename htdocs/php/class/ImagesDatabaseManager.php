@@ -39,7 +39,7 @@ class ImagesDatabaseManager extends DatabaseManager{
 
     public function getPhotoInfo(String $photo_id){ // aggiungere log
         
-        $query = mysqli_prepare($this->connection,"SELECT * FROM images WHERE id = ?");
+        $query = mysqli_prepare($this->connection, "SELECT * FROM images WHERE id = ?");
         mysqli_stmt_bind_param($query,"s", $photo_id);
         
         if(!mysqli_stmt_execute($query)){
