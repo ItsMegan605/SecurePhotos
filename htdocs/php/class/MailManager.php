@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../../lib/autoload.php';
+require_once __DIR__ . '/../../lib/mail/autoload.php';
 require_once __DIR__ ."/../utility/token_utilities.php";
 
 use PHPMailer\PHPMailer\PHPMailer;
