@@ -4,6 +4,10 @@ require_once __DIR__ . "/validity_checks.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
+
+const MAX_EMAIL_ACCESSES = 50;
+const MAX_IP_ACCESSES = 50;
+
 /**
  * Authenticates an already existing user.
  * 
@@ -29,8 +33,13 @@ function login(){
         return "Login failed";
 
     $hash = $user['password'];
-    if(!password_verify($_POST["password"], $hash))
+    if(!password_verify($_POST["password"], $hash)){
+        if($db->isAdmin($email)){
+            $mailer = new MailManager($email);
+            $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
+        }
         return "Login failed";
+    }
     
     $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
@@ -61,7 +70,7 @@ function register(){
     $mailer = new MailManager($email); 
     
     if($emailPresent)
-        $mailer->sendAlertMail("10.0.0.1"); // the provided email is already present, so we send the alert mail there
+        $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
     
     $error = "";
     
@@ -127,8 +136,7 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
  */
 function authenticate(){
 
-    $access_db = new AccessDatabaseManager();
-    if(!$access_db->controlAccess($_POST["email"], "10.0.0.3")){
+    if(!controlAccess($_POST["email"], "AUTH")){
         return "Locked out"; // DA CAMBIARE
     }
     
@@ -145,6 +153,38 @@ function authenticate(){
     }
 
     return $error;
+}
+
+
+function controlAccess($email, $access_type){
+
+    $ip_address = $_SERVER["REMOTE_ADDR"];
+
+    $access_db = new AccessDatabaseManager();
+    $mailer = new MailManager($email);
+
+    $allow = true;
+    
+    $access_db->registerAccess($email, $ip_address);
+    
+    if($access_db->isIPBlocked($ip_address)){
+        $allow = false;
+    }
+        
+    if($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
+        if($access_type === "AUTH"){
+            $access_db->blockUserAccount($email);
+            $mailer->sendBlockAccountMail();
+        }
+        $allow = false;
+    }
+
+    if($access_db->countIPAccesses($ip_address) >= MAX_IP_ACCESSES){
+        $access_db->blacklistIP($ip_address);
+        $allow = false;
+    }
+
+    return $allow;
 }
 
 ?>

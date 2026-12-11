@@ -45,6 +45,14 @@ class MailManager{
         return $this->sendMail();
     }
 
+    public function notifyAdminLoginAttempt($source_ip_address){
+        $this->setSubject('Account Authentication Alert');
+        $this->setBody( "Beware,\n".
+                        "Someone attempted to access your account on SecurePhotos.\n".
+                        "The request came from this address: ". $source_ip_address);
+        return $this->sendMail();
+    }
+
     // consequence of having different development setups
     private function getHttpHost(){
         $hostPattern = "/^localhost(:\d{1,5})?$/";
@@ -114,6 +122,14 @@ class MailManager{
 
         return $this->sendMail();
     } 
+
+    
+    public function sendBlockAccountMail(){
+        $this->setSubject('Account Blocked');
+        $this->setBody("Your account was temporarily blocked due to a suspicious number of attempts.");
+        
+        return $this->sendMail();
+    }
     
 }
 

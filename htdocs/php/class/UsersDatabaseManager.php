@@ -127,6 +127,25 @@ class UsersDatabaseManager extends DatabaseManager{
 
         return $result;
     }
+    
+    public function isAdmin($email){
+        
+        $query = mysqli_prepare($this->connection, "SELECT * FROM users WHERE email = ? and role = 'ADMIN'");
+        mysqli_stmt_bind_param($query,"s", $email);
+        
+        if(!mysqli_stmt_execute($query)){
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $rows = mysqli_stmt_get_result($query);
+        $result = mysqli_fetch_assoc($rows);
+        
+        mysqli_stmt_close($query);
+        
+        return ($result !== null);
+    }
 }
+
 
 ?>

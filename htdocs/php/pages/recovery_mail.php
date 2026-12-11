@@ -22,22 +22,27 @@ if(is_POST_string("recovery_email")){
 
     if(!$csrf_tokens_valid)
         $msg = "Invalid request.";
+    
     elseif(is_valid_email($_POST["recovery_email"])){
 
         $email = strtolower($_POST["recovery_email"]);
 
-        $db = new UsersDatabaseManager();
-        $user = $db->getUser($email);
+        if(controlAccess($email, "RECOVERY")){
+            $db = new UsersDatabaseManager();
+            $user = $db->getUser($email);
+            
+            $mail = new MailManager($email);
+            unset_all_recovery_tokens();
+            
+            if($user && $mail->sendRecoveryMail())
+                $_SESSION["recovery_email"] = $email;
+            
+        }
         
-        $mail = new MailManager($email);
-        unset_all_recovery_tokens();
-
-        if($user && $mail->sendRecoveryMail()){
-            $_SESSION["recovery_email"] = $email;
-        }   
-
+        // message shown regardless
         $msg = "Mail sent! Check your inbox.";
-    }else
+    }
+    else
         $msg = "Invalid email format.";
 }
 
