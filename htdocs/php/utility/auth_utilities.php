@@ -1,9 +1,12 @@
 <?php
 
 require_once __DIR__ . "/validity_checks.php";
+
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
+require_once __DIR__ . "/../class/LogManager.php";
+
 
 const MAX_EMAIL_ACCESSES = 50;
 const MAX_IP_ACCESSES = 50;
@@ -15,6 +18,8 @@ const MAX_IP_ACCESSES = 50;
  */
 
 function login(){
+
+    //$log = new LogManager("Login");
 
     if(!is_POST_string('email') || !is_POST_string('password'))
         return "Fields are missing";

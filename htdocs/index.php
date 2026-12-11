@@ -4,6 +4,9 @@
     require_once "./php/utility/token_utilities.php";
     require_once "./php/utility/validity_checks.php";
 
+    require_once "./php/class/LogManager.php";
+
+    //$logger = new LogManager("index");
 
     start_secure_session();
 

@@ -1,9 +1,8 @@
 <?php
 
-const SESSION_TIMEOUT = 600;  // 10 minutes
+const SESSION_TIMEOUT = 10*60;  // 10 minutes
 
-// aggiungere impostazioni apache che levano override dlele impostazioni con .htaccess 
-
+/*
 function check_https_status(){
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? null) === '443');
 
@@ -23,6 +22,7 @@ function create_secure_header(){
     header("Content-Security-Policy: script-src 'self'; frame-ancestors 'none'");
     header("X-XSS-Protection: 1; mode=block");
 }
+*/
 
 function update_last_access(){
     if(isset($_SESSION["last_access"]) && time() - $_SESSION["last_access"] > SESSION_TIMEOUT){
@@ -34,9 +34,9 @@ function update_last_access(){
 
 function start_secure_session(){
 
-    //check_https_status();
+    //check_https_status(); // server automatically redirects to https
 
-    create_secure_header();
+    //create_secure_header(); // headers are set in apache config files
 
     session_start([
         "cookie_secure"   => true,  

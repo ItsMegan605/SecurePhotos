@@ -1,9 +1,5 @@
 <?php
 
-    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
-    header("Content-Security-Policy: script-src 'self'; frame-ancestors 'none'");
-    header("X-XSS-Protection: 1; mode=block");
-    
     if(http_response_code() < 400){
         header("Location: /index.php");
         exit;
