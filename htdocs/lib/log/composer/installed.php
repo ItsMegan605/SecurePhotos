@@ -3,7 +3,7 @@
         'name' => '__root__',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '06bdfac7bbbdc90bd5f2536c1ba9f430782d0c71',
+        'reference' => 'cf854eee8b677b452cd7553c7a00daefb3e37a41',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,16 +13,16 @@
         '__root__' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '06bdfac7bbbdc90bd5f2536c1ba9f430782d0c71',
+            'reference' => 'cf854eee8b677b452cd7553c7a00daefb3e37a41',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'monolog/monolog' => array(
-            'pretty_version' => '3.13.0',
-            'version' => '3.13.0.0',
-            'reference' => '1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac',
+            'pretty_version' => '2.11.1',
+            'version' => '2.11.1.0',
+            'reference' => 'bf2403f591c5a431b6e0e1170cbadd3d64499564',
             'type' => 'library',
             'install_path' => __DIR__ . '/../monolog/monolog',
             'aliases' => array(),
@@ -40,7 +40,7 @@
         'psr/log-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
-                0 => '3.0.0',
+                0 => '1.0.0 || 2.0.0 || 3.0.0',
             ),
         ),
     ),
