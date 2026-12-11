@@ -30,10 +30,7 @@ if(is_POST_string("recovery_email")){
         $user = $db->getUser($email);
         
         $mail = new MailManager($email);
-        
-        unset($_SESSION["recovery_email"]);
-        unset_token("recovery");
-        unset_token("change_password");
+        unset_all_recovery_tokens();
 
         if($user && $mail->sendRecoveryMail()){
             $_SESSION["recovery_email"] = $email;

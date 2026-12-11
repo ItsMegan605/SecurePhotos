@@ -80,7 +80,7 @@
             <button type="submit" id="submit" name="TYPE" value="Login" disabled>Login</button>
         </form>
 
-        <a  class="click-action" href="/php/handlers/recovery_mail_handler.php">Recover account</a>
+        <a  class="click-action" href="/php/pages/recovery_mail.php">Recover account</a>
         
         <div id="mode-container">
             <p id="auth-hint">Do not have an account?</p>

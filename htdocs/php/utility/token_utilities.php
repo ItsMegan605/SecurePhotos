@@ -71,4 +71,9 @@ function unset_token($tag){
     unset($_SESSION[$tag . '_token_ts']);
 }
 
+function unset_all_recovery_tokens(){
+    unset($_SESSION["recovery_email"]);
+    unset_token("recovery");
+    unset_token("change_password");
+}
 ?>

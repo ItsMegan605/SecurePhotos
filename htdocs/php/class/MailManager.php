@@ -5,7 +5,7 @@ require_once __DIR__ ."/../utility/token_utilities.php";
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const VERIFICATION_PAGE = "/php/info/mail_confirmation_page.php";
+const VERIFICATION_PAGE = "/php/info/mail_verified.php";
 const RECOVERY_PAGE = "/php/pages/recover_account.php";
 
 class MailManager{
