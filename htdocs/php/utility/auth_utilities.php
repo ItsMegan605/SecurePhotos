@@ -212,8 +212,14 @@ function controlAccess($email, $access_type){
         return false;
     }
     $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
-    
-    if($access_db->isIPBlocked($ip_address)){
+
+    $blocked_ip = $access_db->isIPBlocked($ip_address);
+
+    if($blocked_ip === null){
+        $log->error('isIPBlocked query failed');
+        return false;
+    }
+    elseif($blocked_ip === false){
         $allow = false;
         $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
     }

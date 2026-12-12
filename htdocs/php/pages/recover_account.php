@@ -6,7 +6,7 @@ require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/recovery_utilities.php";
 
 require_once __DIR__ . "/../class/MailManager.php";
-
+require_once __DIR__ . "/../class/LogManager.php";
 
 start_secure_session();
 
@@ -18,17 +18,28 @@ $password_token = null;
 $new_password_valid = is_POST_string("new_password") && is_valid_password($_POST["new_password"]);
 $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST["old_password"]);
 
-$both_passwords_valid = $new_password_valid && $old_password_valid;
 
+
+$log = new LogManager("change_password_page");
 
 if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
+    $both_passwords_valid = $new_password_valid && $old_password_valid;
+    $passwords_are_equal = $_POST["old_password"] === $_POST["new_password"];
 
-    $inputs_valid = $both_passwords_valid && $_POST["old_password"] !== $_POST["new_password"];
+    $inputs_valid = $both_passwords_valid && !$passwords_are_equal;
 
     if(is_OTP_set()){
-        if(!tokens_are_valid("OTP", FROM_POST) || !$csrf_tokens_valid || !$inputs_valid)
+        $otp_valid = tokens_are_valid("OTP", FROM_POST);
+        if(!$otp_valid || !$csrf_tokens_valid || !$inputs_valid) {
+            $log->warning("Invalid inputs", [
+                "OTP_valid" => $otp_valid,
+                "csrf_token_valid" => $csrf_tokens_valid,
+                "new_password_valid" => $new_password_valid,
+                "old_password_valid" => $old_password_valid,
+                "passwords_are_equal" => $passwords_are_equal
+            ]);
             $msg = "Invalid inputs";
-        else{
+        }else{
             unset_token("OTP");
             change_password_attempt();
             exit;        
@@ -37,14 +48,12 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
 
     $mailer = new MailManager($_SESSION["email"]);
     $mailer->sendOTP();
-    
 
-    
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
     unset_token("recovery");
     $password_token = generate_token("change_password");
 }
-elseif(tokens_are_valid("change_password", FROM_POST) 
+elseif(tokens_are_valid("change_password", FROM_POST)
         && $csrf_tokens_valid 
         && $new_password_valid){
 
