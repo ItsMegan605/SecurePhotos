@@ -13,7 +13,7 @@ abstract class DatabaseManager {
 
         $this->connection = mysqli_connect(DBHOST, DBUSER, DBPASS, DBNAME);
         
-        if($this->connection === false){    
+        if(!$this->connection){    
             http_response_code(500);  //???
             // invia risposta status 500
             exit();
@@ -25,7 +25,7 @@ abstract class DatabaseManager {
 
     public function __destruct(){
 
-        if(!is_null($this->connection)){
+        if($this->connection){
             mysqli_close($this->connection);
             $this->connection = null;
         }

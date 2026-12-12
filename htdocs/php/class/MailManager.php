@@ -52,9 +52,9 @@ class MailManager{
 
         /* --- LOG --- */
         if($outcome)
-            $log->info("Alert mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Alert mail sent", ['to' => $this->destAddr]);
         else
-            $log->error("Alert mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Alert mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
         
         /* --- END LOG ---*/
 
@@ -71,9 +71,9 @@ class MailManager{
 
         /* --- LOG --- */
         if($outcome)
-            $log->info("Admin login attempt mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Admin login attempt mail sent", ['to' => $this->destAddr]);
         else
-            $log->error("Admin login attempt mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Admin login attempt mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
         /* --- END LOG --- */
 
         return $outcome;
@@ -100,9 +100,9 @@ class MailManager{
         $outcome = $this->sendMail();
 
         if($outcome)
-            $log->info("Verification mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Verification mail sent", ['to' => $this->destAddr]);
         else{
-            $log->error("Verification mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Verification mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
             unset_token("email");
         }
 
@@ -131,9 +131,9 @@ class MailManager{
         $outcome = $this->sendMail();
 
         if($outcome)
-            $log->info("Recovery mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Recovery mail sent", ['to' => $this->destAddr]);
         else{
-            $log->error("Recovery mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Recovery mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
             unset_token("recovery");
         }
         return $outcome;
@@ -149,9 +149,9 @@ class MailManager{
         $outcome = $this->sendMail();
 
         if($outcome)
-            $log->info("Mail containing OTP sent", ['to' => $this->destAddr]);
+            $this->log->info("Mail containing OTP sent", ['to' => $this->destAddr]);
         else{
-            $log->error("Mail containing OTP not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Mail containing OTP not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
             unset_token("OTP");
         }
 
@@ -175,9 +175,9 @@ class MailManager{
 
         /* --- LOG --- */
         if($outcome)
-            $log->info("Password change mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Password change mail sent", ['to' => $this->destAddr]);
         else
-            $log->error("Password change mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Password change mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
         /* --- END LOG --- */
 
         return $outcome;
@@ -192,9 +192,9 @@ class MailManager{
 
         /* --- LOG --- */
         if($outcome)
-            $log->info("Block account mail sent", ['to' => $this->destAddr]);
+            $this->log->info("Block account mail sent", ['to' => $this->destAddr]);
         else
-            $log->error("Block account mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            $this->log->error("Block account mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
         /* --- END LOG --- */
 
         return $outcome;

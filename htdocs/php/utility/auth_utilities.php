@@ -23,7 +23,7 @@ function login(){
     $log = new LogManager("login");
 
     if(!is_POST_string('email') || !is_POST_string('password')){
-        log_auth_missing_inputs("login");
+        log_auth_missing_inputs($log, "login");
         return "Fields are missing";
     }
     
@@ -31,7 +31,7 @@ function login(){
     $password = $_POST['password'];
     
     if(!is_valid_email($email) || !is_valid_password($password)){
-        $log->info("Login failed", ['email' => $email]);
+        $log->info("Invalid inputs", ['email' => $email]);
         return "Login failed";    
     }
 
@@ -44,10 +44,9 @@ function login(){
         return "Login failed";
     }
     
-    $hash = $user['password'];
-    if(!password_verify($_POST["password"], $hash)){
+    if(!password_verify($_POST["password"], $user['password'])){
         $log->warning("Wrong password", ['email' => $email]);   // LOG
-        if($db->isAdmin($email)){
+        if($user["role"] === "ADMIN"){
             $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
             $mailer = new MailManager($email);
             $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
@@ -58,18 +57,8 @@ function login(){
     $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
-    
-    /* --- LOG --- */
 
-    $user_info = [];
-    $user_info['username'] = $_SESSION["username"];
-    $user_info['email'] = $_SESSION["email"];
-    $user_info['role'] = $_SESSION["role"];
-    
-    $log->info("Login successful", $user_info);
-
-    /* --- END LOG --- */
-
+    log_successful_login($log);
 
     return "";
 }
@@ -78,7 +67,7 @@ function register(){
     $log = new LogManager("registration");
     
     if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password')){
-        log_auth_missing_inputs("registration");
+        log_auth_missing_inputs($log, "registration");
         return "Fields are missing";
     }
 
@@ -95,6 +84,8 @@ function register(){
     $collisions = $db->getCredentialsCollisions($email, $username);
     
     [$usernamePresent, $emailPresent] = checkCollisions($collisions, $username, $email);
+
+    log_collisions($log, $username, $usernamePresent, $email, $emailPresent);
     
     $mailer = new MailManager($email); 
     
@@ -102,10 +93,11 @@ function register(){
         $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
     $error = "";
 
-    if($usernamePresent){
+    if($usernamePresent)
         $error = "Username is already present."; // username is public.
-    }
     elseif(!$emailPresent){ // if both email and username are not present, the verification mail is sent.
+
+        $log->info("Valid credentials", ["username" => $username, "email" => $email]);
 
         if($mailer->sendVerificationMail()){
             $_SESSION['temp_username'] = $username;
@@ -163,24 +155,8 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
     foreach ($presentUsers as $user) {
         $usernameCollision = $usernameCollision || strtolower($user['username']) === $newUsernameLower;
         $emailCollision = $emailCollision || $user['email'] === $newEmail; // email is already lowercase
-        }
+    }
         
-    /* --- LOG --- */
-    
-    $log = new LogManager("check_collision");
-    $collisions = [];
-    
-    if($usernameCollision)
-        $collisions["username"] = $newUsername;
-
-    if($emailCollision)
-        $collisions["email"] = $newEmail;
-    
-    if($usernameCollision || $emailCollision)
-        $log->warning("Collided inputs", $collisions);
-
-    /* --- END LOG --- */
-
     return [$usernameCollision, $emailCollision];
 }
 
@@ -191,11 +167,7 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
  */
 function authenticate(){
 
-    $valid_email = is_POST_string("email") && is_valid_email($_POST["email"]);
-
-    $email = ($valid_email) ? strtolower($_POST["email"]) : "invalid";
-    
-    $log = new LogManager("authentication");
+    $email = (is_POST_string("email")) ? strtolower($_POST["email"]) : "not_string";
 
     if(!controlAccess($email, "AUTH")){
         return "Locked out"; // DA CAMBIARE
@@ -211,6 +183,7 @@ function authenticate(){
     }
     else{
         $error = "Invalid request";
+        $log = new LogManager("authentication");
         $log->warning('Invalid request attempt', ["request_type" => $_POST["TYPE"]]);    // LOG
     }
 
@@ -238,10 +211,9 @@ function controlAccess($email, $access_type){
         $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
     }
     
-    if($email === "invalid"){
+    if(!is_valid_email($email)){
         $log->warning("Email not valid", ['email' => $email]);
-    }
-    elseif($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
+    }elseif($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
         $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
 
         if($access_type === "AUTH"){
