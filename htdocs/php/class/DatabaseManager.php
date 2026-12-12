@@ -21,7 +21,6 @@ abstract class DatabaseManager {
         
         mysqli_set_charset($this->connection, "utf8mb4");
     }
-   
 
     public function __destruct(){
 

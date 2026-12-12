@@ -28,11 +28,11 @@ DROP TABLE IF EXISTS `access`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `access` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `ip_address` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `ip_address` varchar(45) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,6 +41,7 @@ CREATE TABLE `access` (
 
 LOCK TABLES `access` WRITE;
 /*!40000 ALTER TABLE `access` DISABLE KEYS */;
+INSERT INTO `access` VALUES (14,'if@bastian.it','10.0.0.3','2026-12-10 17:42:24'),(15,'if@bastian.it','10.0.0.3','2026-12-10 17:43:12'),(16,'if@bastian.it','10.0.0.3','2026-12-10 17:43:31'),(17,'if@bastian.it','10.0.0.3','2026-12-10 17:43:46'),(18,'if@bastian.it','10.0.0.3','2026-12-10 17:43:59'),(19,'if@bastian.it','10.0.0.3','2026-12-10 17:46:01'),(20,'megan@gmail.com','::1','2026-12-11 11:59:35'),(21,'if@bastian.it','::1','2026-12-11 14:41:36'),(22,'seba@seba.com','127.0.0.1','2026-12-12 11:19:50'),(23,'samuele@sedere.it','127.0.0.1','2026-12-12 11:20:13'),(24,'samuele@sedere.it','127.0.0.1','2026-12-12 11:46:09'),(25,'samuele@sedere.it','127.0.0.1','2026-12-12 11:55:23'),(26,'samuele@sedere.it','127.0.0.1','2026-12-12 11:56:04'),(27,'samuele@sedere.it','127.0.0.1','2026-12-12 11:56:16');
 /*!40000 ALTER TABLE `access` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -52,7 +53,7 @@ DROP TABLE IF EXISTS `blocked_ips`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `blocked_ips` (
-  `ip_address` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ip_address` varchar(45) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `blocked_until` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`ip_address`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -80,6 +81,7 @@ CREATE TABLE `images` (
   `description` varchar(500) CHARACTER SET armscii8 DEFAULT NULL,
   `premium` tinyint(1) NOT NULL DEFAULT '0',
   `timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `dimension` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_username` (`username`),
   CONSTRAINT `fk_username` FOREIGN KEY (`username`) REFERENCES `users` (`username`)
@@ -92,7 +94,6 @@ CREATE TABLE `images` (
 
 LOCK TABLES `images` WRITE;
 /*!40000 ALTER TABLE `images` DISABLE KEYS */;
-INSERT INTO `images` VALUES ('4cc847a8070083cfa1e5522fe92a9546.png','Eleonora','Smash',1,'2026-12-07 10:48:57'),('c4dd4958530e0d656d53e64ec184ab21.png','Eleonora','Puuuuuu',0,'2026-12-07 10:50:08');
 /*!40000 ALTER TABLE `images` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -121,7 +122,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES ('Eleonora','$argon2id$v=19$m=65536,t=4,p=1$clFURmU2dEkyenVYN3pnbg$BBod1hEAEZyJOX+CleJ7YGBhLJoeFsRuDpm+8KSiHEc','e.sgorbini@studenti.unipi.it','PRIVILEGED',0,'2026-12-10 11:48:36'),('AWDA_bruno','$argon2id$v=19$m=65536,t=4,p=1$UUxuOGJ1WjdxYzh4U0M2eg$OwosLrN1KcVmIoqE4tu5G60I/VCDFBXAlEv971cwOZ8','massimo@pericolo.com','NORMAL',0,'2026-12-10 11:48:36'),('MeganGasa','$argon2id$v=19$m=65536,t=4,p=1$Mk5vUmc5Nmdkd05IWlFycQ$DcZgFjocpjfNGnTAMWJ1QJ7YKi9plrFcyB9VoWJTP88','megan@for.c','NORMAL',0,'2026-12-10 11:48:36'),('Sebas','$argon2id$v=19$m=65536,t=4,p=1$V1ZXcEpsdWpoMHV4YmlJYw$bt9Rew3isAuWKWTUMSzhwDTrSA3aeiLL4Nv90bg4fl4','seba@seba.com','ADMIN',0,'2026-12-10 11:48:36');
+INSERT INTO `users` VALUES ('ifbastian01','$argon2id$v=19$m=65536,t=4,p=1$NlhOdXdIcXR6dFg3Z3llZg$TT/mTuGcsWEYc/N201mE7uxunG7M+ld+FPrjtPaD/bY','if@bastian.it','NORMAL',0,'2026-12-10 17:45:59'),('Megan00','$argon2id$v=19$m=65536,t=4,p=1$Q0szOGtKVHEyeGtDcnU3Rg$zcWrjdYDsb/l4UbefJ9zYNWlSfP+f3bKJcKS7z5xSgs','megan@gmail.com','NORMAL',0,'2026-12-11 12:00:04'),('Samuele','$argon2id$v=19$m=65536,t=4,p=1$YllOdnJwZnpqN2lQZFdQWQ$bLh6y/BJTHNCv989X4y0Mh0c3zxUnWN9Er9FBIX136E','samuele@sedere.it','NORMAL',0,'2026-12-12 11:20:19');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -134,4 +135,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-10 12:19:45
+-- Dump completed on 2026-12-12 15:51:59

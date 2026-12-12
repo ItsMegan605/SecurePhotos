@@ -44,15 +44,19 @@ function login(){
         return "Login failed";
     }
     
-    if(!password_verify($_POST["password"], $user['password'])){
+    if(!password_verify($password, $user['password'])){
+        
         $log->warning("Wrong password", ['email' => $email]);   // LOG
+        
         if($user["role"] === "ADMIN"){
             $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
+
             $mailer = new MailManager($email);
             $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
         }
+
         return "Login failed";
-}
+    }
     
     $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
@@ -122,10 +126,10 @@ function checkInput($username, $password, $email){
     $prefix =  "The following fields are invalid: [ ";
     
     $invalid_inputs = [];
+
     if(!is_valid_username($username)){
         $error= $error . "username ";  
-        $invalid_inputs["username"] = $username;
-        
+        $invalid_inputs["username"] = $username;    
     }
 
     if(!is_valid_password($password)){
@@ -196,14 +200,17 @@ function controlAccess($email, $access_type){
     $ip_address = $_SERVER["REMOTE_ADDR"];
     
     $access_db = new AccessDatabaseManager();
-    if($email !== "invalid")
+    if(is_valid_email($email))
         $mailer = new MailManager($email);
     
     $log = new LogManager("control_access");
 
     $allow = true;
     
-    $access_db->registerAccess($email, $ip_address);
+    if(!$access_db->registerAccess($email, $ip_address)){
+        $log->error("Access not registered", ["email" => $email]);  // LOG
+        return false;
+    }
     $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
     
     if($access_db->isIPBlocked($ip_address)){
@@ -213,7 +220,21 @@ function controlAccess($email, $access_type){
     
     if(!is_valid_email($email)){
         $log->warning("Email not valid", ['email' => $email]);
-    }elseif($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
+    }else{
+        
+        $user_blocked = $access_db->isUserBlocked($email);
+        
+        if($user_blocked === null){
+            $log->error("isUserBlocked query failed", ["email" => $email]);
+            return false;                                  
+        }
+
+        if($user_blocked){
+            $log->warning('Access attempted on blocked account', ["email" => $email]);
+            $allow = false;
+        }
+
+        if($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
         $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
 
         if($access_type === "AUTH"){
@@ -223,14 +244,19 @@ function controlAccess($email, $access_type){
             }
         }
         $allow = false;
+        
+        }
     }
-
+    
     if($access_db->countIPAccesses($ip_address) >= MAX_IP_ACCESSES){
-        $access_db->blacklistIP($ip_address);
         $allow = false;
-        $log->warning('Blocked IP'); // LOG
+        if($access_db->blacklistIP($ip_address))
+            $log->warning('Blocked IP'); // LOG
     }
     return $allow;
 }
+
+
+
 
 ?>

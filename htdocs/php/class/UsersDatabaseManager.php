@@ -43,7 +43,7 @@ class UsersDatabaseManager extends DatabaseManager{
 
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
-            return false;
+            return null;
         }
 
         $rows = mysqli_stmt_affected_rows($query);
@@ -87,7 +87,7 @@ class UsersDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
 
-        return $rows; 
+        return (bool)$rows; 
     }
 
     public function countUsers($substring){

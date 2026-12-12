@@ -40,7 +40,7 @@ function log_collisions(LogManager $log, $username, $usernamePresent, $email, $e
     if($usernamePresent)
         $collisions["username"] = $username;
 
-    if($usernamePresent)
+    if($emailPresent)
         $collisions["email"] = $email;
     
     if($usernamePresent || $emailPresent)

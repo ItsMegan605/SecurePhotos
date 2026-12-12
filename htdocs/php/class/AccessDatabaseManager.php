@@ -54,13 +54,10 @@ class AccessDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_bind_param ($query,"ss", $ip_address, $email);
 
-        if(!mysqli_stmt_execute($query)){
-            mysqli_stmt_close($query);
-            return null;
-        }
-        
+        $outcome = mysqli_stmt_execute($query);
         mysqli_stmt_close($query);
 
+        return $outcome;
     }
 
     public function isIPBlocked($ip_address){
@@ -89,7 +86,7 @@ class AccessDatabaseManager extends DatabaseManager{
         
         if(!mysqli_stmt_execute($query)){
             mysqli_stmt_close($query);
-            return false;
+            return null;
         }
 
         $rows = mysqli_stmt_affected_rows($query);
@@ -104,7 +101,6 @@ class AccessDatabaseManager extends DatabaseManager{
         $query = mysqli_prepare($this->connection, "INSERT INTO blocked_ips (ip_address, blocked_until)
                                                     VALUES (?, NOW() + INTERVAL ? MINUTE)
                                                     ON DUPLICATE KEY UPDATE blocked_until = VALUES(blocked_until)");
-  
         mysqli_stmt_bind_param($query,"si", $ip_address, $ip_block_duration);
 
         $response_ok = mysqli_stmt_execute($query);
