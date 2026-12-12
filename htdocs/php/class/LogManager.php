@@ -9,6 +9,7 @@ use Monolog\Level;
 
 class LogManager{
 
+    private const MAX_FIELD_LENGTH = 100;
     private Logger $logger;
     
     public function __construct ($channel) {
@@ -35,28 +36,40 @@ class LogManager{
         $this->logger->pushHandler($handler);
     }
 
+    /**
+     * Shortens every string in the context (also inside nested arrays)
+     * and adds the client IP.
+     */
+    private function prepareContext(array $context): array
+    {
+        array_walk_recursive($context, function (&$value) {
+            if (is_string($value) && mb_strlen($value) > self::MAX_FIELD_LENGTH) {
+                $value = mb_substr($value, 0, self::MAX_FIELD_LENGTH) . "...[truncated]";
+            }
+        });
+
+        $context["ip"] = $_SERVER["REMOTE_ADDR"];
+        return $context;
+    }
+
     public function info(string $message, array $context = []): void
     {
-        $context["ip"] = $_SERVER["REMOTE_ADDR"];
-        $this->logger->info($message, $context);
+        $this->logger->info($message, $this->prepareContext($context));
     }
 
     public function warning(string $message, array $context = []): void
     {
-        $context["ip"] = $_SERVER["REMOTE_ADDR"];
-        $this->logger->warning($message, $context);
+        $this->logger->warning($message, $this->prepareContext($context));
     }
 
     public function error(string $message, array $context = []): void
     {
-        $context["ip"] = $_SERVER["REMOTE_ADDR"];
-        $this->logger->error($message, $context);
+        $this->logger->error($message, $this->prepareContext($context));
     }
 
     public function debug(string $message, array $context = []): void
     {
-        $context["ip"] = $_SERVER["REMOTE_ADDR"];
-        $this->logger->debug($message, $context);
+        $this->logger->debug($message, $this->prepareContext($context));
     }
 }
 

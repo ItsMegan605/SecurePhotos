@@ -1,7 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../../lib/mail/autoload.php';
-require_once __DIR__ ."/../utility/token_utilities.php";
+require_once __DIR__ . "/../class/LogManager.php";
+require_once __DIR__ . "/../utility/token_utilities.php";
 
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -11,20 +12,24 @@ const RECOVERY_PAGE = "/php/pages/recover_account.php";
 class MailManager{
     
     private PHPMailer $mail;
+    private LogManager $log;
+    private string $destAddr; 
 
     public function __construct($dest_mail_addr){
         $this->mail = new PHPMailer(); 
+        $this->log = new LogManager("mail");
         
         $this->mail->isSMTP();
         $this->mail->Host = 'localhost'; // mailpit configuration
         $this->mail->Port = 1025;
         $this->mail->SMTPAuth = false;
         $this->mail->SMTPAutoTLS = false; 
+        $this->destAddr = $dest_mail_addr;
 
         $this->mail->setFrom('noreply@securephotos.com', 'Secure Photos');
         $this->mail->addAddress($dest_mail_addr);
     }
-   
+
     private function setSubject($subject){
         $this->mail->Subject = $subject;
     }
@@ -42,7 +47,18 @@ class MailManager{
         $this->setBody( "Beware,\n".
                         "Someone attempted to create an account on SecurePhotos using your email.\n".
                         "The request came from this address: ". $source_ip_address);
-        return $this->sendMail();
+        
+        $outcome = $this->sendMail();
+
+        /* --- LOG --- */
+        if($outcome)
+            $log->info("Alert mail sent", ['to' => $this->destAddr]);
+        else
+            $log->error("Alert mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+        
+        /* --- END LOG ---*/
+
+        return $outcome;
     }
 
     public function notifyAdminLoginAttempt($source_ip_address){
@@ -50,7 +66,17 @@ class MailManager{
         $this->setBody( "Beware,\n".
                         "Someone attempted to access your account on SecurePhotos.\n".
                         "The request came from this address: ". $source_ip_address);
-        return $this->sendMail();
+        
+        $outcome = $this->sendMail();
+
+        /* --- LOG --- */
+        if($outcome)
+            $log->info("Admin login attempt mail sent", ['to' => $this->destAddr]);
+        else
+            $log->error("Admin login attempt mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+        /* --- END LOG --- */
+
+        return $outcome;
     }
 
     // consequence of having different development setups
@@ -73,8 +99,12 @@ class MailManager{
                     
         $outcome = $this->sendMail();
 
-        if(!$outcome)
+        if($outcome)
+            $log->info("Verification mail sent", ['to' => $this->destAddr]);
+        else{
+            $log->error("Verification mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
             unset_token("email");
+        }
 
         return $outcome;
     }
@@ -100,12 +130,33 @@ class MailManager{
                     
         $outcome = $this->sendMail();
 
-        if(!$outcome)
+        if($outcome)
+            $log->info("Recovery mail sent", ['to' => $this->destAddr]);
+        else{
+            $log->error("Recovery mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
             unset_token("recovery");
-
+        }
         return $outcome;
     }
 
+    public function sendOTP(){
+        $otp = generate_OTP_token();
+        $this->setSubject('Password Change OTP');
+        $this->setBody("Hello,\n".
+                    "This is the OTP required to change your password:\n\n".
+                    $otp . "\n");
+                    
+        $outcome = $this->sendMail();
+
+        if($outcome)
+            $log->info("Mail containing OTP sent", ['to' => $this->destAddr]);
+        else{
+            $log->error("Mail containing OTP not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+            unset_token("OTP");
+        }
+
+        return $outcome;
+    }
 
     public function notifyPasswordChangeOutcome($changed){
         $this->setSubject('Password Change Outcome');
@@ -120,7 +171,16 @@ class MailManager{
                     "\n".
                     $string. "\n");
 
-        return $this->sendMail();
+        $outcome = $this->sendMail();
+
+        /* --- LOG --- */
+        if($outcome)
+            $log->info("Password change mail sent", ['to' => $this->destAddr]);
+        else
+            $log->error("Password change mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+        /* --- END LOG --- */
+
+        return $outcome;
     } 
 
     
@@ -128,7 +188,16 @@ class MailManager{
         $this->setSubject('Account Blocked');
         $this->setBody("Your account was temporarily blocked due to a suspicious number of attempts.");
         
-        return $this->sendMail();
+        $outcome = $this->sendMail();
+
+        /* --- LOG --- */
+        if($outcome)
+            $log->info("Block account mail sent", ['to' => $this->destAddr]);
+        else
+            $log->error("Block account mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
+        /* --- END LOG --- */
+
+        return $outcome;
     }
     
 }

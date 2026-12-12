@@ -5,6 +5,8 @@ require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/recovery_utilities.php";
 
+require_once __DIR__ . "/../class/MailManager.php";
+
 
 start_secure_session();
 
@@ -18,12 +20,25 @@ $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST
 
 $both_passwords_valid = $new_password_valid && $old_password_valid;
 
+
 if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
 
-    if($csrf_tokens_valid && $both_passwords_valid){
-        change_password_attempt();
-        exit;        
+    $inputs_valid = $both_passwords_valid && $_POST["old_password"] !== $_POST["new_password"];
+
+    if(is_OTP_set()){
+        if(!tokens_are_valid("OTP", FROM_POST) || !$csrf_tokens_valid || !$inputs_valid)
+            $msg = "Invalid inputs";
+        else{
+            unset_token("OTP");
+            change_password_attempt();
+            exit;        
+        }
     }
+
+    $mailer = new MailManager($_SESSION["email"]);
+    $mailer->sendOTP();
+    
+
     
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
     unset_token("recovery");
@@ -33,13 +48,13 @@ elseif(tokens_are_valid("change_password", FROM_POST)
         && $csrf_tokens_valid 
         && $new_password_valid){
 
-        unset_token("change_password");
-        recovery_password_attempt();
+        $recovery_email = $_SESSION["recovery_mail"];
+        unset_all_recovery_tokens();
+        recovery_password_attempt($recovery_email);
         exit;        
 }
 else{
-    unset_token("recovery");
-    unset_token("change_password");
+    unset_all_recovery_tokens();
     http_response_code(400);
     include "../info/error.php";
     exit;
@@ -70,7 +85,11 @@ $token = generate_csrf_token();
         <form id="auth_form" action="recover_account.php" method="POST">
 
             <?php if(is_authenticated()): ?>
-                <!-- solo per chi è loggato: chi recupera l'account non conosce la vecchia password -->
+                <h4>Inserisci il codice a 6 cifre ricevuto via mail</h4>
+                <label for="OTP_token">OTP:</label>
+                <input class="placeholder" id="OTP_token" name="OTP_token" type="text" required placeholder="123456">
+
+                <!-- solo per chi Ã¨ loggato: chi recupera l'account non conosce la vecchia password -->
                 <label class="info-label" for="old_password">Old Password:</label>
                 <input class="placeholder" id="old_password" name="old_password" type="password" required placeholder="OldSecurePassword1!">
             <?php endif; ?>

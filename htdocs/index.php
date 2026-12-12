@@ -18,7 +18,7 @@
 
     $error = "";
 
-    if(is_POST_string("TYPE") && is_POST_string("email") && is_valid_email($_POST["email"])){
+    if(is_POST_string("TYPE")){
 
         if(csrf_tokens_are_valid()){   // aggiungere log!
             unset_csrf_token();

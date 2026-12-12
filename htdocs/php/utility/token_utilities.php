@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/validity_checks.php";
 
+const OTP_LENGTH = 6;
 const TOKEN_DURATION = 300;
 const FROM_GET = 0;
 const FROM_POST = 1;
@@ -29,13 +30,11 @@ function unset_csrf_token(){
 
 
 // verification token
-function generate_token($tag){
-    $_SESSION[$tag . '_token'] = bin2hex(random_bytes(32));
+function generate_token($tag, $byte_size = 32){
+    $_SESSION[$tag . '_token'] = bin2hex(random_bytes($byte_size));
     $_SESSION[$tag . '_token_ts'] = time();
     return $_SESSION[$tag . '_token'];
 }
-
-
 
 function tokens_are_present($tag, $source = FROM_GET){
     $valid = ($source === FROM_GET) ? is_GET_string($tag . '_token') : is_POST_string($tag . '_token');
@@ -75,5 +74,28 @@ function unset_all_recovery_tokens(){
     unset($_SESSION["recovery_email"]);
     unset_token("recovery");
     unset_token("change_password");
+    unset_token("OTP");
 }
+
+// OTP
+
+function generate_OTP_token(){
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    $max = strlen($alphabet) - 1;
+
+    $otp = '';
+    for ($i = 0; $i < OTP_LENGTH; $i++) {
+        $otp .= $alphabet[random_int(0, $max)];
+    }
+
+    $_SESSION['OTP_token']    = $otp;
+    $_SESSION['OTP_token_ts'] = time();
+
+    return $otp;
+}
+
+function is_OTP_set(){
+    return isset($_SESSION["OTP_token"]);
+}
+
 ?>
