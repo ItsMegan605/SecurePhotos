@@ -9,10 +9,13 @@ require_once __DIR__ . "/../utility/log_utilities.php";
 start_secure_session();
 
 if(is_authenticated()){ // user is already logged in, and is redirected to main page
+    log_info_page_request(__FILE__);
     log_with_auth_request(__FILE__);
     header("Location: /php/pages/main_menu.php");
     exit;
 }
+
+$log = new LogManager("mail_verified_page");
 
 if(tokens_are_valid("email")){
     
@@ -26,20 +29,26 @@ if(tokens_are_valid("email")){
     unset($_SESSION["temp_password"]);
     unset($_SESSION["temp_email"]);
     
-    session_regenerate_id(true);
-
     $db = new UsersDatabaseManager();
-    if(!$db->insertUser($username, $password, $email)){   
+
+    if(!$db->insertUser($username, $password, $email)){ // insertUser already logs its failure
+        clear_session();  
+        //$log->error("Mail verification failed");
         http_response_code(500);
         include "../info/error.php";
         exit;
     }
+
+    session_regenerate_id(true);
         
     $_SESSION["username"] = $username; 
     $_SESSION["email"] = $email;
     $_SESSION["role"] = "NORMAL";
+
+    $log->info("Mail verified and user created", fill_user_info());
 }
 else{
+    $log->warning("Invalid email token");
     unset_token("email");
     http_response_code(400);
     include "../info/error.php";

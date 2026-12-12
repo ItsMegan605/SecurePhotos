@@ -115,32 +115,32 @@ function log_bad_photo_id($id){
 }
 
 function log_admin_resource_request($file){
-    $log = new LogManager("Admin resource request");
+    $log = new LogManager("Admin_resource_request");
     $content = fill_user_info();
     $content["page"] = basename($file);
     $log->warning("Requested administrator page with no admin privileges", $content);
 }
 
 function log_no_auth_request($file){
-    $log = new LogManager("Resource request");
+    $log = new LogManager("Resource_request");
     $log->warning("Requested page with no authentication", ["page" => basename($file)]);
 }
 
 function log_with_auth_request($file){
-    $log = new LogManager("Resource request");
+    $log = new LogManager("Resource_request");
     $content = fill_user_info();
     $content["page"] = basename($file);
     $log->warning("Requested no-authentication page with authentication", $content);
 }
 
 function log_info_page_request($file){
-    $log = new LogManager("Info page request");
+    $log = new LogManager("Info_page_request");
     $log->warning("Direct request to info page", ["page" => basename($file)]);
 }
 
-function log_bad_img_description(LogManager $log){
+function log_bad_img_description(LogManager $log, $description_len){
     $content = fill_user_info();
-    $content["description_length"] = mb_strlen($description);
+    $content["description_length"] = $description_len;
     $log->warning("Image description is too long", $content);
 }
 
@@ -167,7 +167,7 @@ function log_bad_file_extension(LogManager $log, $extension){
     $content["reason"] = "Bad file extension";
     $content["extension"] = $extension;
 
-    $log->warning("Image upload", $content)
+    $log->warning("Image upload", $content);
 }
 
 function log_bad_file_size(LogManager $log, $file_size){
@@ -176,21 +176,21 @@ function log_bad_file_size(LogManager $log, $file_size){
     $content["reason"] = "Bad file size";
     $content["file_size"] = $file_size;
     
-    $log->warning("Image upload", $content)
+    $log->warning("Image upload", $content);
 }
 
 function log_successful_file_upload(LogManager $log){
     $content = fill_user_info();
     $content["outcome"] = "OK";
-    $log->info("Image upload", $content)
+    $log->info("Image upload", $content);
 }
 
-function log_bad_file_size(LogManager $log, $reason){
+function log_failed_file_upload(LogManager $log, $reason){
     $content = fill_user_info();
     $content["outcome"] = "FAIL";
     $content["reason"] = ($reason === "FULL") ? "User ran out of memory" : "Database insert failed";
     
-    $log->warning("Image upload", $content)
+    $log->warning("Image upload", $content);
 }
 
 ?>

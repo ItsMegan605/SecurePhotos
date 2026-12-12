@@ -4,12 +4,15 @@ require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
+require_once __DIR__ . "/../utility/auth_utilities.php";
+
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
-require_once __DIR__ . "/../utility/auth_utilities.php";
+
 start_secure_session();
-$log = new LogManager("recovery mail");
+
+$log = new LogManager("recovery_mail");
 
 if(is_authenticated()){
     log_with_auth_request(__FILE__);
@@ -74,7 +77,7 @@ $token = generate_csrf_token();
     </h1>
     <h3 id="auth-banner">Recover your account</h3>
     
-        <form id="auth_form" action="recovery_mail_handler.php" method="POST">
+        <form id="auth_form" action="recovery_mail.php" method="POST">
             <?php if($msg !== "") echo "<p>" . htmlspecialchars($msg) . "</p>"; ?>
             <label class= "info-label"  for="recovery_email" >Email:</label>
             <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">

@@ -98,6 +98,7 @@ $token = generate_csrf_token();
 
             <?php if(is_authenticated()): ?>
                 <h4>Inserisci il codice a 6 cifre ricevuto via mail</h4>
+                <h4>CONTROLLARE INPUT OTP</h4>
                 <label for="OTP_token">OTP:</label>
                 <input class="placeholder" id="OTP_token" name="OTP_token" type="text" required placeholder="123456">
 

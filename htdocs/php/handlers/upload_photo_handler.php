@@ -47,7 +47,7 @@ if(!csrf_tokens_are_valid()){ // todo
 $description = (is_POST_string("description")) ? $_POST["description"] : null;
 
 if($description !== null && mb_strlen($description) > MAX_DESCRIPTION_SIZE){
-    log_bad_img_description($log);
+    log_bad_img_description($log, mb_strlen($description));
     http_response_code(400);
     sendResponse("Description is too long.", $token);
     exit;

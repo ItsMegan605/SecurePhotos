@@ -54,7 +54,4 @@ function clear_session(){
     session_destroy();
 }
 
-
-
-
 ?>

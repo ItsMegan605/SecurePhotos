@@ -1,16 +1,28 @@
 <?php
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
 
-start_secure_session();
+// this page should only be reached via "include" directive, and the session should already be active
+if(session_status() !== PHP_SESSION_ACTIVE){
+    
+    start_secure_session();
+    log_info_page_request(__FILE__);
 
-if(is_authenticated()){ // user is already logged in, and is redirected to main page
-    log_with_auth_request(__FILE__);
-    header("Location: /php/pages/main_menu.php");
+    if(is_authenticated()){
+        log_with_auth_request(__FILE__);
+        header("Location: /php/pages/main_menu.php");
+        exit;
+    }
+}
+
+if(!isset($_SESSION["mail_sent"])){
+    header("Location: /index.php");
     exit;
 }
+
+unset($_SESSION["mail_sent"]);
 
 ?>
 

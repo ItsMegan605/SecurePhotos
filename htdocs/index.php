@@ -32,8 +32,10 @@
 
             if($_POST["TYPE"] === "Login")
                 header("Location: ./php/pages/main_menu.php");
-            else
-                header("Location: ./php/info/mail_sent.php");
+            else{
+                $_SESSION["mail_sent"] = true;
+                include "./php/info/mail_sent.php";
+            }
 
             exit;
         }
