@@ -3,12 +3,16 @@
 require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
-
+require_once __DIR__ . "/../class/LogManager.php";
+require_once __DIR__ . "/../utility/auth_utilities.php";
 start_secure_session();
+$log = new LogManager("recovery mail");
 
 if(is_authenticated()){
+    log_with_auth_request(__FILE__);
     http_response_code(403); 
     include "../info/error.php";
     exit;
@@ -22,7 +26,7 @@ if(is_POST_string("recovery_email")){
 
     if(!$csrf_tokens_valid)
         $msg = "Invalid request.";
-    
+
     elseif(is_valid_email($_POST["recovery_email"])){
 
         $email = strtolower($_POST["recovery_email"]);
@@ -34,16 +38,19 @@ if(is_POST_string("recovery_email")){
             $mail = new MailManager($email);
             unset_all_recovery_tokens();
             
-            if($user && $mail->sendRecoveryMail())
+            if(!$user){
+                $log->warning("Non-existent user requested", ["email" => $email]);
+            }elseif($mail->sendRecoveryMail())
                 $_SESSION["recovery_email"] = $email;
             
         }
         
         // message shown regardless
         $msg = "Mail sent! Check your inbox.";
-    }
-    else
+    }else{
+        $log->warning("Received invalid email", ["email" => $_POST['recovery_email']]);
         $msg = "Invalid email format.";
+    }
 }
 
 $token = generate_csrf_token();

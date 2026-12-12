@@ -2,10 +2,12 @@
 
 require_once "../utility/session_utilities.php";
 require_once "../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 
 // this page should only be reached via "include" directive, and the session should already be active
 if(session_status() !== PHP_SESSION_ACTIVE){
     start_secure_session();
+    log_info_page_request(__FILE__);
 }
 
 if(!isset($_SESSION["password_changed"])){

@@ -1,7 +1,9 @@
 <?php 
 require_once "../utility/session_utilities.php";
+require_once __DIR__. "/../class/LogManager.php";
 
 start_secure_session();
+$email = $_SESSION["email"] ?? null;
 
 /* evita il controllo del timeout. la logica è la stessa. attenti a cookie_secure 
 session_start([
@@ -14,6 +16,13 @@ session_start([
 */
 
 clear_session();
+
+$log = new LogManager("logout");
+
+if($email !== null)
+    $log->info("Logout completed successfully by user", ["email"=> $email]);
+else
+    $log->warning("Logout attempted without previous authentication");
 
 header("Location: /index.php"); // absolute
 exit();

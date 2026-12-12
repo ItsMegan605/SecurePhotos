@@ -2,10 +2,12 @@
 
 require_once "../utility/session_utilities.php";
 require_once "../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 
 start_secure_session();
 
 if(!is_authenticated()){
+    log_no_auth_request(__FILE__);
     header("Location: /index.php");
     exit;
 }

@@ -4,7 +4,6 @@ require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/recovery_utilities.php";
-
 require_once __DIR__ . "/../class/MailManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
@@ -23,14 +22,14 @@ $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST
 $log = new LogManager("change_password_page");
 
 if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
+
     $both_passwords_valid = $new_password_valid && $old_password_valid;
-    $passwords_are_equal = $_POST["old_password"] === $_POST["new_password"];
 
-    $inputs_valid = $both_passwords_valid && !$passwords_are_equal;
-
+    $passwords_are_equal = $both_passwords_valid && $_POST["old_password"] === $_POST["new_password"];
+    
     if(is_OTP_set()){
         $otp_valid = tokens_are_valid("OTP", FROM_POST);
-        if(!$otp_valid || !$csrf_tokens_valid || !$inputs_valid) {
+        if(!$otp_valid || !$csrf_tokens_valid || !$both_passwords_valid || $passwords_are_equal) {
             $log->warning("Invalid inputs", [
                 "OTP_valid" => $otp_valid,
                 "csrf_token_valid" => $csrf_tokens_valid,
@@ -50,6 +49,9 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
     $mailer->sendOTP();
 
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
+
+    $log->info("Received correct recovery token", ["recovery_email" => $_SESSION["recovery_email"]]);
+
     unset_token("recovery");
     $password_token = generate_token("change_password");
 }
@@ -57,12 +59,13 @@ elseif(tokens_are_valid("change_password", FROM_POST)
         && $csrf_tokens_valid 
         && $new_password_valid){
 
-        $recovery_email = $_SESSION["recovery_mail"];
-        unset_all_recovery_tokens();
+        $recovery_email = $_SESSION["recovery_email"];
+        unset_all_recovery_tokens($log);
         recovery_password_attempt($recovery_email);
         exit;        
 }
 else{
+    $log->warning("Invalid recovery request");
     unset_all_recovery_tokens();
     http_response_code(400);
     include "../info/error.php";

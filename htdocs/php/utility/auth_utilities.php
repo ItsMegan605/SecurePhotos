@@ -1,13 +1,10 @@
 <?php
 
-require_once __DIR__ . "/validity_checks.php";
-require_once __DIR__ . "/log_utilities.php";
-
+require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
-
-
 
 const MAX_EMAIL_ACCESSES = 50;
 const MAX_IP_ACCESSES = 50;
@@ -213,13 +210,8 @@ function controlAccess($email, $access_type){
     }
     $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
 
-    $blocked_ip = $access_db->isIPBlocked($ip_address);
 
-    if($blocked_ip === null){
-        $log->error('isIPBlocked query failed');
-        return false;
-    }
-    elseif($blocked_ip === false){
+    if($access_db->isIPBlocked($ip_address)){
         $allow = false;
         $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
     }
@@ -227,15 +219,8 @@ function controlAccess($email, $access_type){
     if(!is_valid_email($email)){
         $log->warning("Email not valid", ['email' => $email]);
     }else{
-        
-        $user_blocked = $access_db->isUserBlocked($email);
-        
-        if($user_blocked === null){
-            $log->error("isUserBlocked query failed", ["email" => $email]);
-            return false;                                  
-        }
 
-        if($user_blocked){
+        if($access_db->isUserBlocked($email)){
             $log->warning('Access attempted on blocked account', ["email" => $email]);
             $allow = false;
         }

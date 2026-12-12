@@ -4,12 +4,13 @@ require_once __DIR__ . "/DatabaseManager.php";
 
 class UsersDatabaseManager extends DatabaseManager{
 
-    public function getUser($email){ // aggiungere log
+    public function getUser($email){ 
 
         $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ?");
         mysqli_stmt_bind_param($query,"s", $email);
         
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("getUser query failed", ["email" => $email]);     
             mysqli_stmt_close($query);
             return null;
         }
@@ -22,14 +23,15 @@ class UsersDatabaseManager extends DatabaseManager{
         return $result;
     }
 
-    public function insertUser($username, $password, $email){  // aggiungere log
+    public function insertUser($username, $password, $email){  
         
         $query = mysqli_prepare($this->connection,"INSERT INTO users (username, password, email) VALUES (?,?,?)");
 
         mysqli_stmt_bind_param($query,"sss", $username, $password, $email);
 
         $response_ok = mysqli_stmt_execute($query);
-
+        if(!$response_ok)
+            $this->log->error("insertUser query failed", ["email" => $email, "username"=>$username]);
         mysqli_stmt_close($query);
 
         return $response_ok;
@@ -42,6 +44,7 @@ class UsersDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"ss", $password, $email);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("modifyPassword query failed", ["email" => $email]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -63,6 +66,7 @@ class UsersDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "sii", $pattern, $page_size, $offset);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("searchUsers query failed", ["substring" => $substring]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -79,6 +83,7 @@ class UsersDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"ss", $role, $username);
         
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("changeRole query failed", ["username" => $username, "new_role" => $role]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -98,6 +103,7 @@ class UsersDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "s", $pattern);
         
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("countUsers query failed", ["substring" => $substring]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -116,6 +122,7 @@ class UsersDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"ss", $email, $username);
         
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("getCredentialsCollisions query failed", ["email" => $email, "username"=>$username]);
             mysqli_stmt_close($query);
             return null;
         }

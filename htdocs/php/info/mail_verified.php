@@ -4,10 +4,12 @@ require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 
 start_secure_session();
 
 if(is_authenticated()){ // user is already logged in, and is redirected to main page
+    log_with_auth_request(__FILE__);
     header("Location: /php/pages/main_menu.php");
     exit;
 }

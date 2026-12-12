@@ -2,10 +2,10 @@
 
 require_once __DIR__ . "/DatabaseManager.php";
 
-
 class ImagesDatabaseManager extends DatabaseManager{
 
     const MAX_OCCUPIED_MEMORY = 500*1024*1024;
+    
 
     public function insertPhoto($photo_id, $username, $description, $premium, $dimension){
         
@@ -16,11 +16,13 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "isii", $dimension, $username, $dimension, $max_memory);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("Memory reservation failed", ["username" => $username]);
             mysqli_stmt_close($query);
             mysqli_rollback($this->connection);
             return "FAIL";
         }
         if(mysqli_stmt_affected_rows($query) !== 1){
+            $this->log->warning("Memory full or user not found", ["username" => $username, "dimension" => $dimension]);
             mysqli_stmt_close($query);
             mysqli_rollback($this->connection);
             return "FULL";
@@ -37,6 +39,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_close($query);
 
         if(!$response){
+            $this->log->error("insertPhoto query failed", ["photo_id" => $photo_id, "username" => $username]);
             mysqli_rollback($this->connection);
             return "FAIL"; 
         }
@@ -46,12 +49,13 @@ class ImagesDatabaseManager extends DatabaseManager{
     }
 
 
-    public function getPhotoInfo(String $photo_id){ // aggiungere log
+    public function getPhotoInfo(String $photo_id){ 
         
         $query = mysqli_prepare($this->connection, "SELECT * FROM images WHERE id = ?");
         mysqli_stmt_bind_param($query,"s", $photo_id);
         
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("getPhotoInfo query failed", ["photo_id" => $photo_id]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -79,6 +83,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param ($query, "ii", $page_size, $offset);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("getPhotos query failed");
             mysqli_stmt_close($query);
             return null;
         }
@@ -101,6 +106,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         $query = mysqli_prepare($this->connection, $sql_query); // no user inputs, standard query
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("countPhotos query failed");
             mysqli_stmt_close($query);
             return null;
         }
@@ -117,6 +123,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "s", $photo_id);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("selectAndLockPhoto query failed", ["photo_id" => $photo_id]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -137,6 +144,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "is", $dimension, $username);
 
         if(!mysqli_stmt_execute($query)){
+            $this->log->error("decreaseUserMemory query failed", ["photo" => $photo]);
             mysqli_stmt_close($query);
             return false;
         }
@@ -149,6 +157,8 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "s", $photo_id);
 
         $response = mysqli_stmt_execute($query);
+        if(!$response)
+            $this->log->error("deletePhotoRow query failed", ["photo_id" => $photo_id]);
         mysqli_stmt_close($query);
 
         return $response;

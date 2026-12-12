@@ -3,7 +3,11 @@
 require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
+
 require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
+require_once __DIR__ . "/../class/LogManager.php";
+
 
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
 const MAX_DESCRIPTION_SIZE = 500;
@@ -22,17 +26,18 @@ function sendResponse($string, $token = NULL){
     echo json_encode($response);
 }
 
-
-
 start_secure_session();
 
 if(!is_authenticated()){
+    log_no_auth_request(__FILE__);
     http_response_code(403);
     echo "Not authenticated.";
     exit;
 }
 
-if(!csrf_tokens_are_valid()){
+$log = new LogManager("upload_photo_handler");
+
+if(!csrf_tokens_are_valid()){ // todo
     http_response_code(400);
     sendResponse("Invalid request", generate_csrf_token());
     exit;
@@ -42,6 +47,7 @@ if(!csrf_tokens_are_valid()){
 $description = (is_POST_string("description")) ? $_POST["description"] : null;
 
 if($description !== null && mb_strlen($description) > MAX_DESCRIPTION_SIZE){
+    log_bad_img_description($log);
     http_response_code(400);
     sendResponse("Description is too long.", $token);
     exit;
@@ -53,15 +59,19 @@ else
     $premium = 0;
 
 if($premium && has_role("NORMAL")){
+    
+    $log->warning("Unprivileged user attempted privileged upload", fill_user_info());
+
     http_response_code(403);
     sendResponse("You can't upload premium images.", $token);
     exit;
 }
 
-
+// guardare se bisogna guardare getimagesize
 if(!isset($_FILES["photo"]) || !is_string($_FILES["photo"]["name"]) || $_FILES["photo"]["error"] !== UPLOAD_ERR_OK){
+    log_bad_file_upload($log);
     http_response_code(400);
-    sendResponse("Invalid parameters.", $token);
+    sendResponse("Invalid file parameters.", $token);
     exit;
 }
 
@@ -83,12 +93,14 @@ if($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGET
 */
 
 if (!in_array($fileExt, ALLOWED_EXTENSIONS)){
+    log_bad_file_extension($log,$fileExt);
     http_response_code(400);
     sendResponse("Forbidden extension", $token);
     exit;
 }
 
 if ($file_size <= 0 || $file_size > MAX_FILE_SIZE) {
+    log_bad_file_size($log,$file_size);
     http_response_code(400);
     sendResponse("Invalid image size.", $token);
     exit;
@@ -97,10 +109,10 @@ if ($file_size <= 0 || $file_size > MAX_FILE_SIZE) {
 $uploads_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/uploads/";
 
 if (!is_dir($uploads_folder) && !mkdir($uploads_folder, 0755)) {
+    $log->error("Uploads directory creation failed");
     http_response_code(500);
     sendResponse("Upload failed.", $token);
     exit;
-    
 }
 
 $file_id = "";
@@ -120,6 +132,7 @@ for($i = 0; $i < NUM_TRIES; $i++){
 }
 
 if(!$can_create){
+    $log->error("Couldn't pick a file name");
     http_response_code(500);
     sendResponse("Upload failed.", $token);
     exit;
@@ -131,14 +144,18 @@ $moved = move_uploaded_file($tmpName, $path);
 
 if($moved)
     $inserted = $db->insertPhoto($file_id, $_SESSION["username"], $description, $premium, $file_size);
-else
+else{
+    $log->error("Couldn't move file to destination", ["name" => $tmpName, "destination" => $path]);
     $inserted = "FAIL";
+}
 
 if($inserted === "OK"){
+    log_successful_file_upload($log);
     sendResponse("Photo uploaded correctly!", $token);
 }else{
     if($moved) 
         unlink($path);
+    log_failed_file_upload($log,$inserted);
     http_response_code($inserted === "FULL" ? 400 : 500);
     $response = ($inserted === "FULL") ? "Image size exceeds residual memory limit" : "Upload failed";
     sendResponse($response, $token);

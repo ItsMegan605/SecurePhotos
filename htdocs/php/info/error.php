@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . "/../utility/log_utilities.php";
 
     if(http_response_code() < 400){
+        log_info_page_request(__FILE__);
         header("Location: /index.php");
         exit;
     }

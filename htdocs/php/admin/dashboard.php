@@ -3,10 +3,12 @@
     require_once __DIR__ . "/../utility/session_utilities.php";
     require_once __DIR__ . "/../utility/validity_checks.php";
     require_once __DIR__ . "/../utility/token_utilities.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 
     start_secure_session();
 
     if(!has_role("ADMIN")){
+        log_admin_resource_request(__FILE__);
         http_response_code(403);
         include "../info/error.php";
         exit;
