@@ -122,7 +122,7 @@ $token = generate_csrf_token();
         </form>
 
         <?php if(isset($error) && $error !== ""): ?>
-            <p id="error-mess" style="color: red; font-size: 18px; text-align: center;"><?= htmlspecialchars($msg) ?></p>
+            <p id="error-mess" style="color: red; font-size: 18px; text-align: center;"><?= htmlspecialchars($error) ?></p>
         <?php endif; ?>
 
         <?php if(is_authenticated()): ?>

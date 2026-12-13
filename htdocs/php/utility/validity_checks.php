@@ -40,7 +40,7 @@
     }
     
     function get_role(){
-        $db = new UserDataDatabaseManager();
+        $db = new UsersDatabaseManager();
         $user = $db->getUser($_SESSION["email"]);
         return (!is_null($user)) ? $user["role"] : "NORMAL";
     }
