@@ -4,8 +4,9 @@ require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/pagination_utilities.php";
-require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
+
+require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 
 
 start_secure_session();
@@ -16,11 +17,15 @@ if(!has_role("ADMIN")){
     exit;
 }
 
+$log = new LogManager("get_user_handler");
+$log->info("Get users by username substring", fill_user_info());
+
 header("Content-Type: application/json");
 
 if(!csrf_tokens_are_valid()){
+    $log->warning("Invalid csrf tokens", fill_user_info());
     http_response_code(400);
-    echo json_encode(["token" => generate_csrf_token() ]);
+    echo json_encode(["token" => generate_csrf_token()]);
     exit;
 }else
     $token = generate_csrf_token();
@@ -31,8 +36,9 @@ $substring = is_GET_string("substring") ? $_GET["substring"] : "";
 $substring_pattern = "/^[A-Za-z0-9_]{0,18}$/"; // same as username, but with lower character limit
 
 if(!preg_match($substring_pattern,$substring)){
+    $log->warning("Invalid substring", ["substring" => $substring]);
     http_response_code(400);
-    echo json_encode(["token" => $token ]);
+    echo json_encode(["token" => $token]);
     exit;
 }
 
@@ -40,7 +46,7 @@ if(!preg_match($substring_pattern,$substring)){
 
 if(is_null($page_num) || is_null($page_size)){
     http_response_code(400);
-    echo json_encode(["token" => $token ]);
+    echo json_encode(["token" => $token]);
     exit;
 }
 
@@ -51,7 +57,7 @@ $total_rows  = $db->countUsers($substring);
 
 if($users === null || $total_rows === null){ // errore del database
     http_response_code(500);
-    echo json_encode(["token" => $token ]);
+    echo json_encode(["token" => $token]);
     exit;
 }
 

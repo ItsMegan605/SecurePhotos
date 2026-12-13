@@ -7,8 +7,6 @@ require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
 
-const MAX_PHOTO_ID_LEN = 40;
-
 start_secure_session();
 $log = new LogManager("get_photo_handler");
 
@@ -19,12 +17,14 @@ if(!is_authenticated()){
 }
 
 if(!is_GET_string("id") || strlen($_GET["id"]) > MAX_PHOTO_ID_LEN || !preg_match(PHOTO_ID_PATTERN, $_GET["id"])){ 
-    log_bad_photo_id($_GET["id"] ?? null);
+    log_bad_photo_id($log);
     http_response_code(400);
     exit;
 }
 
 $image_id = $_GET["id"];
+
+// add log?
 
 $db = new ImagesDatabaseManager();
 

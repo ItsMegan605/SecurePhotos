@@ -4,12 +4,12 @@ require_once __DIR__ . "/DatabaseManager.php";
 class AccessDatabaseManager extends DatabaseManager{
     
     // access window duration
-    const EMAIL_ACCESS_WINDOW = 2;
-    const IP_ACCESS_WINDOW = 2;
+    const EMAIL_ACCESS_WINDOW = 30;
+    const IP_ACCESS_WINDOW = 30;
 
     // how long the block persists
-    const EMAIL_BLOCK_DURATION = 2;     
-    const IP_BLOCK_DURATION = 2;
+    const EMAIL_BLOCK_DURATION = 60;     
+    const IP_BLOCK_DURATION = 60;
 
     public function countEmailAccesses($email){
         $email_window = self::EMAIL_ACCESS_WINDOW;

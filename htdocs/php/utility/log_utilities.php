@@ -1,11 +1,13 @@
 <?php
 
-require_once __DIR__ . "/../class/LogManager.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
+
+require_once __DIR__ . "/../class/LogManager.php";
 
 
 function fill_user_info(){
     $array = [];
+    
     $array["user"] = $_SESSION["username"];
     $array["email"] = $_SESSION["email"];
     $array["role"] = $_SESSION["role"];
@@ -93,25 +95,27 @@ function log_recovery_password($recovery_email, $changed){
         $log->warning("Recovery attempt", $array);
 }
 
-function log_bad_photo_id($id){
-    $log = new LogManager("check_photo_id");
+function log_bad_photo_id(LogManager $log){
 
-    if(!isset($id)){
-        $log->warning("Photo id not set");
+    $string = "";
+    $content = fill_user_info();
+
+    if(!isset($_GET["id"]))
+        $string = "Photo id not set";
+    elseif(!is_string($_GET["id"])){
+        $string = "Photo id is not a string";
+        $content["photo_id_type"] = gettype($_GET["id"]);
+    }elseif(strlen($_GET["id"]) > MAX_PHOTO_ID_LEN){
+        $string = "Photo id is too long";
+        $content["photo_id"] = $_GET["id"];
+        $content["photo_id_size"] = strlen($_GET["id"]);
+    }elseif(!preg_match(PHOTO_ID_PATTERN, $_GET["id"])){
+        $string = "Photo id has not a valid format";
+        $content["photo_id"] = $_GET["id"];
         return;
     }
-
-    if(!is_string($id)){
-        $log->warning("Photo id is not a string", ["photo_id" => $id]);
-        return;
-    }
-
-    if(!preg_match(PHOTO_ID_PATTERN, $id)){
-        $log->warning("Photo id has not a valid format", ["photo_id" => $id]);
-        return;
-    }
-
-    $log->info("Photo id format check succeded", ["photo_id" => $id]);
+    
+    $log->warning($string, $content);
 }
 
 function log_admin_resource_request($file){
@@ -191,6 +195,32 @@ function log_failed_file_upload(LogManager $log, $reason){
     $content["reason"] = ($reason === "FULL") ? "User ran out of memory" : "Database insert failed";
     
     $log->warning("Image upload", $content);
+}
+
+function log_bad_role_change(LogManager $log, $field = ""){
+    
+    $content = fill_user_info();
+
+    if(!isset($_POST[$field]))
+        $content["reason"] = $field . " missing";
+    elseif(!is_string($_POST[$field])){
+        $content["reason"] = $field . " not string";
+        $content[$field . "_type"] = gettype($_POST[$field]);
+    }else{ // either pear or wild pear
+        $content["reason"] = $field . " invalid";
+        $content[$field] = $_POST[$field];
+    }
+    
+    $log->warning("Role change failed", $content);
+}
+
+function log_role_change_request(LogManager $log){
+    $content = fill_user_info();
+
+    $content["target_user"] = $_POST["username"];
+    $content["target_role"] = $_POST["role"];
+
+    $log->info("role change attempt", $content);
 }
 
 ?>

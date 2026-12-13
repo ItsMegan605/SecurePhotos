@@ -2,12 +2,13 @@
 
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
+
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
 
-const MAX_EMAIL_ACCESSES = 50;
-const MAX_IP_ACCESSES = 50;
+const MAX_EMAIL_ACCESSES = 100;
+const MAX_IP_ACCESSES = 100;
 
 /**
  * Authenticates an already existing user.
@@ -21,14 +22,16 @@ function login(){
 
     if(!is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "login");
+        registerAccess($_POST["email"] ?? null, "AUTH");
         return "Fields are missing";
     }
     
-    $email = $_POST['email'];
+    $email = strtolower($_POST['email']);
     $password = $_POST['password'];
     
     if(!is_valid_email($email) || !is_valid_password($password)){
-        $log->info("Invalid inputs", ['email' => $email]);
+        $log->info("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
+        registerAccess($email, "AUTH");
         return "Login failed";    
     }
 
@@ -36,25 +39,34 @@ function login(){
     
     $user = $db->getUser($email);
 
-    if(is_null($user)){
+    if(is_null($user)){ // qua
         $log->info("User not found", ['email' => $email]);   // LOG
+        password_verify($password, $AAAAAAAA); // timing attack prevention !!
+        registerAccess($email, "AUTH"); 
         return "Login failed";
     }
-    
-    if(!password_verify($password, $user['password'])){
-        
-        $log->warning("Wrong password", ['email' => $email]);   // LOG
-        
-        if($user["role"] === "ADMIN"){
-            $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
 
-            $mailer = new MailManager($email);
-            $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
+    $password_correct = password_verify($password, $user['password']);
+    $access_allowed = controlAccess($email, "LOGIN");
+
+    if(!$access_allowed || !$password_correct){
+
+        registerAccess($email, "AUTH");     
+        
+        if(!$password_correct){ // qua
+            
+            $log->warning("Wrong password", ['email' => $email]);   // LOG
+            
+            if($user["role"] === "ADMIN"){
+                $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
+
+                $mailer = new MailManager($email);
+                $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
+            }
         }
-
         return "Login failed";
     }
-    
+
     $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
@@ -69,6 +81,7 @@ function register(){
     
     if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "registration");
+        registerAccess($_POST["email"] ?? null, "AUTH");
         return "Fields are missing";
     }
 
@@ -77,12 +90,20 @@ function register(){
     $email = strtolower($_POST['email']);
 
     $error = checkInput($username, $password, $email);
-    if($error !== "")
+    
+    if($error !== ""){
+        registerAccess($email, "AUTH");
         return $error;
+    }
 
     $db = new UsersDatabaseManager(); 
 
     $collisions = $db->getCredentialsCollisions($email, $username);
+    
+    if(is_null($collisions)){
+        http_response_code(500);
+        return "A server error occurred. Please try again later.";
+    }
     
     [$usernamePresent, $emailPresent] = checkCollisions($collisions, $username, $email);
 
@@ -90,24 +111,31 @@ function register(){
     
     $mailer = new MailManager($email); 
     
-    if($emailPresent)
-        $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
+    $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
+
     $error = "";
+    if($emailPresent || $usernamePresent){
+        registerAccess($email, "AUTH");
+        // claude dice di contare ogni tentativo
+        if($emailPresent) // claude dice di chiamare control access prima per evitare mi bombardino di mail
+            $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
+        
+        if($usernamePresent)
+            $error = "Username is already present."; // username is public.
 
-    if($usernamePresent)
-        $error = "Username is already present."; // username is public.
-    elseif(!$emailPresent){ // if both email and username are not present, the verification mail is sent.
-
+    }elseif(controlAccess($email, "REGISTER")){
+        
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
 
+        // claude dice di registrare accesso
         if($mailer->sendVerificationMail()){
             $_SESSION['temp_username'] = $username;
             $_SESSION['temp_email'] = $email;
-            $_SESSION['temp_password'] = password_hash($password, PASSWORD_ARGON2ID);
-        }else{
+            $_SESSION['temp_password'] = $temp_password;
+        }else
             $error = "Registration failed";
-        }
     }
+
     return $error;
 }
 
@@ -167,12 +195,6 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
  * @return string error message if authentication fails, empty string otherwise.
  */
 function authenticate(){
-
-    $email = (is_POST_string("email")) ? strtolower($_POST["email"]) : "not_string";
-
-    if(!controlAccess($email, "AUTH")){
-        return "Locked out"; // DA CAMBIARE
-    }
     
     $error = "";
     
@@ -195,59 +217,60 @@ function authenticate(){
 function controlAccess($email, $access_type){
 
     $ip_address = $_SERVER["REMOTE_ADDR"];
-    
     $access_db = new AccessDatabaseManager();
-    if(is_valid_email($email))
-        $mailer = new MailManager($email);
-    
+
+    $blocked_ip = $access_db->isIPBlocked($ip_address);
     $log = new LogManager("control_access");
 
     $allow = true;
-    
-    if(!$access_db->registerAccess($email, $ip_address)){
-        $log->error("Access not registered", ["email" => $email]);  // LOG
-        return false;
-    }
-    $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
-
-
-    if($access_db->isIPBlocked($ip_address)){
+    if(is_null($blocked_ip) || $blocked_ip){ // fail-close
+        if($blocked_ip)
+            $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
         $allow = false;
-        $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
     }
-    
-    if(!is_valid_email($email)){
-        $log->warning("Email not valid", ['email' => $email]);
-    }else{
 
-        if($access_db->isUserBlocked($email)){
-            $log->warning('Access attempted on blocked account', ["email" => $email]);
-            $allow = false;
-        }
-
-        if($access_db->countEmailAccesses($email) >= MAX_EMAIL_ACCESSES){
-        $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
-
-        if($access_type === "AUTH"){
-            if($access_db->blockUserAccount($email)){
-                $log->warning('Blocked account', ["email" => $email]);   // LOG
-                $mailer->sendBlockAccountMail();
-            }
-        }
-        $allow = false;
+    $blocked_user = $access_db->isUserBlocked($email);
         
-        }
-    }
-    
-    if($access_db->countIPAccesses($ip_address) >= MAX_IP_ACCESSES){
+    if(is_null($blocked_user) || $blocked_user){ // fail-close
+        if($blocked_user)
+            $log->warning('Access attempted on blocked account', ["email" => $email]);
         $allow = false;
-        if($access_db->blacklistIP($ip_address))
-            $log->warning('Blocked IP'); // LOG
     }
+
     return $allow;
 }
 
+function registerAccess($email, $access_type){
 
+    $ip_address = $_SERVER["REMOTE_ADDR"];
 
+    $access_db = new AccessDatabaseManager();
+    $log = new LogManager("register_access");
+
+    if(!$access_db->registerAccess($email, $ip_address))
+        return;
+    
+    $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
+
+    if(is_string($email) && is_valid_email($email)){
+        
+        $email_accesses = $access_db->countEmailAccesses($email);
+        
+        if(!is_null($email_accesses) && $email_accesses >= MAX_EMAIL_ACCESSES){ 
+            $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
+            
+            if($access_type === "AUTH" && $access_db->blockUserAccount($email)){
+                $log->warning('Blocked account', ["email" => $email]);   // LOG
+                $mailer = new MailManager($email);
+                $mailer->sendBlockAccountMail();
+            }
+        }
+    }    
+    
+    $ip_accesses = $access_db->countIPAccesses($ip_address);
+
+    if(!is_null($ip_accesses) && $ip_accesses >= MAX_IP_ACCESSES && $access_db->blacklistIP($ip_address))
+        $log->warning('Blocked IP'); // LOG
+}
 
 ?>

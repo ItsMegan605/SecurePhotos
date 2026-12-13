@@ -3,3 +3,5 @@ html
 /logs/
 /.claude/
 /.vscode/
+/.idea/
+/slides/

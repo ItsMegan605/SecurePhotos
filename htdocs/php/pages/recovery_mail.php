@@ -45,8 +45,8 @@ if(is_POST_string("recovery_email")){
                 $log->warning("Non-existent user requested", ["email" => $email]);
             }elseif($mail->sendRecoveryMail())
                 $_SESSION["recovery_email"] = $email;
-            
-        }
+        }else
+            registerAccess($email, "RECOVERY");
         
         // message shown regardless
         $msg = "Mail sent! Check your inbox.";

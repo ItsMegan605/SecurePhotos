@@ -3,7 +3,9 @@
     const USER_PATTERN = "/^[A-Za-z0-9_]{5,18}$/";
     const PASSW_PATTERN = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
     const PHOTO_ID_PATTERN = '/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i'; // id is not lowercase hexadecimal plus extension
+    
     const EMAIL_LENGTH = 40;
+    const MAX_PHOTO_ID_LEN = 40;
 
     function is_valid_username($username){
         return preg_match(USER_PATTERN,$username);
