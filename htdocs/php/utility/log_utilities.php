@@ -5,12 +5,13 @@ require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
 
-function fill_user_info(){
+function fill_user_info($insert_role = false){
     $array = [];
     
     $array["user"] = $_SESSION["username"];
     $array["email"] = $_SESSION["email"];
-    $array["role"] = $_SESSION["role"];
+    if($insert_role)
+        $array["role"] = get_role();
 
     return $array;
 }
@@ -56,6 +57,18 @@ function log_collisions(LogManager $log, $username, $usernamePresent, $email, $e
     if($usernamePresent || $emailPresent)
         $log->warning("Collided inputs", $collisions);
 
+}
+
+function log_bad_change_password_request(LogManager $log, $otp_valid, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal){
+
+    $content = fill_user_info();
+    $content["OTP_valid"] = $otp_valid;
+    $content["csrf_token_valid"] = $csrf_tokens_valid;
+    $content["new_password_valid"] = $new_password_valid;
+    $content["old_password_valid"] = $old_password_valid;
+    $content["passwords_are_equal"] = $passwords_are_equal;
+    
+    $log->warning("Invalid inputs", $content);
 }
 
 function log_change_password($user, $old_password, $new_password, $changed){

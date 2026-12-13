@@ -37,7 +37,8 @@ if(!is_authenticated()){
 
 $log = new LogManager("upload_photo_handler");
 
-if(!csrf_tokens_are_valid()){ // todo
+if(!csrf_tokens_are_valid()){
+    $log->warning("Invalid csrf tokens", fill_user_info());
     http_response_code(400);
     sendResponse("Invalid request", generate_csrf_token());
     exit;

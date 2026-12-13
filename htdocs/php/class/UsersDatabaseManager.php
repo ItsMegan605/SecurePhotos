@@ -40,7 +40,7 @@ class UsersDatabaseManager extends DatabaseManager{
 
     public function modifyPassword($email, $password){
 
-        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ? WHERE email = ?");
+        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ?, password_changed_at = NOW() WHERE email = ?");
         mysqli_stmt_bind_param($query,"ss", $password, $email);
 
         if(!mysqli_stmt_execute($query)){
@@ -134,7 +134,25 @@ class UsersDatabaseManager extends DatabaseManager{
 
         return $result;
     }
-    
+
+    public function hasPasswordChanged($email, $last_modification){
+        
+        $query = mysqli_prepare($this->connection, "SELECT 1 FROM users WHERE email = ? AND password_changed_at > ?");
+        mysqli_stmt_bind_param($query,"ss", $email, $last_modification);
+        
+        if(!mysqli_stmt_execute($query)){
+            $this->log->error("hasPasswordChanged query failed", ["email" => $email, "last_modification" => $last_modification]);
+            mysqli_stmt_close($query);
+            return null;
+        }
+
+        $result = mysqli_stmt_get_result($query);
+        $row = mysqli_fetch_row($result);
+        mysqli_stmt_close($query);
+
+        return $row !== null;
+    }
+
 }
 
 

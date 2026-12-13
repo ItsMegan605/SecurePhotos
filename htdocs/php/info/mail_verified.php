@@ -43,7 +43,7 @@ if(tokens_are_valid("email")){
         
     $_SESSION["username"] = $username; 
     $_SESSION["email"] = $email;
-    $_SESSION["role"] = "NORMAL";
+    $_SESSION['password_changed_at'] = time();
 
     $log->info("Mail verified and user created", fill_user_info());
 }

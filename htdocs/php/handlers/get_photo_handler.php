@@ -6,6 +6,7 @@ require_once __DIR__ . "/../utility/log_utilities.php";
 require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
+const MIME = ["jpg"=>"image/jpeg","jpeg"=>"image/jpeg","png"=>"image/png","gif"=>"image/gif"];
 
 start_secure_session();
 $log = new LogManager("get_photo_handler");
@@ -45,16 +46,17 @@ if(has_role("NORMAL") && $image_info['premium']){ // user has no privileges
 $uploads_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/uploads/";
 
 $image_path = $uploads_folder . $image_id;
+
 if(!is_file($image_path)){ // database and file system are not in sync
-    $outcome = $db->deletePhoto($image_id); //TODO: controlla deletePhoto log
-    $log->error("Photo is missing from the file system", ["photo_id"=>$image_id, "delete_outcome"=>$outcome]);
+//  $outcome = $db->deletePhoto($image_id);
+    $log->error("Photo is missing from the file system", ["photo_id"=>$image_id]);
     http_response_code(404);
     exit;
 }
 
 $image_type = pathinfo($image_id, PATHINFO_EXTENSION);
-
-header("Content-Type: image/" . $image_type);
+header("X-Content-Type-Options: nosniff");
+header("Content-Type: " . MIME[strtolower($image_type)]);
 header("Content-Length: " . filesize($image_path));
 readfile($image_path); 
 exit;

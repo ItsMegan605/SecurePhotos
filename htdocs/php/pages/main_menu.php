@@ -32,7 +32,7 @@ if(!is_authenticated()){
     </h1>
     <h1>Main Menu</h1>
     <p class="welcome">Welcome <?php echo htmlspecialchars($_SESSION["username"]);  ?>!</p>
-    <p class="role">Role: <?php echo htmlspecialchars($_SESSION["role"]); ?> USER</p>
+    <p class="role">Role: <?php echo htmlspecialchars(get_role()); ?> USER</p>
 
 
 

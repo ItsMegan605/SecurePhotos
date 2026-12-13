@@ -71,9 +71,8 @@
             <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" placeholder="Gianni" hidden>
             
             <label class= "info-label"  for="email" >Email:</label>
-            <input class="placeholder" id="email" name="email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
+            <input class="placeholder" id="email" name="email" type="email" maxlength="40" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
 
-            <!-- CONTROLLARE REGEXP -->
             <label class= "info-label" for="password">Password:</label>
             <input class="placeholder"id="password" name="password" type="password"  required placeholder="SecurePassword1!">
             

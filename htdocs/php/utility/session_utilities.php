@@ -1,28 +1,9 @@
 <?php
 
+require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
+
 const SESSION_TIMEOUT = 10*60;  // 10 minutes
-
-/*
-function check_https_status(){
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? null) === '443');
-
-    if (!$isHttps) {
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $uri  = $_SERVER['REQUEST_URI'] ?? '/';
-
-        http_response_code(301);
-        
-        header('Location: https://' . $host . $uri);
-        exit;
-    }
-}
-
-function create_secure_header(){
-    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
-    header("Content-Security-Policy: script-src 'self'; frame-ancestors 'none'");
-    header("X-XSS-Protection: 1; mode=block");
-}
-*/
 
 function update_last_access(){
     if(isset($_SESSION["last_access"]) && time() - $_SESSION["last_access"] > SESSION_TIMEOUT){
@@ -30,13 +11,18 @@ function update_last_access(){
         session_regenerate_id(true);
     }
     $_SESSION["last_access"] = time();
+
+    if(is_authenticated()){
+        $db_user = new UsersDatabaseManager();
+        $changed = $db_user->hasPasswordChanged($_SESSION["email"], $_SESSION["password_changed_at"]);
+        if(is_null($changed) || $changed){
+            session_unset();
+            session_regenerate_id(true);
+        }
+    }
 }
 
-function start_secure_session(){
-
-    //check_https_status(); // server automatically redirects to https
-
-    //create_secure_header(); // headers are set in apache config files
+function start_secure_session(){    
 
     session_start([
         "cookie_secure"   => true,  

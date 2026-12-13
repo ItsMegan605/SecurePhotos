@@ -22,7 +22,8 @@ function login(){
 
     if(!is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "login");
-        registerAccess($_POST["email"] ?? null, "AUTH");
+        $email = is_POST_string("email") ? $_POST["email"] : "invalid";
+        registerAccess($email, "LOGIN");
         return "Fields are missing";
     }
     
@@ -31,7 +32,7 @@ function login(){
     
     if(!is_valid_email($email) || !is_valid_password($password)){
         $log->info("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
-        registerAccess($email, "AUTH");
+        registerAccess($email, "LOGIN");
         return "Login failed";    
     }
 
@@ -41,8 +42,10 @@ function login(){
 
     if(is_null($user)){ // qua
         $log->info("User not found", ['email' => $email]);   // LOG
-        password_verify($password, $AAAAAAAA); // timing attack prevention !!
-        registerAccess($email, "AUTH"); 
+        
+        $dummy_hash = '$argon2id$v=19$m=65536,t=4,p=1$c3VOczloM1BLSHBUaWNDNQ$okHyDrhVk8nwplcwc8h7LTFR5aN/aKrKux41JuHYTfg';
+        password_verify($password, $dummy_hash); // timing attack prevention !!
+        registerAccess($email, "LOGIN"); 
         return "Login failed";
     }
 
@@ -51,7 +54,7 @@ function login(){
 
     if(!$access_allowed || !$password_correct){
 
-        registerAccess($email, "AUTH");     
+        registerAccess($email, "LOGIN");     
         
         if(!$password_correct){ // qua
             
@@ -69,7 +72,7 @@ function login(){
 
     $_SESSION['email'] = $user['email'];
     $_SESSION['username'] = $user['username'];
-    $_SESSION['role'] = $user['role'];
+    $_SESSION['password_changed_at'] = $user['password_changed_at'];
 
     log_successful_login($log);
 
@@ -81,7 +84,8 @@ function register(){
     
     if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "registration");
-        registerAccess($_POST["email"] ?? null, "AUTH");
+        $email = is_POST_string("email") ? $_POST["email"] : "invalid";
+        registerAccess($email, "REGISTER");
         return "Fields are missing";
     }
 
@@ -92,7 +96,7 @@ function register(){
     $error = checkInput($username, $password, $email);
     
     if($error !== ""){
-        registerAccess($email, "AUTH");
+        registerAccess($email, "REGISTER");
         return $error;
     }
 
@@ -115,15 +119,17 @@ function register(){
 
     $error = "";
     if($emailPresent || $usernamePresent){
-        registerAccess($email, "AUTH");
+        registerAccess($email, "REGISTER");
+
         // claude dice di contare ogni tentativo
-        if($emailPresent) // claude dice di chiamare control access prima per evitare mi bombardino di mail
+        if($emailPresent && !is_ip_blocked()) 
             $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
         
         if($usernamePresent)
             $error = "Username is already present."; // username is public.
 
     }elseif(controlAccess($email, "REGISTER")){
+        registerAccess($email, "REGISTER");
         
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
 
@@ -213,6 +219,16 @@ function authenticate(){
     return $error;
 }
 
+function is_ip_blocked(){
+    $ip_address = $_SERVER["REMOTE_ADDR"];
+
+    $access_db = new AccessDatabaseManager();
+
+    $blocked_ip = $access_db->isIPBlocked($ip_address);
+
+    return (is_null($blocked_ip) || $blocked_ip);
+}
+
 
 function controlAccess($email, $access_type){
 
@@ -259,7 +275,7 @@ function registerAccess($email, $access_type){
         if(!is_null($email_accesses) && $email_accesses >= MAX_EMAIL_ACCESSES){ 
             $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
             
-            if($access_type === "AUTH" && $access_db->blockUserAccount($email)){
+            if($access_type === "LOGIN" && $access_db->blockUserAccount($email)){
                 $log->warning('Blocked account', ["email" => $email]);   // LOG
                 $mailer = new MailManager($email);
                 $mailer->sendBlockAccountMail();

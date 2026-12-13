@@ -27,12 +27,12 @@ $csrf_tokens_valid = csrf_tokens_are_valid();
 
 if(is_POST_string("recovery_email")){
 
-    if(!$csrf_tokens_valid)
+    $email = strtolower($_POST["recovery_email"]);
+
+    if(!$csrf_tokens_valid){
+        $log->warning("Invalid csrf tokens", fill_user_info());
         $msg = "Invalid request.";
-
-    elseif(is_valid_email($_POST["recovery_email"])){
-
-        $email = strtolower($_POST["recovery_email"]);
+    }elseif(is_valid_email($email)){
 
         if(controlAccess($email, "RECOVERY")){
             $db = new UsersDatabaseManager();
@@ -45,8 +45,9 @@ if(is_POST_string("recovery_email")){
                 $log->warning("Non-existent user requested", ["email" => $email]);
             }elseif($mail->sendRecoveryMail())
                 $_SESSION["recovery_email"] = $email;
-        }else
-            registerAccess($email, "RECOVERY");
+        }
+        
+        registerAccess($email, "RECOVERY");
         
         // message shown regardless
         $msg = "Mail sent! Check your inbox.";
@@ -79,13 +80,12 @@ $token = generate_csrf_token();
     
         <form id="auth_form" action="recovery_mail.php" method="POST">
             <?php if($msg !== "") echo "<p>" . htmlspecialchars($msg) . "</p>"; ?>
-            <label class= "info-label"  for="recovery_email" >Email:</label>
-            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
+            <label class= "info-label"  for="recovery_email">Email:</label>
+            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" maxlength="40" required placeholder="gianni@pancakes.com">
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token)?>">
             
             <button type="submit" id="submit" name="TYPE" value="SendMail">Send Mail</button>
         </form>
-        <p>VALIDARE INPUT DAL CLIENT</p>
         <a href="/index.php" class="click-action">Back to Initial Page</a>
 
     </div>

@@ -36,7 +36,7 @@ if(!is_authenticated()){
     <div class = "profile-info">
         <p class= "user-details" >USERNAME: <?php echo htmlspecialchars($_SESSION["username"]);  ?></p>
         <p class= "user-details" >EMAIL: <?php echo htmlspecialchars($_SESSION["email"]);  ?></p>       <!-- Gestire la mail -->
-        <p class= "user-details" >ROLE: <?php echo htmlspecialchars($_SESSION["role"]); ?></p>
+        <p class= "user-details" >ROLE: <?php echo htmlspecialchars(get_role()); ?></p>
     </div>
 
     <a href="recover_account.php" class="click-action">Change Password</a>

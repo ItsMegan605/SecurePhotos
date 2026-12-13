@@ -9,7 +9,11 @@
  * il click su un'immagine apre una finestrina con la foto e i dettagli.
  */
 
-const PAGE_SIZE = 2;
+const PAGE_SIZE = 8;
+
+// Lunghezza massima (in caratteri) della descrizione mostrata nell'anteprima:
+// oltre questo limite viene troncata con "…" e si espande cliccandoci sopra.
+const CAPTION_PREVIEW_LEN = 80;
 
 // Percorsi assoluti (con "/" iniziale): non dipendono dalla cartella della pagina.
 const SEARCH_ENDPOINT = "/php/handlers/send_photo_handler.php";
@@ -111,9 +115,57 @@ function createBox(item) {
 
     addElement(box, "div", "photo-author", item.author);
     addElement(box, "div", "photo-timestamp", formatTimestamp(item.image_date));
-    if (item.caption) addElement(box, "p", "photo-caption", item.caption);
+    if (item.caption) addCaption(box, item.caption);
 
     return box;
+}
+
+/*
+ * Descrizione dell'anteprima: se è più lunga di CAPTION_PREVIEW_LEN caratteri
+ * viene mostrata troncata; un click (o Invio / Spazio da tastiera) la espande
+ * e un secondo click la richiude.
+ * Il testo viene sempre inserito con setText (createTextNode), quindi non viene
+ * mai interpretato come HTML.
+ */
+function addCaption(parent, caption) {
+    const p = addElement(parent, "p", "photo-caption");
+
+    // [...caption] divide per caratteri e non per unità UTF-16:
+    // così il taglio non spezza a metà emoji o altri caratteri "doppi"
+    const chars = [...caption];
+    if (chars.length <= CAPTION_PREVIEW_LEN) {
+        setText(p, caption);
+        return;
+    }
+
+    const shortCaption = chars.slice(0, CAPTION_PREVIEW_LEN).join("").trimEnd() + "…";
+    let expanded = false;
+
+    // rende il paragrafo utilizzabile anche da tastiera e dagli screen reader
+    p.tabIndex = 0;
+    p.setAttribute("role", "button");
+    p.style.cursor = "pointer";
+
+    function render() {
+        setText(p, expanded ? caption : shortCaption);
+        p.setAttribute("aria-expanded", String(expanded));
+        p.title = expanded ? "Click to collapse" : "Click to read more";
+    }
+
+    function toggle() {
+        expanded = !expanded;
+        render();
+    }
+
+    p.addEventListener("click", toggle);
+    p.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault(); // evita lo scroll della pagina con lo Spazio
+            toggle();
+        }
+    });
+
+    render();
 }
 
 // Sostituisce l'immagine che il server non ha restituito (404, 403, ...) con una scritta.

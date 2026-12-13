@@ -1,5 +1,7 @@
 <?php
 
+    require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+
     const USER_PATTERN = "/^[A-Za-z0-9_]{5,18}$/";
     const PASSW_PATTERN = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
     const PHOTO_ID_PATTERN = '/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i'; // id is not lowercase hexadecimal plus extension
@@ -32,7 +34,15 @@
     }
 
     function has_role($role){
-        return (isset($_SESSION["role"]) && $_SESSION["role"] === $role);
+        $db = new UsersDatabaseManager();
+        $user = $db->getUser($_SESSION["email"]);
+        return (!is_null($user) && $user["role"] === $role);
+    }
+    
+    function get_role(){
+        $db = new UserDataDatabaseManager();
+        $user = $db->getUser($_SESSION["email"]);
+        return (!is_null($user)) ? $user["role"] : "NORMAL";
     }
 
 ?>

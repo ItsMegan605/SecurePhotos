@@ -134,7 +134,8 @@ class ImagesDatabaseManager extends DatabaseManager{
 
         return $photo;
     }
-
+    
+    /*
     private function decreaseUserMemory($photo){
 
         $username  = $photo["username"];
@@ -164,6 +165,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         return $response;
     }
 
+    //manca log
     public function deletePhoto($photo_id){
 
         mysqli_begin_transaction($this->connection);
@@ -183,7 +185,7 @@ class ImagesDatabaseManager extends DatabaseManager{
 
         mysqli_commit($this->connection);
         return "OK";
-    }
+    }*/
 }
 
 ?>
