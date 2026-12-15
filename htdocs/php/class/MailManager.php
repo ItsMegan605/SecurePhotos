@@ -139,25 +139,6 @@ class MailManager{
         return $outcome;
     }
 
-    public function sendOTP(){
-        $otp = generate_OTP_token();
-        $this->setSubject('Password Change OTP');
-        $this->setBody("Hello,\n".
-                    "This is the OTP required to change your password:\n\n".
-                    $otp . "\n");
-                    
-        $outcome = $this->sendMail();
-
-        if($outcome)
-            $this->log->info("Mail containing OTP sent", ['to' => $this->destAddr]);
-        else{
-            $this->log->error("Mail containing OTP not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
-            unset_token("OTP");
-        }
-
-        return $outcome;
-    }
-
     public function notifyPasswordChangeOutcome($changed){
         $this->setSubject('Password Change Outcome');
         $string = "The password change operation was";

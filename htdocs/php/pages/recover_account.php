@@ -15,10 +15,10 @@ unset_csrf_token();
 
 $password_token = null;
 
+$log = new LogManager("change_password_page");
+
 $new_password_valid = is_POST_string("new_password") && is_valid_password($_POST["new_password"]);
 $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST["old_password"]);
-
-$log = new LogManager("change_password_page");
 
 if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
 
@@ -26,24 +26,14 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
 
     $passwords_are_equal = $both_passwords_valid && $_POST["old_password"] === $_POST["new_password"];
     
-    if(is_OTP_set()){
-        $otp_valid = tokens_are_valid("OTP", FROM_POST);
-        if(!$otp_valid || !$csrf_tokens_valid || !$both_passwords_valid || $passwords_are_equal) {
-            log_bad_change_password_request($log, $otp_valid, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal);
-            $error = "Invalid inputs";
-        }else{
-            unset_token("OTP");
-            change_password_attempt();
-            exit;        
-        }
+    if(!$csrf_tokens_valid || !$both_passwords_valid || $passwords_are_equal) {
+        log_bad_change_password_request($log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal);
+        $error = "Invalid inputs";
+    }else{
+        change_password_attempt();
+        exit;        
     }
     
-    if(is_token_expired("OTP")){
-        $msg = "OTP has been sent to your email";
-        $mailer = new MailManager($_SESSION["email"]);
-        $mailer->sendOTP();
-    }
-
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
 
     $log->info("Received correct recovery token", ["recovery_email" => $_SESSION["recovery_email"]]);
@@ -93,13 +83,6 @@ $token = generate_csrf_token();
         <form id="auth_form" action="recover_account.php" method="POST">
 
             <?php if(is_authenticated()): ?>
-                <?php if(isset($msg) && $msg !== ""): ?>
-                    <p id="OTP-mess" style="color: green; font-size: 18px; text-align: center;"><?= htmlspecialchars($msg) ?></p>
-                <?php endif; ?>
-                <h4>Insert the OTP code recieved by email</h4>
-                <label for="OTP_token">OTP:</label>
-                <input class="placeholder" id="OTP_token" name="OTP_token" type="text" pattern="^[A-Z0-9]{6}$" minlength="6" maxlength="6" autocomplete="one-time-code" required placeholder="A1B2C3">
-
                 <!-- solo per chi Ã¨ loggato: chi recupera l'account non conosce la vecchia password -->
                 <label class="info-label" for="old_password">Old Password:</label>
                 <input class="placeholder" id="old_password" name="old_password" type="password" required placeholder="OldSecurePassword1!">

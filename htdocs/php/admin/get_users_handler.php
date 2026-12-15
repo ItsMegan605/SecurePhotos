@@ -18,12 +18,12 @@ if(!has_role("ADMIN")){
 }
 
 $log = new LogManager("get_user_handler");
-$log->info("Get users by username substring", fill_user_info());
+$log->info("Get users by username substring", fill_user_info(true));
 
 header("Content-Type: application/json");
 
 if(!csrf_tokens_are_valid()){
-    $log->warning("Invalid csrf tokens", fill_user_info());
+    $log->warning("Invalid csrf tokens", fill_user_info(true));
     http_response_code(400);
     echo json_encode(["token" => generate_csrf_token()]);
     exit;

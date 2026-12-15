@@ -34,7 +34,7 @@ $log = new LogManager("change_role_handler");
 $log->info("Role change request received from", fill_user_info());
 
 if(!csrf_tokens_are_valid()){  
-    $log->warning("Invalid csrf tokens", fill_user_info());
+    $log->warning("Invalid csrf tokens", fill_user_info(true));
     http_response_code(400);
     sendResponse("Invalid Request", generate_csrf_token());
     exit;
@@ -78,11 +78,11 @@ if($result === null){
     http_response_code(500);
     $outcome = "Error occurred while changing user role.";
 }elseif($result === false){
-    $log->warning("Role change failed", fill_user_info());
+    $log->warning("Role change failed", fill_user_info(true));
     http_response_code(404);
     $outcome = "User not found or role not changeable.";
 }else{
-    $log->info("Role change successful", fill_user_info());
+    $log->info("Role change successful", fill_user_info(true));
     $outcome = "User role changed successfully.";
 }
 

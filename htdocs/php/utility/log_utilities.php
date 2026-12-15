@@ -59,10 +59,9 @@ function log_collisions(LogManager $log, $username, $usernamePresent, $email, $e
 
 }
 
-function log_bad_change_password_request(LogManager $log, $otp_valid, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal){
+function log_bad_change_password_request(LogManager $log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal){
 
-    $content = fill_user_info();
-    $content["OTP_valid"] = $otp_valid;
+    $content = fill_user_info(true);
     $content["csrf_token_valid"] = $csrf_tokens_valid;
     $content["new_password_valid"] = $new_password_valid;
     $content["old_password_valid"] = $old_password_valid;
@@ -75,7 +74,7 @@ function log_change_password($user, $old_password, $new_password, $changed){
     
     $log = new LogManager("Change password attempt");
 
-    $array = fill_user_info();
+    $array = fill_user_info(true);
 
     $array["outcome"] = ($changed) ? "OK" : "FAIL";
 
