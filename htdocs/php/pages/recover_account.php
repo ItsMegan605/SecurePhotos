@@ -15,10 +15,10 @@ unset_csrf_token();
 
 $password_token = null;
 
-$log = new LogManager("change_password_page");
-
 $new_password_valid = is_POST_string("new_password") && is_valid_password($_POST["new_password"]);
 $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST["old_password"]);
+
+$log = new LogManager("change_password_page");
 
 if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
 
@@ -31,9 +31,11 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
         $error = "Invalid inputs";
     }else{
         change_password_attempt();
+        include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
         exit;        
     }
     
+
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
 
     $log->info("Received correct recovery token", ["recovery_email" => $_SESSION["recovery_email"]]);
@@ -48,6 +50,8 @@ elseif(tokens_are_valid("change_password", FROM_POST)
         $recovery_email = $_SESSION["recovery_email"];
         unset_all_recovery_tokens($log);
         recovery_password_attempt($recovery_email);
+        
+        include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
         exit;        
 }
 else{

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/validity_checks.php";
 
+const OTP_LENGTH = 6;
 const TOKEN_DURATION = 300;
 const FROM_GET = 0;
 const FROM_POST = 1;
@@ -73,6 +74,28 @@ function unset_all_recovery_tokens(){
     unset($_SESSION["recovery_email"]);
     unset_token("recovery");
     unset_token("change_password");
+    unset_token("OTP");
+}
+
+// OTP
+
+function generate_OTP_token(){
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    $max = strlen($alphabet) - 1;
+
+    $otp = '';
+    for ($i = 0; $i < OTP_LENGTH; $i++) {
+        $otp .= $alphabet[random_int(0, $max)];
+    }
+
+    $_SESSION['OTP_token'] = $otp;
+    $_SESSION['OTP_token_ts'] = time();
+
+    return $otp;
+}
+
+function is_OTP_set(){ // inutile?
+    return isset($_SESSION["OTP_token"]);
 }
 
 ?>

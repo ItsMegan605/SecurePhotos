@@ -39,8 +39,8 @@ class UsersDatabaseManager extends DatabaseManager{
     }
 
     public function modifyPassword($email, $password){
-
-        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ?, password_changed_at = NOW() WHERE email = ?");
+        // changing the password ALWAYS unlocks the account
+        $query = mysqli_prepare($this->connection,"UPDATE users SET password = ?, blocked_until = NOW(), password_changed_at = NOW() WHERE email = ?");
         mysqli_stmt_bind_param($query,"ss", $password, $email);
 
         if(!mysqli_stmt_execute($query)){

@@ -48,6 +48,6 @@ if(!is_authenticated()){
 
     <a href="logout.php" class="logout">Logout</a>
 
-   </div>
+    </div>
 </body>
 </html>

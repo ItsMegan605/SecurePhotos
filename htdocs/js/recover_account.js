@@ -17,7 +17,10 @@
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
 
 const PASSWORD_HINT = "8-32 characters, with at least one lowercase letter, one uppercase letter, one digit and one symbol among @$!%*?&.#_-";
+// Stesso formato di generate_OTP_token() in token_utilities.php: 6 caratteri tra A-Z e 0-9
+const OTP_PATTERN = /^[A-Z0-9]{6}$/;
 
+let otp = null;             // null se l'utente arriva dal link della mail (campo assente)
 let oldPassword = null;     // null se l'utente arriva dal link della mail (campo assente)
 let newPassword = null;
 let retryPassword = null;
@@ -31,6 +34,12 @@ function checkPasswordPattern(field) {
         field.setCustomValidity("");
 }
 
+function checkOtpPattern() {
+    if (!OTP_PATTERN.test(otp.value))
+        otp.setCustomValidity("The code must be 6 characters long (uppercase letters and digits).");
+    else
+        otp.setCustomValidity("");
+}
 
 function checkPasswordsAreEqual() {
     if (newPassword.value !== retryPassword.value)
@@ -52,19 +61,20 @@ function showMessage(fields) {
 }
 
 function checkInputs() {
-    if (oldPassword) 
-        checkPasswordPattern(oldPassword);
+    if (otp) checkOtpPattern();
+    if (oldPassword) checkPasswordPattern(oldPassword);
     checkPasswordPattern(newPassword);
     checkNewDiffersFromOld();
     checkPasswordsAreEqual();
 
-    const fields = [oldPassword, newPassword, retryPassword].filter((field) => field !== null);
+    const fields = [otp, oldPassword, newPassword, retryPassword].filter((field) => field !== null);
 
     submitBtn.disabled = !fields.every((field) => field.checkValidity());
     showMessage(fields);
 }
 
 function initialize() {
+    otp = document.getElementById("OTP_token");               // può non esserci
     oldPassword = document.getElementById("old_password");   // può non esserci
     newPassword = document.getElementById("new_password");
     retryPassword = document.getElementById("retry_password");
@@ -77,7 +87,7 @@ function initialize() {
     message.style.textAlign = "center";
     document.getElementById("auth_form").after(message);
 
-
+    if (otp) otp.addEventListener("input", checkInputs);
     if (oldPassword) oldPassword.addEventListener("input", checkInputs);
     newPassword.addEventListener("input", checkInputs);
     retryPassword.addEventListener("input", checkInputs);

@@ -22,17 +22,11 @@ function change_password_attempt(){
         $changed = $db->modifyPassword($_SESSION["email"], $password);
     }
     
-    log_change_password($user, $old_password, $new_password, $changed); // passwords only used for comparison
-    
-
     $mailer = new MailManager($_SESSION["email"]);
-
+    
     $mailer->notifyPasswordChangeOutcome($changed);
-
-    // redirection regardless of outcome
-    $_SESSION["password_changed"] = true;
-    include __DIR__ . "/../info/password_changed.php";
-    exit;
+    
+    log_change_password($user, $old_password, $new_password, $changed); // passwords only used for comparison
 }
 
 
@@ -50,11 +44,6 @@ function recovery_password_attempt($recovery_email){
     $mailer->notifyPasswordChangeOutcome($changed);
     
     log_recovery_password($recovery_email, $changed);
-        
-    // redirection regardless of outcome
-    $_SESSION["password_changed"] = true;
-    include __DIR__ . "/../info/password_changed.php";
-    exit;
 }
 
 ?>

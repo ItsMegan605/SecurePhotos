@@ -10,11 +10,6 @@ if(session_status() !== PHP_SESSION_ACTIVE){
     log_info_page_request(__FILE__);
 }
 
-if(!isset($_SESSION["password_changed"])){
-    header("Location: /index.php");
-    exit;
-}
-
 session_unset();  // logout
 session_regenerate_id(true);
 ?>

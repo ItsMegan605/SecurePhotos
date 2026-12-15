@@ -15,14 +15,7 @@ if(session_status() !== PHP_SESSION_ACTIVE){
         header("Location: /php/pages/main_menu.php");
         exit;
     }
-}
-
-if(!isset($_SESSION["mail_sent"])){
-    header("Location: /index.php");
-    exit;
-}
-
-unset($_SESSION["mail_sent"]);
+} 
 
 ?>
 

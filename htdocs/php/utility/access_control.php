@@ -59,24 +59,19 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
     return [$usernameCollision, $emailCollision];
 }
 
-function is_account_blocked($email, AccessDatabaseManager $access_db = null){
+function is_account_blocked($email){
 
-    if(is_null($access_db))
-        $access_db = new AccessDatabaseManager();
+    $access_db = new AccessDatabaseManager();
 
     $blocked_user = $access_db->isUserBlocked($email);
 
-    $must_block = is_null($blocked_user) || $blocked_user;
-    $account_exists = $blocked_user;
-
-    return [$must_block, $account_exists];
+    return (is_null($blocked_user) || $blocked_user);
 }
 
-function is_ip_blocked(AccessDatabaseManager $access_db = null){
+function is_ip_blocked(){
     $ip_address = $_SERVER["REMOTE_ADDR"];
 
-    if(is_null($access_db))
-        $access_db = new AccessDatabaseManager();
+    $access_db = new AccessDatabaseManager();
 
     $blocked_ip = $access_db->isIPBlocked($ip_address);
 
@@ -91,20 +86,21 @@ function controlAccess($email, $access_type){
     
     $allow = true;
 
+    $ip_address = $_SERVER["REMOTE_ADDR"];
     $blocked_ip = $access_db->isIPBlocked($ip_address);
 
     if(is_null($blocked_ip) || $blocked_ip){ // fail-close
+        $allow = false;
         if($blocked_ip)
             $log->warning('Access attempted by blocked IP', ['access_type' => $access_type]);    // LOG
-        $allow = false;
     }
+    
+    $account_blocked = $access_db->isUserBlocked($email);
 
-    [$must_block, $account_exists] = is_account_blocked($email, $access_db);
-        
-    if($must_block){ // fail-close
-        if($account_exists)
-            $log->warning('Access attempted on blocked account', ["email" => $email]);
+    if(is_null($account_blocked) || $account_blocked){ // fail-close
         $allow = false;
+        if($account_blocked)
+            $log->warning('Access attempted by blocked account', ['access_type' => $access_type, 'email' => $email]);    // LOG
     }
 
     return $allow;

@@ -6,8 +6,6 @@
 
     require_once "./php/class/LogManager.php";
 
-    //$logger = new LogManager("index");
-
     start_secure_session();
 
     
@@ -18,29 +16,45 @@
 
     $error = "";
 
+    $csrf_token_valid = csrf_tokens_are_valid();
+    unset_csrf_token();
+    
+
+    $log = new LogManager("index");
+
     if(is_POST_string("TYPE")){
 
-        if(csrf_tokens_are_valid()){   // aggiungere log!
-            unset_csrf_token();
+        if($csrf_token_valid){   // aggiungere log!
             $error = authenticate();    // aggiungere log!
-        }else 
+        }else{
+            $log->warning("Invalid csrf tokens");
             $error = "Authentication error";
+        }
 
-        if($error === ""){
-            unset_csrf_token();
+        if($error === ""){ // per login, qua si deve entrare sempre se i parametri sono validi
             session_regenerate_id(true);
 
-            if($_POST["TYPE"] === "Login")
-                header("Location: ./php/pages/main_menu.php");
-            else{
-                $_SESSION["mail_sent"] = true;
-                include "./php/info/mail_sent.php";
-            }
+            switch ($_POST["TYPE"]) {
+            
+                case "Login": 
+                    include "./php/info/otp_check.php";
+                    break;
+                    
+                case "Register":
+                    include "./php/info/mail_sent.php"; 
+                    break; 
 
-            exit;
+                case "Check_OTP":
+                    header("Location: ./php/pages/main_menu.php");
+                    break;
+
+                default:
+                    break;
+            } 
+            exit; 
         }
     }
-
+    
     $token = generate_csrf_token();
 
 ?> 

@@ -17,10 +17,31 @@ let current_mode = LOGIN_MODE;
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
 
 
+// lunghezza minima della sottostringa dello username vietata nella password
+const MIN_USERNAME_FRAGMENT = 4;
+
+// true  -> la password contiene una sottostringa dello username lunga almeno MIN_USERNAME_FRAGMENT caratteri
+// false -> nessun frammento in comune (oppure username più corto di MIN_USERNAME_FRAGMENT)
+// Il confronto non distingue maiuscole/minuscole.
+function passwordContainsUsernameFragment(passwordValue, usernameValue) {
+    const pwd = passwordValue.toLowerCase();
+    const user = usernameValue.toLowerCase();
+
+    // basta controllare le finestre di lunghezza esattamente MIN_USERNAME_FRAGMENT:
+    // se una sottostringa più lunga è contenuta, lo è anche ognuna delle sue sottostringhe da 4
+    for (let i = 0; i + MIN_USERNAME_FRAGMENT <= user.length; i++) {
+        if (pwd.includes(user.substring(i, i + MIN_USERNAME_FRAGMENT)))
+            return true;
+    }
+    return false;
+}
+
 function checkPasswordPattern() {
     if (!PASSWORD_PATTERN.test(password.value))
         password.setCustomValidity("Password is not valid.");
-    else 
+    else if (current_mode === REGISTER_MODE && passwordContainsUsernameFragment(password.value, username.value))
+        password.setCustomValidity("Password must not contain parts of the username (" + MIN_USERNAME_FRAGMENT + " or more consecutive characters).");
+    else
         password.setCustomValidity("");
 }
 
@@ -148,32 +169,3 @@ function initialize(){
 
 
 document.addEventListener("DOMContentLoaded", initialize);
-
-/*
-// true  -> la password NON contiene frammenti dello username/email (ok)
-// false -> trovata una sottostringa di >=3 caratteri in comune (debole)
-function passwordHasNoIdentifierFragment(passwordValue, usernameValue, emailValue) {
-    const MIN_LEN = 3;
-
-    const password = passwordValue.toLowerCase();
-
-    // sorgenti da controllare: username + parte locale dell'email (prima della @)
-    const sources = [];
-    if (usernameValue) sources.push(usernameValue.toLowerCase());
-    if (emailValue) {
-        const localPart = emailValue.split("@")[0];
-        if (localPart) sources.push(localPart.toLowerCase());
-    }
-
-    for (const source of sources) {
-        // finestra scorrevole di lunghezza MIN_LEN
-        for (let i = 0; i + MIN_LEN <= source.length; i++) {
-            const fragment = source.substring(i, i + MIN_LEN);
-            if (password.includes(fragment)) {
-                return false; // trovato un frammento in comune
-            }
-        }
-    }
-
-    return true; // nessun frammento in comune
-}*/
