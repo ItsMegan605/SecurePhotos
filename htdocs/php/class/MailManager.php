@@ -123,7 +123,7 @@ class MailManager{
         $otp = generate_OTP_token();
         $this->setSubject('Password Change OTP');
         $this->setBody("Hello,\n".
-                    "This is the OTP required to change your password:\n\n".
+                    "This is the OTP required to log in:\n\n".
                     $otp . "\n");
                     
         $outcome = $this->sendMail();
