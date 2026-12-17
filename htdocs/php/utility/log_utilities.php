@@ -107,6 +107,20 @@ function log_recovery_password($recovery_email, $changed){
         $log->warning("Recovery attempt", $array);
 }
 
+function log_bad_recovery_email(LogManager $log){
+
+    if(!isset($_POST["recovery_email"]))
+        $content["email"] = "";
+    elseif(!is_string($_POST["recovery_email"])){
+        $content["email_type"] = gettype($_POST["recovery_email"]);
+    }else{ // invalid email format
+        $content["email"] = $_POST["recovery_email"];
+    }
+
+    $log->warning("Received invalid recovery email", $content);
+
+}
+
 function log_bad_photo_id(LogManager $log){
 
     $string = "";

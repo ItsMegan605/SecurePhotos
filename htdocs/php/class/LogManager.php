@@ -9,7 +9,7 @@ use Monolog\Level;
 
 class LogManager{
 
-    private const MAX_FIELD_LENGTH = 100;
+    private const MAX_FIELD_LENGTH = 200;
     private Logger $logger;
     
     public function __construct ($channel) {

@@ -20,7 +20,7 @@ $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST
 
 $log = new LogManager("change_password_page");
 
-if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
+if(is_authenticated() && !empty($_POST)){ // if user is already logged in he/she is trying to change their password
 
     $both_passwords_valid = $new_password_valid && $old_password_valid;
 

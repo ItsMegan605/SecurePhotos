@@ -74,7 +74,7 @@ else{
     </h1>
     <h1>Mail verification succeeded</h1>
 
-    <a href="../../index.php" class="click-action">Back to main menu</a>
+    <a href="../pages/main_menu.php" class="click-action">Back to main menu</a>
 
     </div>
 </body>

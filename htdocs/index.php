@@ -22,15 +22,17 @@
 
     $log = new LogManager("index");
 
-    if(is_POST_string("TYPE")){
-
-        if($csrf_token_valid){   // aggiungere log!
-            $error = authenticate();    // aggiungere log!
-        }else{
-            $log->warning("Invalid csrf tokens");
-            $error = "Authentication error";
-        }
-
+    if(!empty($_POST)){
+        if(is_POST_string("TYPE")){
+            if($csrf_token_valid){   // aggiungere log!
+               $error = authenticate();    // aggiungere log!
+            }else{
+                $log->warning("Invalid csrf tokens");
+                $error = "Authentication error";
+            }
+        }else
+            $error = "Invalid request";
+                
         if($error === ""){ // per login, qua si deve entrare sempre se i parametri sono validi
             session_regenerate_id(true);
 

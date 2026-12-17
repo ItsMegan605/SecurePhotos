@@ -36,7 +36,7 @@ function passwordContainsUsernameFragment(passwordValue, usernameValue) {
     return false;
 }
 
-function checkPasswordPattern() {
+function checkPasswordPattern() {  // aggiungere controllo email? inoltre il messaggio di set validity non si legge col bottone disabilitato.
     if (!PASSWORD_PATTERN.test(password.value))
         password.setCustomValidity("Password is not valid.");
     else if (current_mode === REGISTER_MODE && passwordContainsUsernameFragment(password.value, username.value))
