@@ -111,14 +111,24 @@ function log_bad_recovery_email(LogManager $log){
 
     if(!isset($_POST["recovery_email"]))
         $content["email"] = "";
-    elseif(!is_string($_POST["recovery_email"])){
+    elseif(!is_string($_POST["recovery_email"]))
         $content["email_type"] = gettype($_POST["recovery_email"]);
-    }else{ // invalid email format
+    else // invalid email format
         $content["email"] = $_POST["recovery_email"];
-    }
 
     $log->warning("Received invalid recovery email", $content);
 
+}
+
+function log_bad_OTP(LogManager $log){
+    if(!isset($_POST["OTP_token"]))
+        $content["OTP"] = "";
+    elseif(!is_string($_POST["OTP_token"]))
+        $content["OTP_token_type"] = gettype($_POST["OTP_token"]);
+    else // invalid OTP format
+        $content["OTP"] = $_POST["OTP_token"];
+
+    $log->warning("Received invalid OTP format", $content);
 }
 
 function log_bad_photo_id(LogManager $log){
@@ -131,14 +141,9 @@ function log_bad_photo_id(LogManager $log){
     elseif(!is_string($_GET["id"])){
         $string = "Photo id is not a string";
         $content["photo_id_type"] = gettype($_GET["id"]);
-    }elseif(strlen($_GET["id"]) > MAX_PHOTO_ID_LEN){
-        $string = "Photo id is too long";
-        $content["photo_id"] = $_GET["id"];
-        $content["photo_id_size"] = strlen($_GET["id"]);
-    }elseif(!preg_match(PHOTO_ID_PATTERN, $_GET["id"])){
+    }else{
         $string = "Photo id has not a valid format";
         $content["photo_id"] = $_GET["id"];
-        return;
     }
     
     $log->warning($string, $content);

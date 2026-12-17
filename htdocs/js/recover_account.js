@@ -34,7 +34,7 @@ function checkPasswordPattern(field) {
         field.setCustomValidity("");
 }
 
-function checkOtpPattern() {
+function checkOTPPattern() {
     if (!OTP_PATTERN.test(otp.value))
         otp.setCustomValidity("The code must be 6 characters long (uppercase letters and digits).");
     else
@@ -61,7 +61,7 @@ function showMessage(fields) {
 }
 
 function checkInputs() {
-    if (otp) checkOtpPattern();
+    if (otp) checkOTPPattern();
     if (oldPassword) checkPasswordPattern(oldPassword);
     checkPasswordPattern(newPassword);
     checkNewDiffersFromOld();

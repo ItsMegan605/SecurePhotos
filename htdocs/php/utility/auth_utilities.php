@@ -15,7 +15,6 @@ require_once __DIR__ . "/../class/MailManager.php";
 function authenticate(){
     
     $error = "";
-
     
     switch ($_POST["TYPE"]) {
 
@@ -50,6 +49,8 @@ function authenticate(){
 function login(){
     
     $log = new LogManager("login");
+
+    unset_all_temp_credentials();
 
     if(!is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "login");
@@ -112,8 +113,11 @@ function login(){
 }
 
 function register(){
+
     $log = new LogManager("registration");
     
+    unset_all_temp_credentials();
+
     if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "registration");
         $email = is_POST_string("email") ? $_POST["email"] : "invalid";
@@ -181,13 +185,13 @@ function check_otp(){
 
     $log = new LogManager("check_otp");
     
-    if(!is_POST_string("OTP")){
-        
-        
+    if(!is_POST_string("OTP_token") || !is_valid_OTP($_POST["OTP_token"])){
+        log_bad_OTP($log);
+        unset_all_temp_credentials();
+        return "Invalid OTP format";
     }
     
     $otp_valid = tokens_are_valid("OTP", FROM_POST);
-    unset_token("OTP");
 
     $error = "";
 
@@ -197,17 +201,14 @@ function check_otp(){
         $_SESSION["username"] = $_SESSION['temp_login_username'];
         $_SESSION["email"] = $_SESSION['temp_login_email'];
         $_SESSION["password_changed_at"] = $_SESSION['temp_password_changed_at'];
-        
-        unset($_SESSION["temp_login_username"]);
-        unset($_SESSION["temp_login_email"]);
-        unset($_SESSION["temp_password_changed_at"]);
 
         log_successful_login($log);
     }else{
-        $log->warning("Invalid OTP received");
+        $log->warning("Received OTP does not match", ["temporary_email" => $_SESSION['temp_login_email']]);
         $error = "Invalid OTP";
     }
 
+    unset_all_temp_credentials();
 
     return $error;
 }

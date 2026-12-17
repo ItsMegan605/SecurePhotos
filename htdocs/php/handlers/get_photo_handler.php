@@ -17,7 +17,7 @@ if(!is_authenticated()){
     exit;
 }
 
-if(!is_GET_string("id") || strlen($_GET["id"]) > MAX_PHOTO_ID_LEN || !preg_match(PHOTO_ID_PATTERN, $_GET["id"])){ 
+if(!is_GET_string("id") || !is_valid_photo_id($_GET["id"])){ // regex takes care of string length
     log_bad_photo_id($log);
     http_response_code(400);
     exit;

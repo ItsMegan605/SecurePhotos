@@ -74,7 +74,6 @@ function unset_all_recovery_tokens(){
     unset($_SESSION["recovery_email"]);
     unset_token("recovery");
     unset_token("change_password");
-    unset_token("OTP");
 }
 
 // OTP
@@ -94,8 +93,21 @@ function generate_OTP_token(){
     return $otp;
 }
 
-function is_OTP_set(){ // inutile?
-    return isset($_SESSION["OTP_token"]);
+// auth
+
+function unset_all_temp_credentials(){
+
+    // registration
+    unset($_SESSION["temp_reg_username"]);
+    unset($_SESSION["temp_reg_email"]);
+    unset($_SESSION["temp_reg_password"]);
+    unset_token("email");
+
+    // login
+    unset($_SESSION["temp_login_username"]);
+    unset($_SESSION["temp_login_email"]);
+    unset($_SESSION["temp_login_password"]);
+    unset_token("OTP");
 }
 
 ?>

@@ -19,15 +19,11 @@ $log = new LogManager("mail_verified_page");
 
 if(tokens_are_valid("email")){
     
-    unset_token("email");
-    
     $username = $_SESSION["temp_reg_username"];
     $email = $_SESSION["temp_reg_email"];
     $password = $_SESSION["temp_reg_password"];
     
-    unset($_SESSION["temp_reg_username"]);
-    unset($_SESSION["temp_reg_email"]);
-    unset($_SESSION["temp_reg_password"]);
+    unset_all_temp_credentials();
     
     $db = new UsersDatabaseManager();
 

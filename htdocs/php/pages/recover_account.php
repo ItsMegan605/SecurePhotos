@@ -48,7 +48,7 @@ elseif(tokens_are_valid("change_password", FROM_POST)
         && $new_password_valid){
 
         $recovery_email = $_SESSION["recovery_email"];
-        unset_all_recovery_tokens($log);
+        unset_all_recovery_tokens();
         recovery_password_attempt($recovery_email);
         
         include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
