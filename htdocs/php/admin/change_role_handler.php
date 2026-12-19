@@ -22,7 +22,7 @@ function sendResponse($string, $token = NULL){
 
 start_secure_session();
 
-if(!has_role("ADMIN")){
+if(!is_authenticated() || !has_role("ADMIN")){
     log_admin_resource_request(__FILE__);
     http_response_code(403);
     sendResponse("Forbidden");
@@ -31,10 +31,10 @@ if(!has_role("ADMIN")){
 
 $log = new LogManager("change_role_handler");
 
-$log->info("Role change request received from", fill_user_info());
+$log->info("Role change request received from");
 
 if(!csrf_tokens_are_valid()){  
-    $log->warning("Invalid csrf tokens", fill_user_info(true));
+    $log->warning("Invalid csrf tokens");
     http_response_code(400);
     sendResponse("Invalid Request", generate_csrf_token());
     exit;
@@ -61,7 +61,7 @@ $username = $_POST["username"];
 $role = $_POST["role"];
 
 if($username === $_SESSION["username"]){
-    $log->warning("Admin self-role change", fill_user_info());
+    $log->warning("Admin self-role change");
     http_response_code(403);
     sendResponse("Admin can't change his/her own role.", $token);
     exit;
@@ -78,11 +78,11 @@ if($result === null){
     http_response_code(500);
     $outcome = "Error occurred while changing user role.";
 }elseif($result === false){
-    $log->warning("Role change failed", fill_user_info(true));
+    $log->warning("Role change failed");
     http_response_code(404);
     $outcome = "User not found or role not changeable.";
 }else{
-    $log->info("Role change successful", fill_user_info(true));
+    $log->info("Role change successful");
     $outcome = "User role changed successfully.";
 }
 

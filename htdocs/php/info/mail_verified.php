@@ -31,7 +31,7 @@ if(tokens_are_valid("email")){
         clear_session();  
         //$log->error("Mail verification failed");
         http_response_code(500);
-        include "../info/error.php";
+        include __DIR__ . "/../info/error.php";
         exit;
     }
 
@@ -41,13 +41,13 @@ if(tokens_are_valid("email")){
     $_SESSION["email"] = $email;
     $_SESSION['password_changed_at'] = date("Y-m-d H:i:s", time());
 
-    $log->info("Mail verified and user created", fill_user_info());
+    $log->info("Mail verified and user created");
 }
 else{
     $log->warning("Invalid email token");
     unset_token("email");
     http_response_code(400);
-    include "../info/error.php";
+    include __DIR__ . "/../info/error.php";
     exit;
 }
 ?>

@@ -1,12 +1,14 @@
 <?php
 
-    require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+    require_once __DIR__ . "/user_utilities.php";
 
     const USER_PATTERN = "/^[A-Za-z0-9_]{5,18}$/";
     const PASSW_PATTERN = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/";
     const OTP_PATTERN = "/^[A-Z0-9]{6}$/";
     const PHOTO_ID_PATTERN = '/^[0-9a-f]{32}\.(jpg|jpeg|png|gif)$/i'; // id is not lowercase hexadecimal plus extension
     
+    const MIN_FRAGMENT = 4; // minimum length of a username/email substring forbidden in the password
+
     const EMAIL_LENGTH = 40;
     const MAX_PHOTO_ID_LEN = 40;
 
@@ -16,6 +18,25 @@
 
     function is_valid_password($password){
         return preg_match(PASSW_PATTERN,$password);
+    }
+
+    // true if the password contains at least MIN_FRAGMENT consecutive characters of the identifier (case insensitive)
+    function contains_fragment($password, $identifier){
+        $password = strtolower($password);
+        $identifier = strtolower($identifier);
+
+        for($i = 0; $i + MIN_FRAGMENT <= strlen($identifier); $i++){
+            if(strpos($password, substr($identifier, $i, MIN_FRAGMENT)) !== false)
+                return true;
+        }
+        return false;
+    }
+
+    // only for NEW passwords: login and old password must not be subject to this rule.
+    // only the part of the email before the @ is considered, the domain does not identify the user
+    function password_contains_identifier($password, $username, $email){
+        return contains_fragment($password, $username)
+            || contains_fragment($password, explode("@", $email)[0]);
     }
 
     function is_valid_email($email){
@@ -39,15 +60,9 @@
     }
 
     function is_authenticated(){
-        return isset($_SESSION["email"]);
+        return (isset($_SESSION["username"]) && isset($_SESSION["email"]));
     }
     
-    function get_role(){
-        $db = new UsersDatabaseManager();
-        $user = $db->getUser($_SESSION["email"]);
-        return (!is_null($user)) ? $user["role"] : "NORMAL"; // if error occurs, user is considered without priviledges
-    }
-
     function has_role($role){
         $user_role = get_role();
         return $user_role === $role;

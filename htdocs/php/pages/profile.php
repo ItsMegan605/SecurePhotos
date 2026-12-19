@@ -1,7 +1,7 @@
 <?php
 
-require_once "../utility/session_utilities.php";
-require_once "../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/session_utilities.php";
+require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
 
 start_secure_session();

@@ -7,10 +7,10 @@ require_once __DIR__ . "/../utility/log_utilities.php";
 
     start_secure_session();
 
-    if(!has_role("ADMIN")){
+    if(!is_authenticated() || !has_role("ADMIN")){
         log_admin_resource_request(__FILE__);
         http_response_code(403);
-        include "../info/error.php";
+        include __DIR__ . "/../info/error.php";
         exit;
     }
 

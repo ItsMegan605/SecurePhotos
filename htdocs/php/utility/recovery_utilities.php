@@ -7,6 +7,8 @@ require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
+
+
 function change_password_attempt(){
 
     $old_password = $_POST["old_password"];

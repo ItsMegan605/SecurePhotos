@@ -1,10 +1,10 @@
 <?php 
-    require_once "./php/utility/auth_utilities.php";
-    require_once "./php/utility/session_utilities.php";
-    require_once "./php/utility/token_utilities.php";
-    require_once "./php/utility/validity_checks.php";
+    require_once __DIR__ . "/php/utility/auth_utilities.php";
+    require_once __DIR__ . "/php/utility/session_utilities.php";
+    require_once __DIR__ . "/php/utility/token_utilities.php";
+    require_once __DIR__ . "/php/utility/validity_checks.php";
 
-    require_once "./php/class/LogManager.php";
+    require_once __DIR__ . "/php/class/LogManager.php";
 
     start_secure_session();
 
@@ -39,11 +39,11 @@
             switch ($_POST["TYPE"]) {
             
                 case "Login": 
-                    include "./php/info/otp_check.php";
+                    include __DIR__ . "/php/info/otp_check.php";
                     break;
                     
                 case "Register":
-                    include "./php/info/mail_sent.php"; 
+                    include __DIR__ . "/php/info/mail_sent.php"; 
                     break; 
 
                 case "Check_OTP":

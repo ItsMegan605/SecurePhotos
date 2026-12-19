@@ -32,13 +32,13 @@ $db = new ImagesDatabaseManager();
 $image_info = $db->getPhotoInfo($image_id);
 
 if(is_null($image_info)){ // image does not exist
-    $log->warning("Photo not found", ["photo_id"=>$image_id, "user"=>$_SESSION['username']]);
+    $log->warning("Photo not found", ["photo_id"=>$image_id]);
     http_response_code(404); 
     exit;
 }
 
 if(has_role("NORMAL") && $image_info['premium']){ // user has no privileges
-    $log->warning("NORMAL user not authorized", ["photo_id"=>$image_id, "user"=>$_SESSION['username']]);
+    $log->warning("NORMAL user not authorized", ["photo_id"=>$image_id]);
     http_response_code(403); 
     exit;
 }

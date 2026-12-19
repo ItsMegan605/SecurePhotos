@@ -65,7 +65,7 @@ body::after {
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
     margin: 20px;
     padding: 32px;
     box-sizing: border-box;
@@ -153,6 +153,16 @@ input:not(:placeholder-shown):invalid {
 
 input::placeholder {
     color: #7D6A9E;
+}
+
+/*requisiti dei campi: visibili finché il campo non è valido*/
+#requirements {
+    margin: 12px 0;
+    padding-left: 20px;
+    color: black;
+    font-size: 0.9rem;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 /*login-register*/

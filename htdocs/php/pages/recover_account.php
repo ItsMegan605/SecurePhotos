@@ -18,23 +18,27 @@ $password_token = null;
 $new_password_valid = is_POST_string("new_password") && is_valid_password($_POST["new_password"]);
 $old_password_valid = is_POST_string("old_password") && is_valid_password($_POST["old_password"]);
 
+[$account_username, $account_email] = get_account_identifiers();
+$contains_identifier = $new_password_valid && password_contains_identifier($_POST["new_password"], $account_username, $account_email);
+
 $log = new LogManager("change_password_page");
 
-if(is_authenticated() && !empty($_POST)){ // if user is already logged in he/she is trying to change their password
+if(is_authenticated()){ // if user is already logged in he/she is trying to change their password
 
-    $both_passwords_valid = $new_password_valid && $old_password_valid;
+    if(!empty($_POST)){
+        $both_passwords_valid = $new_password_valid && $old_password_valid;
 
-    $passwords_are_equal = $both_passwords_valid && $_POST["old_password"] === $_POST["new_password"];
-    
-    if(!$csrf_tokens_valid || !$both_passwords_valid || $passwords_are_equal) {
-        log_bad_change_password_request($log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal);
-        $error = "Invalid inputs";
-    }else{
-        change_password_attempt();
-        include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
-        exit;        
+        $passwords_are_equal = $both_passwords_valid && $_POST["old_password"] === $_POST["new_password"];
+
+        if(!$csrf_tokens_valid || !$both_passwords_valid || $passwords_are_equal || $contains_identifier) {
+            log_bad_change_password_request($log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal, $contains_identifier);
+            $error = "Invalid inputs";
+        }else{
+            change_password_attempt();
+            include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
+            exit;        
+        }
     }
-    
 
 }elseif(tokens_are_valid("recovery")){ // user is coming from mail
 
@@ -45,7 +49,8 @@ if(is_authenticated() && !empty($_POST)){ // if user is already logged in he/she
 }
 elseif(tokens_are_valid("change_password", FROM_POST)
         && $csrf_tokens_valid 
-        && $new_password_valid){
+        && $new_password_valid
+        && !$contains_identifier){
 
         $recovery_email = $_SESSION["recovery_email"];
         unset_all_recovery_tokens();
@@ -58,7 +63,7 @@ else{
     $log->warning("Invalid recovery request");
     unset_all_recovery_tokens();
     http_response_code(400);
-    include "../info/error.php";
+    include __DIR__ . "/../info/error.php";
     exit;
 }
 
@@ -84,7 +89,8 @@ $token = generate_csrf_token();
     </h1>
     <h3 id="auth-banner">Change your password</h3>
     
-        <form id="auth_form" action="recover_account.php" method="POST">
+        <form id="auth_form" action="recover_account.php" method="POST"
+              data-username="<?= htmlspecialchars($account_username) ?>" data-email="<?= htmlspecialchars($account_email) ?>">
 
             <?php if(is_authenticated()): ?>
                 <!-- solo per chi Ã¨ loggato: chi recupera l'account non conosce la vecchia password -->

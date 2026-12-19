@@ -19,12 +19,13 @@ abstract class DatabaseManager {
         
         if(!$this->connection){    
             http_response_code(500); 
-            $this->log->error("Connection to the DB failed", ["error" => mysqli_connect_error()]);
-            include __DIR__."/../info/error.php";
+            $this->log->dbError("Connection to the DB failed", ["error" => mysqli_connect_error()]);
+            include __DIR__ . "/../info/error.php";
             exit;
         }
         
         mysqli_set_charset($this->connection, "utf8mb4");
+        mysqli_query($this->connection, "SET time_zone = '" . date("P") . "'");
     }
 
     public function __destruct(){

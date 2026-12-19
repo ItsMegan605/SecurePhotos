@@ -3,6 +3,7 @@
 require_once __DIR__ . "/validity_checks.php";
 require_once __DIR__ . "/log_utilities.php";
 require_once __DIR__ . "/access_control.php";
+require_once __DIR__ . "/token_utilities.php";
 
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
@@ -189,6 +190,14 @@ function check_otp(){
         log_bad_OTP($log);
         unset_all_temp_credentials();
         return "Invalid OTP format";
+    }
+
+    $otp_present = is_OTP_present();
+
+    if(!$otp_present || is_token_expired("OTP")){ // is_token_expired unsets the token when expired, so we save its presence beforehand
+        log_invalid_OTP($log, $otp_present);
+        unset_all_temp_credentials();
+        return "Invalid OTP";
     }
     
     $otp_valid = tokens_are_valid("OTP", FROM_POST);

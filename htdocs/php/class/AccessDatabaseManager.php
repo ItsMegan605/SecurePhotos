@@ -17,7 +17,7 @@ class AccessDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"si", $email, $email_window);
         
         if(!mysqli_stmt_execute($query)){
-            $this->log->error("countEmailAccesses query failed", ["email" => $email]);
+            $this->log->dbError("countEmailAccesses query failed", ["email" => $email]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -36,7 +36,7 @@ class AccessDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"si", $ip_address, $ip_window);
         
         if(!mysqli_stmt_execute($query)){
-            $this->log->error("countIPAccesses query failed");
+            $this->log->dbError("countIPAccesses query failed");
             mysqli_stmt_close($query);
             return null;
         }
@@ -58,7 +58,7 @@ class AccessDatabaseManager extends DatabaseManager{
 
         $outcome = mysqli_stmt_execute($query);
         if(!$outcome)
-            $this->log->error("registerAccess query failed", ["email" => $email]);
+            $this->log->dbError("registerAccess query failed", ["email" => $email]);
         
         mysqli_stmt_close($query);
         return $outcome;
@@ -70,7 +70,7 @@ class AccessDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"s", $ip_address);
         
         if(!mysqli_stmt_execute($query)){
-            $this->log->error("isIPBlocked query failed");
+            $this->log->dbError("isIPBlocked query failed");
             mysqli_stmt_close($query);
             return null;
         }
@@ -90,7 +90,7 @@ class AccessDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query, "is", $block_duration, $email);
         
         if(!mysqli_stmt_execute($query)){
-            $this->log->error("blockUserAccount query failed", ["email" => $email]);
+            $this->log->dbError("blockUserAccount query failed", ["email" => $email]);
             mysqli_stmt_close($query);
             return null;
         }
@@ -111,7 +111,7 @@ class AccessDatabaseManager extends DatabaseManager{
 
         $response_ok = mysqli_stmt_execute($query);
         if(!$response_ok)
-            $this->log->error("blacklistIP query failed");
+            $this->log->dbError("blacklistIP query failed");
 
         mysqli_stmt_close($query);
 
@@ -124,7 +124,7 @@ class AccessDatabaseManager extends DatabaseManager{
         mysqli_stmt_bind_param($query,"s", $email);
         
         if(!mysqli_stmt_execute($query)){
-            $this->log->error("isUserBlocked query failed", ["email" => $email]);
+            $this->log->dbError("isUserBlocked query failed", ["email" => $email]);
             mysqli_stmt_close($query);
             return null;
         }

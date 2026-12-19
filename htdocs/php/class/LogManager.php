@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname($_SERVER['DOCUMENT_ROOT']) . "/lib/log/autoload.php";
+require_once __DIR__ . "/../utility/log_utilities.php";
 
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
@@ -39,9 +40,13 @@ class LogManager{
     /**
      * Shortens every string in the context (also inside nested arrays)
      * and adds the client IP.
+     * If $add_user_info is true, the info of the logged user is added too (values passed by the caller have priority).
      */
-    private function prepareContext(array $context): array
+    private function prepareContext(array $context, bool $add_user_info = true): array
     {
+        if($add_user_info)
+            $context = array_merge(fill_user_info(), $context);
+
         array_walk_recursive($context, function (&$value) {
             if (is_string($value) && mb_strlen($value) > self::MAX_FIELD_LENGTH) {
                 $value = mb_substr($value, 0, self::MAX_FIELD_LENGTH) . "...[truncated]";
@@ -65,6 +70,15 @@ class LogManager{
     public function error(string $message, array $context = []): void
     {
         $this->logger->error($message, $this->prepareContext($context));
+    }
+
+    /**
+     * Logs an error of the database. The user info is NOT added: reading the role requires a query,
+     * so if the database is failing it would cause an infinite recursion.
+     */
+    public function dbError(string $message, array $context = []): void
+    {
+        $this->logger->error($message, $this->prepareContext($context, false));
     }
 
     public function debug(string $message, array $context = []): void

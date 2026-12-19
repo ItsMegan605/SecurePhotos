@@ -27,7 +27,7 @@ function checkInput($username, $password, $email){
         $invalid_inputs["username"] = $username;    
     }
 
-    if(!is_valid_password($password)){
+    if(!is_valid_password($password) || password_contains_identifier($password, $username, $email)){
         $error= $error . "password ";
         $invalid_inputs["password"] = "invalid";
     }
@@ -138,6 +138,5 @@ function registerAccess($email, $access_type){
     if(!is_null($ip_accesses) && $ip_accesses >= MAX_IP_ACCESSES && $access_db->blacklistIP($ip_address))
         $log->warning('Blocked IP'); // LOG
 }
-
 
 ?>

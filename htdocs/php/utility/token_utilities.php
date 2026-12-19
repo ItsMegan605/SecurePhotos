@@ -72,6 +72,7 @@ function unset_token($tag){
 
 function unset_all_recovery_tokens(){
     unset($_SESSION["recovery_email"]);
+    unset($_SESSION["recovery_username"]);
     unset_token("recovery");
     unset_token("change_password");
 }
@@ -91,6 +92,10 @@ function generate_OTP_token(){
     $_SESSION['OTP_token_ts'] = time();
 
     return $otp;
+}
+
+function is_OTP_present(){
+    return isset($_SESSION["OTP_token"]);
 }
 
 // auth

@@ -11,36 +11,43 @@ let username = null;
 let email = null;
 let password = null;
 let retry_password = null;
+let requirements = null;     // elenco puntato dei requisiti dei campi
 
 let current_mode = LOGIN_MODE;
 
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
+const PASSWORD_HINT = "8-32 characters, with at least one lowercase letter, one uppercase letter, one digit and one symbol among @$!%*?&.#_-";
 
 
-// lunghezza minima della sottostringa dello username vietata nella password
-const MIN_USERNAME_FRAGMENT = 4;
+// lunghezza minima della sottostringa di username/email vietata nella password
+const MIN_FRAGMENT = 4;
 
-// true  -> la password contiene una sottostringa dello username lunga almeno MIN_USERNAME_FRAGMENT caratteri
-// false -> nessun frammento in comune (oppure username più corto di MIN_USERNAME_FRAGMENT)
+// true se la password contiene almeno MIN_FRAGMENT caratteri consecutivi di identifier.
 // Il confronto non distingue maiuscole/minuscole.
-function passwordContainsUsernameFragment(passwordValue, usernameValue) {
+function containsFragment(passwordValue, identifier) {
     const pwd = passwordValue.toLowerCase();
-    const user = usernameValue.toLowerCase();
+    const id = identifier.toLowerCase();
 
-    // basta controllare le finestre di lunghezza esattamente MIN_USERNAME_FRAGMENT:
+    // basta controllare le finestre di lunghezza esattamente MIN_FRAGMENT:
     // se una sottostringa più lunga è contenuta, lo è anche ognuna delle sue sottostringhe da 4
-    for (let i = 0; i + MIN_USERNAME_FRAGMENT <= user.length; i++) {
-        if (pwd.includes(user.substring(i, i + MIN_USERNAME_FRAGMENT)))
+    for (let i = 0; i + MIN_FRAGMENT <= id.length; i++) {
+        if (pwd.includes(id.substring(i, i + MIN_FRAGMENT)))
             return true;
     }
     return false;
 }
 
-function checkPasswordPattern() {  // aggiungere controllo email? inoltre il messaggio di set validity non si legge col bottone disabilitato.
+// Dell'email si considera solo la parte prima della @: il dominio (es. gmail.com) non identifica l'utente
+function passwordContainsIdentifier(passwordValue, usernameValue, emailValue) {
+    return containsFragment(passwordValue, usernameValue)
+        || containsFragment(passwordValue, emailValue.split("@")[0]);
+}
+
+function checkPasswordPattern() {
     if (!PASSWORD_PATTERN.test(password.value))
-        password.setCustomValidity("Password is not valid.");
-    else if (current_mode === REGISTER_MODE && passwordContainsUsernameFragment(password.value, username.value))
-        password.setCustomValidity("Password must not contain parts of the username (" + MIN_USERNAME_FRAGMENT + " or more consecutive characters).");
+        password.setCustomValidity("Password is not valid: " + PASSWORD_HINT);
+    else if (current_mode === REGISTER_MODE && passwordContainsIdentifier(password.value, username.value, email.value))
+        password.setCustomValidity("Password must not contain parts of the username or email");
     else
         password.setCustomValidity("");
 }
@@ -63,6 +70,44 @@ function checkAllValidities(elements){
     return valid;
 }
 
+function getRequirements(field){
+    switch(field){
+        case username:
+            return ["Username: 5-18 characters, only letters, digits and underscores"];
+        case email:
+            return ["Email: a valid address such as name@example.com, at most 40 characters"];
+        case password: {
+            const list = ["Password: " + PASSWORD_HINT];
+            if(current_mode === REGISTER_MODE)
+                list.push("Password: no parts of the username or email");
+            return list;
+        }
+        case retry_password:
+            return ["Repeat Password: must match the password"];
+        default:
+            return [];
+    }
+}
+
+// Elenca sotto il form i requisiti di ogni campo: restano visibili finché il campo non è valido
+function showRequirements(elements){
+    const items = [];
+
+    for(const field of elements){
+        if(field.validity.valid)
+            continue;
+
+        for(const text of getRequirements(field)){
+            const item = document.createElement("li");
+            item.textContent = text;
+            items.push(item);
+        }
+    }
+
+    requirements.replaceChildren(...items);
+    requirements.hidden = items.length === 0;
+}
+
 
 function checkInputs(){
 
@@ -74,6 +119,7 @@ function checkInputs(){
     const elements = (current_mode === LOGIN_MODE) ? [email, password] : [username, email, password, retry_password];
     
     submitBtn.disabled = !checkAllValidities(elements);
+    showRequirements(elements);
 
 }
 
@@ -121,6 +167,7 @@ function changeMode(){
 
     username.value="";
     password.value="";
+    retry_password.value="";
 
     const error_mess = document.getElementById("error-mess");
     const last_mode = document.getElementById("last_mode");
@@ -133,6 +180,7 @@ function changeMode(){
 
 
     current_mode = next_mode;
+    checkInputs();      // aggiorna bottone e requisiti per la nuova modalità
 }
 
 
@@ -147,6 +195,11 @@ function initialize(){
     password = document.getElementById("password");
     retry_password = document.getElementById("retry_password");
 
+
+    // elenco dei requisiti ancora da soddisfare, subito dopo il form
+    requirements = document.createElement("ul");
+    requirements.id = "requirements";
+    form.after(requirements);
 
     let changeBtn = document.getElementById("change-button");
     changeBtn.addEventListener("click", changeMode);

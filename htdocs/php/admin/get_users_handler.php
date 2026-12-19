@@ -11,19 +11,19 @@ require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 
 start_secure_session();
 
-if(!has_role("ADMIN")){
+if(!is_authenticated() || !has_role("ADMIN")){
     log_admin_resource_request(__FILE__);
     http_response_code(403);
     exit;
 }
 
 $log = new LogManager("get_user_handler");
-$log->info("Get users by username substring", fill_user_info(true));
+$log->info("Get users by username substring");
 
 header("Content-Type: application/json");
 
 if(!csrf_tokens_are_valid()){
-    $log->warning("Invalid csrf tokens", fill_user_info(true));
+    $log->warning("Invalid csrf tokens");
     http_response_code(400);
     echo json_encode(["token" => generate_csrf_token()]);
     exit;

@@ -17,7 +17,7 @@ $log = new LogManager("recovery_mail");
 if(is_authenticated()){
     log_with_auth_request(__FILE__);
     http_response_code(403); 
-    include "../info/error.php";
+    include __DIR__ . "/../info/error.php";
     exit;
 }
     
@@ -28,7 +28,7 @@ $csrf_tokens_valid = csrf_tokens_are_valid();
 if(!empty($_POST)){    
 
     if(!$csrf_tokens_valid){
-        $log->warning("Invalid csrf tokens", fill_user_info());
+        $log->warning("Invalid csrf tokens");
         $msg = "Invalid request.";
     }elseif(is_POST_string("recovery_email") && is_valid_email($_POST["recovery_email"])){
 
@@ -42,8 +42,10 @@ if(!empty($_POST)){
             
             if(!$user){
                 $log->warning("Non-existent user requested", ["email" => $email]);
-            }elseif($mail->sendRecoveryMail())
+            }elseif($mail->sendRecoveryMail()){
                 $_SESSION["recovery_email"] = $email;
+                $_SESSION["recovery_username"] = $user["username"];
+            }
         }
         
         registerAccess($email, "RECOVERY");

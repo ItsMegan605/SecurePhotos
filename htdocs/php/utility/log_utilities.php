@@ -5,13 +5,14 @@ require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
 
-function fill_user_info($insert_role = false){
+function fill_user_info(){
     $array = [];
     
-    $array["user"] = $_SESSION["username"];
-    $array["email"] = $_SESSION["email"];
-    if($insert_role)
+    if(is_authenticated()){
+        $array["user"] = $_SESSION["username"];
+        $array["email"] = $_SESSION["email"];
         $array["role"] = get_role();
+    }
 
     return $array;
 }
@@ -39,9 +40,7 @@ function log_auth_missing_inputs(LogManager $log, $log_type){
 
 function log_successful_login(LogManager $log){
 
-    $user_info = fill_user_info();
-    
-    $log->info("Login successful", $user_info);
+    $log->info("Login successful");
 }
 
 function log_collisions(LogManager $log, $username, $usernamePresent, $email, $emailPresent){
@@ -59,22 +58,23 @@ function log_collisions(LogManager $log, $username, $usernamePresent, $email, $e
 
 }
 
-function log_bad_change_password_request(LogManager $log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal){
+function log_bad_change_password_request(LogManager $log, $csrf_tokens_valid, $new_password_valid, $old_password_valid, $both_passwords_valid, $passwords_are_equal, $contains_identifier){
 
-    $content = fill_user_info(true);
+    $content = [];
     $content["csrf_token_valid"] = $csrf_tokens_valid;
     $content["new_password_valid"] = $new_password_valid;
     $content["old_password_valid"] = $old_password_valid;
     $content["passwords_are_equal"] = $passwords_are_equal;
+    $content["contains_identifier"] = $contains_identifier;
     
     $log->warning("Invalid inputs", $content);
 }
 
 function log_change_password($user, $old_password, $new_password, $changed){
     
-    $log = new LogManager("Change password attempt");
+    $log = new LogManager("change_password_attempt");
 
-    $array = fill_user_info(true);
+    $array = [];
 
     $array["outcome"] = ($changed) ? "OK" : "FAIL";
 
@@ -94,7 +94,7 @@ function log_change_password($user, $old_password, $new_password, $changed){
 }
 
 function log_recovery_password($recovery_email, $changed){
-    $log = new LogManager("Recovery password attempt");
+    $log = new LogManager("recovery_password_attempt");
     
     $array = [];
     $array["recovery_email"] = $recovery_email;
@@ -131,10 +131,21 @@ function log_bad_OTP(LogManager $log){
     $log->warning("Received invalid OTP format", $content);
 }
 
+function log_invalid_OTP(LogManager $log, $otp_present){
+    $string = "";
+
+    if(!$otp_present)
+        $string = "OTP received while not being set";
+    else
+        $string = "OTP is expired";
+
+    $log->warning($string);
+}
+
 function log_bad_photo_id(LogManager $log){
 
     $string = "";
-    $content = fill_user_info();
+    $content = [];
 
     if(!isset($_GET["id"]))
         $string = "Photo id not set";
@@ -150,37 +161,37 @@ function log_bad_photo_id(LogManager $log){
 }
 
 function log_admin_resource_request($file){
-    $log = new LogManager("Admin_resource_request");
-    $content = fill_user_info();
+    $log = new LogManager("admin_resource_request");
+    $content = [];
     $content["page"] = basename($file);
     $log->warning("Requested administrator page with no admin privileges", $content);
 }
 
 function log_no_auth_request($file){
-    $log = new LogManager("Resource_request");
+    $log = new LogManager("resource_request");
     $log->warning("Requested page with no authentication", ["page" => basename($file)]);
 }
 
 function log_with_auth_request($file){
-    $log = new LogManager("Resource_request");
-    $content = fill_user_info();
+    $log = new LogManager("resource_request");
+    $content = [];
     $content["page"] = basename($file);
     $log->warning("Requested no-authentication page with authentication", $content);
 }
 
 function log_info_page_request($file){
-    $log = new LogManager("Info_page_request");
+    $log = new LogManager("info_page_request");
     $log->warning("Direct request to info page", ["page" => basename($file)]);
 }
 
 function log_bad_img_description(LogManager $log, $description_len){
-    $content = fill_user_info();
+    $content = [];
     $content["description_length"] = $description_len;
     $log->warning("Image description is too long", $content);
 }
 
 function log_bad_file_upload(LogManager $log){
-    $content = fill_user_info();
+    $content = [];
     
     $content["outcome"] = "FAIL";
 
@@ -197,7 +208,7 @@ function log_bad_file_upload(LogManager $log){
 }
 
 function log_bad_file_extension(LogManager $log, $extension){
-    $content = fill_user_info();
+    $content = [];
     $content["outcome"] = "FAIL";
     $content["reason"] = "Bad file extension";
     $content["extension"] = $extension;
@@ -206,7 +217,7 @@ function log_bad_file_extension(LogManager $log, $extension){
 }
 
 function log_bad_file_size(LogManager $log, $file_size){
-    $content = fill_user_info();
+    $content = [];
     $content["outcome"] = "FAIL";
     $content["reason"] = "Bad file size";
     $content["file_size"] = $file_size;
@@ -215,13 +226,13 @@ function log_bad_file_size(LogManager $log, $file_size){
 }
 
 function log_successful_file_upload(LogManager $log){
-    $content = fill_user_info();
+    $content = [];
     $content["outcome"] = "OK";
     $log->info("Image upload", $content);
 }
 
 function log_failed_file_upload(LogManager $log, $reason){
-    $content = fill_user_info();
+    $content = [];
     $content["outcome"] = "FAIL";
     $content["reason"] = ($reason === "FULL") ? "User ran out of memory" : "Database insert failed";
     
@@ -230,23 +241,23 @@ function log_failed_file_upload(LogManager $log, $reason){
 
 function log_bad_role_change(LogManager $log, $field = ""){
     
-    $content = fill_user_info();
+    $content = [];
 
     if(!isset($_POST[$field]))
         $content["reason"] = $field . " missing";
     elseif(!is_string($_POST[$field])){
         $content["reason"] = $field . " not string";
-        $content[$field . "_type"] = gettype($_POST[$field]);
+        $content["received_" . $field . "_type"] = gettype($_POST[$field]);
     }else{ // either pear or wild pear
         $content["reason"] = $field . " invalid";
-        $content[$field] = $_POST[$field];
+        $content["received_" . $field] = $_POST[$field];
     }
     
     $log->warning("Role change failed", $content);
 }
 
 function log_role_change_request(LogManager $log){
-    $content = fill_user_info();
+    $content = [];
 
     $content["target_user"] = $_POST["username"];
     $content["target_role"] = $_POST["role"];

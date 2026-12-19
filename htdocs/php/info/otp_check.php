@@ -2,6 +2,7 @@
 
 require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
+require_once __DIR__ . "/../utility/token_utilities.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
 
 // this page should only be reached via "include" directive, and the session should already be active
