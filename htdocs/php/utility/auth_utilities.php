@@ -34,6 +34,7 @@ function authenticate(){
         default:
             $error = "Invalid request";
             $log = new LogManager("authentication");
+            
             $log->warning('Invalid request attempt', ["request_type" => $_POST["TYPE"]]);    // LOG
             break;
     }
@@ -64,7 +65,7 @@ function login(){
     $password = $_POST['password'];
     
     if(!is_valid_email($email) || !is_valid_password($password)){
-        $log->info("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
+        $log->warning("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
         registerAccess($email, "LOGIN");
         return "Invalid input fields";    
     }
@@ -76,7 +77,7 @@ function login(){
     // da qui in poi si ritorna stringa vuota
     
     if(is_null($user)){ // qua
-        $log->info("User not found", ['email' => $email]);   // LOG
+        $log->warning("User not found", ['email' => $email]);   // LOG
         
         $dummy_hash = '$argon2id$v=19$m=65536,t=4,p=1$c3VOczloM1BLSHBUaWNDNQ$okHyDrhVk8nwplcwc8h7LTFR5aN/aKrKux41JuHYTfg';
         password_verify($password, $dummy_hash); // timing attack prevention !!
@@ -87,24 +88,26 @@ function login(){
     $password_correct = password_verify($password, $user['password']);
     $access_allowed = controlAccess($email, "LOGIN");
     
-    $mailer = new MailManager($email);
+    $mail = new MailManager($email);
     if(!$access_allowed || !$password_correct){
 
         registerAccess($email, "LOGIN");     
         
-        if(!$password_correct){ // qua
+        if(!$password_correct){ 
             
             $log->warning("Wrong password", ['email' => $email]);   // LOG
             
             if($user["role"] === "ADMIN"){
                 $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
-                $mailer->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
+                
+                if($access_allowed)
+                    $mail->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
             }
         }
-        return ""; //va tolt questo?
+        return "";
     }
 
-    if($mailer->sendOTP()){
+    if($mail->sendOTP()){
         $_SESSION['temp_login_email'] = $user['email'];
         $_SESSION['temp_login_username'] = $user['username'];
         $_SESSION['temp_password_changed_at'] = $user['password_changed_at'];
@@ -150,7 +153,7 @@ function register(){
 
     log_collisions($log, $username, $usernamePresent, $email, $emailPresent);
     
-    $mailer = new MailManager($email); 
+    $mail = new MailManager($email); 
     
     $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
 
@@ -160,7 +163,7 @@ function register(){
 
         // claude dice di contare ogni tentativo
         if($emailPresent && !is_ip_blocked()) 
-            $mailer->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
+            $mail->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
         
         if($usernamePresent)
             $error = "Username is already present."; // username is public.
@@ -171,7 +174,7 @@ function register(){
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
 
         // claude dice di registrare accesso
-        if($mailer->sendVerificationMail()){
+        if($mail->sendVerificationMail()){
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
@@ -200,6 +203,11 @@ function check_otp(){
         return "Invalid OTP";
     }
     
+    if(!controlAccess($_SESSION['temp_login_email'], "OTP")){
+        unset_all_temp_credentials();
+        return "Invalid OTP";
+    }
+
     $otp_valid = tokens_are_valid("OTP", FROM_POST);
 
     $error = "";
@@ -213,6 +221,7 @@ function check_otp(){
 
         log_successful_login($log);
     }else{
+        registerAccess($_SESSION['temp_login_email'], "OTP");
         $log->warning("Received OTP does not match", ["temporary_email" => $_SESSION['temp_login_email']]);
         $error = "Invalid OTP";
     }

@@ -30,8 +30,10 @@
                 $log->warning("Invalid csrf tokens");
                 $error = "Authentication error";
             }
-        }else
+        }else{
+            log_bad_index_request($log);
             $error = "Invalid request";
+        }
                 
         if($error === ""){ // per login, qua si deve entrare sempre se i parametri sono validi
             session_regenerate_id(true);

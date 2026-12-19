@@ -81,7 +81,7 @@ class MailManager{
 
     // consequence of having different development setups
     private function getHttpHost(){
-        $hostPattern = "/^localhost(:\d{1,5})?$/";
+        $hostPattern = "/^localhost(:\d{1,5})?\z/"; // \z (non $): $ accetterebbe un \n finale
         if(preg_match($hostPattern, $_SERVER['HTTP_HOST']))
             return $_SERVER['HTTP_HOST'];
         else

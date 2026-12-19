@@ -109,6 +109,7 @@ function controlAccess($email, $access_type){
 function registerAccess($email, $access_type){
 
     $ip_address = $_SERVER["REMOTE_ADDR"];
+    $blocking_accesses = ["LOGIN", "OTP"];
 
     $access_db = new AccessDatabaseManager();
     $log = new LogManager("register_access");
@@ -125,10 +126,16 @@ function registerAccess($email, $access_type){
         if(!is_null($email_accesses) && $email_accesses >= MAX_EMAIL_ACCESSES){ 
             $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
             
-            if($access_type === "LOGIN" && $access_db->blockUserAccount($email)){
-                $log->warning('Blocked account', ["email" => $email]);   // LOG
-                $mailer = new MailManager($email);
-                $mailer->sendBlockAccountMail();
+            $account_blocked = is_account_blocked($email);
+
+            if(in_array($access_type, $blocking_accesses) && $access_db->blockUserAccount($email)){
+                if(!$account_blocked){
+                    $log->warning('Blocked account', ["email" => $email]);   // LOG
+                    $mailer = new MailManager($email);
+                    $mailer->sendBlockAccountMail();
+                }else{ // account was already blocked
+                    $log->warning('Renewed block on account', ["email" => $email]);   // LOG
+                }
             }
         }
     }    

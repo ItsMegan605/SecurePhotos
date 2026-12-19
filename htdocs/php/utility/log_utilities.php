@@ -4,7 +4,6 @@ require_once __DIR__ . "/../utility/validity_checks.php";
 
 require_once __DIR__ . "/../class/LogManager.php";
 
-
 function fill_user_info(){
     $array = [];
     
@@ -15,6 +14,18 @@ function fill_user_info(){
     }
 
     return $array;
+}
+
+function log_bad_index_request(LogManager $log){
+    $content = [];
+    $string = "";
+    if(!isset($_POST["TYPE"])){
+        $string = "TYPE parameter is missing";
+    }else{
+        $string = "TYPE parameter is not a string";
+        $content["input_type"] = gettype($_POST["TYPE"]);
+    }
+    $log->warning($string, $content);
 }
 
 function log_auth_missing_inputs(LogManager $log, $log_type){
@@ -225,9 +236,25 @@ function log_bad_file_size(LogManager $log, $file_size){
     $log->warning("Image upload", $content);
 }
 
-function log_successful_file_upload(LogManager $log){
+function log_bad_file_content(LogManager $log, $info){
+    $content = [];
+    $content["outcome"] = "FAIL";
+
+    if($info === false)
+        $content["reason"] = "File is not an image";
+    else{ // valid image, but its format is not allowed
+        $content["reason"] = "Bad image format";
+        $content["detected_type"] = $info["mime"];
+    }
+
+    $log->warning("Image upload", $content);
+}
+
+function log_successful_file_upload(LogManager $log, $file_id, $premium){
     $content = [];
     $content["outcome"] = "OK";
+    $content["photo_id"] = $file_id;
+    $content["premium"] = $premium;
     $log->info("Image upload", $content);
 }
 
@@ -264,5 +291,6 @@ function log_role_change_request(LogManager $log){
 
     $log->info("role change attempt", $content);
 }
+
 
 ?>

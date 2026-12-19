@@ -7,15 +7,48 @@ require_once __DIR__ . "/../class/LogManager.php";
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = "10";
 
+
+function extract_pagination_params(LogManager $log){
+    
+    $context = [];
+    
+    if(is_GET_string("page_num"))
+        $page_num = $_GET["page_num"];
+    elseif(!isset($_GET["page_num"]))
+        $page_num = "1";
+    else{
+        $context["page_num_type"] = gettype($_GET["page_num"]);
+        $page_num = null;
+    }   
+
+    if(is_GET_string("page_size"))
+        $page_size = $_GET["page_size"];
+    elseif(!isset($_GET["page_size"]))
+        $page_size = DEFAULT_PAGE_SIZE;
+    else{
+        $context["page_size_type"] = gettype($_GET["page_size"]);
+        $page_size = null;  
+    }
+
+    if(isset($context["page_num_type"]) || isset($context["page_size_type"]))
+        $log->warning("Invalid pagination parameters type", $context);
+
+    return [$page_num, $page_size];
+}
+
 function get_pagination_parameters(){
 
     $log = new LogManager("pagination");
     
-    $page_size = (is_GET_string("page_size")) ? $_GET["page_size"] : DEFAULT_PAGE_SIZE;
-    $page_num  = (is_GET_string("page_num")) ? $_GET["page_num"] : "1";
+    [$page_num, $page_size] = extract_pagination_params($log);
+
+    if(is_null($page_num) || is_null($page_size))
+        return [null, null];
+    
 
     // ctype_digit accetta solo cifre: esclude negativi, decimali ("1.5") e notazione esponenziale ("1e3")
-    if(!ctype_digit($page_num) || !ctype_digit($page_size)){ // cosa cambia da filter var con FILTER_VALIDATE_INT
+
+    if(!ctype_digit($page_num) || strlen($page_num) > 15 || !ctype_digit($page_size) || strlen($page_size) > 2){ // cosa cambia da filter var con FILTER_VALIDATE_INT
         $log->warning("Invalid inputs",["page_num" => $page_num, "page_size" => $page_size]);
         return [null, null];
     }

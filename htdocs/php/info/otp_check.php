@@ -14,8 +14,10 @@ if(session_status() !== PHP_SESSION_ACTIVE){
     if(is_authenticated()){
         log_with_auth_request(__FILE__);
         header("Location: /php/pages/main_menu.php");
-        exit;
-    }
+    }else
+        header("Location: /index.php");
+    
+    exit;
 }
 
 $token = generate_csrf_token();

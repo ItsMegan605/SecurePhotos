@@ -68,7 +68,6 @@ if($premium && has_role("NORMAL")){
     exit;
 }
 
-// guardare se bisogna guardare getimagesize
 if(!isset($_FILES["photo"]) || !is_string($_FILES["photo"]["name"]) || $_FILES["photo"]["error"] !== UPLOAD_ERR_OK){
     log_bad_file_upload($log);
     http_response_code(400);
@@ -81,18 +80,6 @@ $file_size = $_FILES["photo"]["size"];
 
 $fileExt = strtolower(pathinfo($_FILES["photo"]["name"], PATHINFO_EXTENSION));
 
-
-/* DA valutare
-//mi suggerisce questo sempre pe ril contenuto come si era detto 
-//quindi ci sta non serve sta cosa 
-$info = getimagesize($tmpName);   // false se non è un'immagine
-if($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true)){
-    http_response_code(400);
-    echo "Not a valid image.";
-    exit;
-}
-*/
-
 if (!in_array($fileExt, ALLOWED_EXTENSIONS)){
     log_bad_file_extension($log,$fileExt);
     http_response_code(400);
@@ -104,6 +91,14 @@ if ($file_size <= 0 || $file_size > MAX_FILE_SIZE) {
     log_bad_file_size($log,$file_size);
     http_response_code(400);
     sendResponse("Invalid image size.", $token);
+    exit;
+}
+
+$info = getimagesize($tmpName);   // false se non è un'immagine
+if($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true)){
+    log_bad_file_content($log, $info);
+    http_response_code(400);
+    sendResponse("Not a valid image.", $token);
     exit;
 }
 
@@ -151,7 +146,7 @@ else{
 }
 
 if($inserted === "OK"){
-    log_successful_file_upload($log);
+    log_successful_file_upload($log, $file_id, $premium);
     sendResponse("Photo uploaded correctly!", $token);
 }else{
     if($moved) 

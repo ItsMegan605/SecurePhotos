@@ -47,6 +47,19 @@ class LogManager{
         if($add_user_info)
             $context = array_merge(fill_user_info(), $context);
 
+        // URL e metodo della richiesta (slide 58). La query string viene ricostruita
+        // oscurando i valori dei parametri che terminano in "_token": così i token dei
+        // link via email (?email_token=..., ?recovery_token=...) non finiscono nel log.
+        if(isset($_SERVER["REQUEST_METHOD"]))
+            $context["method"] ??= $_SERVER["REQUEST_METHOD"];
+        if(isset($_SERVER["REQUEST_URI"])){
+            $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH) ?? $_SERVER["REQUEST_URI"];
+            $safe_query = [];
+            foreach($_GET as $key => $value)
+                $safe_query[$key] = (is_string($key) && str_ends_with($key, "_token")) ? "[TOKEN]" : $value;
+            $context["url"] ??= empty($safe_query) ? $path : $path . "?" . http_build_query($safe_query);
+        }
+
         array_walk_recursive($context, function (&$value) {
             if (is_string($value) && mb_strlen($value) > self::MAX_FIELD_LENGTH) {
                 $value = mb_substr($value, 0, self::MAX_FIELD_LENGTH) . "...[truncated]";

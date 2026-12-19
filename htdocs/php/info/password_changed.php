@@ -8,6 +8,13 @@ require_once __DIR__ . "/../utility/log_utilities.php";
 if(session_status() !== PHP_SESSION_ACTIVE){
     start_secure_session();
     log_info_page_request(__FILE__);
+
+    if(is_authenticated())
+        header("Location: /php/pages/main_menu.php");
+    else 
+        header("Location: /index.php");
+    
+    exit;
 }
 
 session_unset();  // logout

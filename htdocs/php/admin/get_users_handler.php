@@ -33,7 +33,7 @@ if(!csrf_tokens_are_valid()){
 
 $substring = is_GET_string("substring") ? $_GET["substring"] : "";
 
-$substring_pattern = "/^[A-Za-z0-9_]{0,18}$/"; // same as username, but with lower character limit
+$substring_pattern = "/^[A-Za-z0-9_]{0,18}\z/"; // same as username; \z (non $) perché $ accetterebbe un \n finale
 
 if(!preg_match($substring_pattern,$substring)){
     $log->warning("Invalid substring", ["substring" => $substring]);

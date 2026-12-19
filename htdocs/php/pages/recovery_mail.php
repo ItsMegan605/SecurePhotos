@@ -33,7 +33,7 @@ if(!empty($_POST)){
     }elseif(is_POST_string("recovery_email") && is_valid_email($_POST["recovery_email"])){
 
         $email = strtolower($_POST["recovery_email"]);
-        if(controlAccess($email, "RECOVERY")){
+        if(!is_ip_blocked()){
             $db = new UsersDatabaseManager();
             $user = $db->getUser($email);
             
@@ -46,7 +46,8 @@ if(!empty($_POST)){
                 $_SESSION["recovery_email"] = $email;
                 $_SESSION["recovery_username"] = $user["username"];
             }
-        }
+        }else
+            $log->warning('Password recovery attempted by blocked IP', ["email" => $email]);
         
         registerAccess($email, "RECOVERY");
         
