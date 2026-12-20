@@ -42,6 +42,7 @@ function authenticate(){
     return $error;
 }
 
+
 /**
  * Authenticates an already existing user.
  * 
@@ -57,7 +58,7 @@ function login(){
     if(!is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "login");
         $email = is_POST_string("email") ? $_POST["email"] : "invalid";
-        registerAccess($email, "LOGIN");
+        registerAccess($email, "INVALID_LOGIN");
         return "Fields are missing";
     }
     
@@ -66,7 +67,7 @@ function login(){
     
     if(!is_valid_email($email) || !is_valid_password($password)){
         $log->warning("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
-        registerAccess($email, "LOGIN");
+        registerAccess($email, "INVALID_LOGIN");
         return "Invalid input fields";    
     }
 
@@ -86,28 +87,27 @@ function login(){
     }
     
     $password_correct = password_verify($password, $user['password']);
-    $access_allowed = controlAccess($email, "LOGIN");
     
-    $mail = new MailManager($email);
-    if(!$access_allowed || !$password_correct){
+    $ip_blocked = is_ip_blocked();
+    
+    if($ip_blocked)
+        registerAccess($email, "DENIED");
+    elseif(!$password_correct)
+        registerAccess($email, "LOGIN_FAIL");
 
-        registerAccess($email, "LOGIN");     
+    $account_blocked = is_account_blocked($email);
+    
+    if($ip_blocked || !$password_correct || $account_blocked){
+        if(!$password_correct)
+            $log->warning("Wrong password", ['email' => $email, 'role' => $user["role"]]);   // LOG
         
-        if(!$password_correct){ 
-            
-            $log->warning("Wrong password", ['email' => $email]);   // LOG
-            
-            if($user["role"] === "ADMIN"){
-                $log->warning("Failed login on admin account", ['email' => $email]);   // LOG
-                
-                if($access_allowed)
-                    $mail->notifyAdminLoginAttempt($_SERVER["REMOTE_ADDR"]);
-            }
-        }
         return "";
     }
 
-    if($mail->sendOTP()){
+    $mail = new MailManager($email);
+
+    if(count_email_accesses($email, "OTP_MAIL") && $mail->sendOTP()){
+        registerAccess($email, "OTP_MAIL");
         $_SESSION['temp_login_email'] = $user['email'];
         $_SESSION['temp_login_username'] = $user['username'];
         $_SESSION['temp_password_changed_at'] = $user['password_changed_at'];
@@ -115,6 +115,7 @@ function login(){
 
     return "";
 }
+
 
 function register(){
 
@@ -125,7 +126,7 @@ function register(){
     if(!is_POST_string('username') || !is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "registration");
         $email = is_POST_string("email") ? $_POST["email"] : "invalid";
-        registerAccess($email, "REGISTER");
+        registerAccess($email, "INVALID_REGISTER");
         return "Fields are missing";
     }
 
@@ -136,7 +137,7 @@ function register(){
     $error = checkInput($username, $password, $email);
     
     if($error !== ""){
-        registerAccess($email, "REGISTER");
+        registerAccess($email, "INVALID_REGISTER");
         return $error;
     }
 
@@ -157,24 +158,30 @@ function register(){
     
     $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
 
-    $error = "";
-    if($emailPresent || $usernamePresent){
-        registerAccess($email, "REGISTER");
+    if(is_ip_blocked()){
+        registerAccess($email, "INVALID_REGISTER");
+        $error = "";
+    }
+    elseif($emailPresent || $usernamePresent){
 
         // claude dice di contare ogni tentativo
-        if($emailPresent && !is_ip_blocked()) 
+        if($emailPresent && count_email_accesses($email, "REGISER_ALERT")){
             $mail->sendAlertMail($_SERVER["REMOTE_ADDR"]); // the provided email is already present, so we send the alert mail there
-        
+            registerAccess($email, "REGISTER_ALERT");
+            $error = "";
+        }
+
         if($usernamePresent)
             $error = "Username is already present."; // username is public.
-
-    }elseif(controlAccess($email, "REGISTER")){
-        registerAccess($email, "REGISTER");
+        
+    }
+    else{
         
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
-
+        
         // claude dice di registrare accesso
-        if($mail->sendVerificationMail()){
+        if(count_email_accesses($email, "REGISTER_MAIL") && $mail->sendVerificationMail()){
+            registerAccess($email, "REGISTER_MAIL");
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
@@ -185,6 +192,8 @@ function register(){
     return $error;
 }
 
+
+//TODO: partire da qui 
 function check_otp(){
 
     $log = new LogManager("check_otp");

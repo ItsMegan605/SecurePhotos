@@ -61,24 +61,6 @@ class MailManager{
         return $outcome;
     }
 
-    public function notifyAdminLoginAttempt($source_ip_address){
-        $this->setSubject('Account Authentication Alert');
-        $this->setBody( "Beware,\n".
-                        "Someone attempted to access your account on SecurePhotos.\n".
-                        "The request came from this address: ". $source_ip_address);
-        
-        $outcome = $this->sendMail();
-
-        /* --- LOG --- */
-        if($outcome)
-            $this->log->info("Admin login attempt mail sent", ['to' => $this->destAddr]);
-        else
-            $this->log->error("Admin login attempt mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
-        /* --- END LOG --- */
-
-        return $outcome;
-    }
-
     // consequence of having different development setups
     private function getHttpHost(){
         $hostPattern = "/^localhost(:\d{1,5})?\z/"; // \z (non $): $ accetterebbe un \n finale

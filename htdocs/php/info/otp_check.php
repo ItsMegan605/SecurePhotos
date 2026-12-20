@@ -30,8 +30,8 @@ $token = generate_csrf_token();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Check OTP</title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/menu.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
     <script src="/js/otp.js"></script>
     
 </head>
@@ -51,7 +51,7 @@ $token = generate_csrf_token();
             <button type="submit" id="submit" name="TYPE" value="Check_OTP" disabled>Send OTP</button>
         </form>
 
-    <a href="../../index.php" class="click-action">Go Back</a>
+    <a href="/index.php" class="click-action">Go Back</a>
 
     </div>
 </body>

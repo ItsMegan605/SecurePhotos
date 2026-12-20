@@ -14,6 +14,8 @@ abstract class DatabaseManager {
 
     public function __construct(){
 
+        mysqli_report(MYSQLI_REPORT_OFF);
+
         $this->connection = mysqli_connect(DBHOST, DBUSER, DBPASS, DBNAME);
         $this->log = new LogManager("database_query");
         

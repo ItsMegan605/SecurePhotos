@@ -3,7 +3,7 @@ require_once __DIR__ . "/DatabaseManager.php";
 
 class AccessDatabaseManager extends DatabaseManager{
     
-    // access window duration
+    // access window duration mins
     const EMAIL_ACCESS_WINDOW = 30;
     const IP_ACCESS_WINDOW = 30;
 
@@ -11,11 +11,30 @@ class AccessDatabaseManager extends DatabaseManager{
     const EMAIL_BLOCK_DURATION = 60;     
     const IP_BLOCK_DURATION = 60;
 
-    public function countEmailAccesses($email){
-        $email_window = self::EMAIL_ACCESS_WINDOW;
-        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND timestamp >= NOW() - INTERVAL ? MINUTE;");
-        mysqli_stmt_bind_param($query,"si", $email, $email_window);
+    // registrazione e gli otp e recovery account
+    public function countEmailAccesses($email, $access_type){
         
+        $email_window = self::EMAIL_ACCESS_WINDOW;
+        
+        switch ($access_type) {
+            case 'RECOVERY': // recovery: ip + email
+                $ip_address = $_SERVER["REMOTE_ADDR"];
+                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND ip_address = ? AND access_type = 'RECOVERY' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+                mysqli_stmt_bind_param($query,"ssi", $email, $ip_address, $email_window);
+                break;
+
+            case 'LOGIN_FAIL':
+            case 'OTP':
+                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND (access_type = 'LOGIN_FAIL' OR access_type = 'OTP') AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+                mysqli_stmt_bind_param($query,"si", $email, $email_window);
+                break;
+                
+            default: // others: email only
+                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND access_type = ? AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+                mysqli_stmt_bind_param($query,"ssi", $email, $access_type, $email_window);
+                break;
+        }
+
         if(!mysqli_stmt_execute($query)){
             $this->log->dbError("countEmailAccesses query failed", ["email" => $email]);
             mysqli_stmt_close($query);
@@ -29,6 +48,7 @@ class AccessDatabaseManager extends DatabaseManager{
         return ($result === null ? 0 : (int)$result["accesses"]);
     }
 
+    
     public function countIPAccesses($ip_address){
         
         $ip_window = self::IP_ACCESS_WINDOW;
@@ -50,11 +70,11 @@ class AccessDatabaseManager extends DatabaseManager{
 
 
     
-    public function registerAccess($email, $ip_address){
+    public function registerAccess($email, $ip_address, $access_type){
         
-        $query = mysqli_prepare($this->connection,"INSERT INTO access (ip_address, email, timestamp) VALUES (?,?, NOW())");
+        $query = mysqli_prepare($this->connection,"INSERT INTO access (ip_address, email, access_type, timestamp) VALUES (?,?,?, NOW())");
 
-        mysqli_stmt_bind_param ($query,"ss", $ip_address, $email);
+        mysqli_stmt_bind_param ($query,"sss", $ip_address, $email, $access_type);
 
         $outcome = mysqli_stmt_execute($query);
         if(!$outcome)

@@ -15,8 +15,8 @@ require_once __DIR__ . "/../utility/log_utilities.php";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo "error ". htmlspecialchars(http_response_code()); ?></title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/menu.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
     
 </head>
 <body>
@@ -31,7 +31,7 @@ require_once __DIR__ . "/../utility/log_utilities.php";
     echo "error ". htmlspecialchars(http_response_code());
     ?></h2>
 
-    <a href="../../index.php" class="click-action">Back to main menu</a>
+    <a href="/index.php" class="click-action">Back to main menu</a>
 
     </div>
 </body>

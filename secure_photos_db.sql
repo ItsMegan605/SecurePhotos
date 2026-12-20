@@ -30,7 +30,7 @@ CREATE TABLE `access` (
   `email` varchar(100) NOT NULL,
   `ip_address` varchar(45) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `access_type` varchar(10) NOT NULL,
+  `access_type` varchar(20) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -98,7 +98,7 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-19 18:50:17
+-- Dump completed on 2026-12-20 19:22:01
 
 -- Utenti predefiniti
 INSERT INTO `users` (`username`, `password`, `email`, `role`) VALUES

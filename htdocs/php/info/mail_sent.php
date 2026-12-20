@@ -28,8 +28,8 @@ if(session_status() !== PHP_SESSION_ACTIVE){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Email sent!</title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/menu.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
     
 </head>
 <body>
@@ -39,7 +39,7 @@ if(session_status() !== PHP_SESSION_ACTIVE){
     </h1>
     <h1>Mail verification sent!</h1>
 
-    <a href="../../index.php" class="click-action">Go Back</a>
+    <a href="/index.php" class="click-action">Go Back</a>
 
     </div>
 </body>
