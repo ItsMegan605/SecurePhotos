@@ -6,7 +6,7 @@ require_once __DIR__ . "/log_utilities.php";
 require_once __DIR__ . "/../class/AccessDatabaseManager.php";
 require_once __DIR__ . "/../class/MailManager.php";
 
-const MAX_EMAIL_ACCESSES = 100;
+const MAX_LOGIN_ACCESSES = 100;
 const MAX_IP_ACCESSES = 100;
 
 const MAX_RECOVERY_MAILS = 10;
@@ -65,7 +65,7 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
     return [$usernameCollision, $emailCollision];
 }
 
-function count_email_accesses($email, $access_type){
+function can_send_email($email, $access_type){
 
     $access_db = new AccessDatabaseManager();
     $mail_sent = $access_db->countEmailAccesses($email, $access_type);
@@ -83,27 +83,25 @@ function count_email_accesses($email, $access_type){
         case 'OTP_MAIL':
             $mail_limit = MAX_OTP_MAILS;
             break;
-        case 'RECOVERY':
+        case 'RECOVERY_MAIL':
             $mail_limit = MAX_RECOVERY_MAILS;
             break;
         default:
             $mail_limit = 0;
             break;
     }
-
     return $mail_sent < $mail_limit;
 
 }
 
-//mi dice se l'utente è bloccato
-function is_account_blocked($email){
-    
-    $log = new LogManager("account_blocked_check");
-    $access_db = new AccessDatabaseManager();
-    
-    $login_accesses = $access_db->countEmailAccesses($email, 'LOGIN'); 
+function check_account_block($email){
 
-    if(!is_null($login_accesses) && $login_accesses >= MAX_EMAIL_ACCESSES){ 
+    $log = new LogManager("check_account_block");
+    $access_db = new AccessDatabaseManager();
+
+    $login_accesses = $access_db->countEmailAccesses($email, 'LOGIN_FAIL');  // aggiungere tipo?
+
+    if(!is_null($login_accesses) && $login_accesses > MAX_LOGIN_ACCESSES){ 
         
         $log->warning('Too many access attempts', ["email" => $email, 'access_type' => 'LOGIN']);   // LOG
         $account_blocked = $access_db->isUserBlocked($email);
@@ -117,18 +115,42 @@ function is_account_blocked($email){
                 $log->warning('Renewed block on account', ["email" => $email]);   // LOG
             }
         }
-        
-        $account_blocked = true;
-    }
-    else{
-        $account_blocked = $access_db->isUserBlocked($email);
-        
-        if(!is_null($account_blocked) && $account_blocked)
-            $log->warning('Access attempted by blocked account', ['email' => $email]);    // LOG
 
+        return true;
     }
+
+    return false;
+}
+
+//mi dice se l'utente è bloccato
+function is_account_blocked($email){
+    
+    $log = new LogManager("account_blocked_check");
+    $access_db = new AccessDatabaseManager();
+    
+    //if(check_account_block($email))  // register access blocca subito
+    //    return true;
+
+    $account_blocked = $access_db->isUserBlocked($email);
+    
+    if(!is_null($account_blocked) && $account_blocked)
+        $log->warning('Access attempted by blocked account', ['email' => $email]);    // LOG
         
     return (is_null($account_blocked) || $account_blocked);
+}
+
+function check_ip_block($ip_address){
+    $log = new LogManager("check_ip_block");
+    $access_db = new AccessDatabaseManager();
+
+    $ip_accesses = $access_db->countIPAccesses($ip_address);
+
+    if(!is_null($ip_accesses) && $ip_accesses > MAX_IP_ACCESSES){
+        $blocked_ip = true;
+        if($access_db->blacklistIP($ip_address))
+            $log->warning('Blocked IP'); // LOG
+    }
+
 }
 
 //controllo blocco ip
@@ -138,23 +160,14 @@ function is_ip_blocked(){
     $log = new LogManager("ip_address_check");
     $access_db = new AccessDatabaseManager();
 
-    $ip_accesses = $access_db->countIPAccesses($ip_address);
-
-    if(!is_null($ip_accesses) && $ip_accesses >= MAX_IP_ACCESSES){
-        $blocked_ip = true;
-        if($access_db->blacklistIP($ip_address))
-            $log->warning('Blocked IP'); // LOG
-    }
-    else{
-        $blocked_ip = $access_db->isIPBlocked($ip_address);
-        if(!is_null($blocked_ip) && $blocked_ip)
-            $log->warning('Access attempted by blocked IP');    // LOG
-    }
+    $blocked_ip = $access_db->isIPBlocked($ip_address);
+    if(!is_null($blocked_ip) && $blocked_ip)
+        $log->warning('Access attempted by blocked IP');    // LOG
         
     return (is_null($blocked_ip) || $blocked_ip);
 }
 
-
+//register accesses and blocks ips and accounts
 function registerAccess($email, $access_type){
 
     $ip_address = $_SERVER["REMOTE_ADDR"];
@@ -166,44 +179,13 @@ function registerAccess($email, $access_type){
         return;
     
     $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
-}
 
+    check_ip_block($ip_address);
 
-function checkBlockAccess($email, $access_type){
-
-    $ip_address = $_SERVER["REMOTE_ADDR"];
-    $blocking_accesses = ["LOGIN", "OTP"];
-
-    $access_db = new AccessDatabaseManager();
-    $log = new LogManager("check_block_access");
+    $blocking_types = ["LOGIN_FAIL", "OTP_FAIL"];
     
-    $log->info('Checking Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
-
-    if(is_string($email) && is_valid_email($email)){
-        
-        $email_accesses = $access_db->countEmailAccesses($email, $access_type);
-        
-        if(!is_null($email_accesses) && $email_accesses >= MAX_EMAIL_ACCESSES){ 
-            $log->warning('Too many access attempts', ["email" => $email, 'access_type' => $access_type]);   // LOG
-            
-            $account_blocked = is_account_blocked($email);
-
-            if(in_array($access_type, $blocking_accesses) && $access_db->blockUserAccount($email)){
-                if(!$account_blocked){
-                    $log->warning('Blocked account', ["email" => $email]);   // LOG
-                    $mailer = new MailManager($email);
-                    $mailer->sendBlockAccountMail();
-                }else{ // account was already blocked
-                    $log->warning('Renewed block on account', ["email" => $email]);   // LOG
-                }
-            }
-        }
-    }    
-    
-    $ip_accesses = $access_db->countIPAccesses($ip_address);
-
-    if(!is_null($ip_accesses) && $ip_accesses >= MAX_IP_ACCESSES && $access_db->blacklistIP($ip_address))
-        $log->warning('Blocked IP'); // LOG
+    if($email !== "invalid" && in_array($access_type, $blocking_types))
+        check_account_block($email);
     
 }
 

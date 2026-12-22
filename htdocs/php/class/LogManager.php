@@ -56,7 +56,7 @@ class LogManager{
             $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH) ?? $_SERVER["REQUEST_URI"];
             $safe_query = [];
             foreach($_GET as $key => $value)
-                $safe_query[$key] = (is_string($key) && str_ends_with($key, "_token")) ? "[TOKEN]" : $value;
+                $safe_query[$key] = (is_string($key) && str_ends_with($key, "_token")) ? "__TOKEN__" : $value;
             $context["url"] ??= empty($safe_query) ? $path : $path . "?" . http_build_query($safe_query);
         }
 

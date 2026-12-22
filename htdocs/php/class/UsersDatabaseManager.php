@@ -20,7 +20,7 @@ class UsersDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
 
-        return $result;
+        return is_null($result) ? false : $result;
     }
 
     public function insertUser($username, $password, $email){  

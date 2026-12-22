@@ -19,7 +19,7 @@ function change_password_attempt(){
 
     $changed = false;
 
-    if(!is_null($user) && password_verify($old_password, $user["password"])){     
+    if($user && password_verify($old_password, $user["password"])){     
         $password = password_hash($new_password, PASSWORD_ARGON2ID);
         $changed = $db->modifyPassword($_SESSION["email"], $password);
     }

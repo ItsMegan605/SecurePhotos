@@ -22,7 +22,7 @@ function get_account_identifiers(){
 function get_role(){ 
     $db = new UsersDatabaseManager();
     $user = $db->getUser($_SESSION["email"]);
-    return (!is_null($user)) ? $user["role"] : "NORMAL"; // if error occurs, user is considered without priviledges
+    return ($user) ? $user["role"] : "NORMAL"; // if error occurs, user is considered without priviledges
 }
 
 ?>

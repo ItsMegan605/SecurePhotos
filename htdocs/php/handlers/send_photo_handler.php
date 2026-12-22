@@ -33,7 +33,6 @@ $photos = $db->getPhotos($page_num, $page_size, $premium);
 $total_rows  = $db->countPhotos($premium);
 
 if($photos === null || $total_rows === null){ // errore del database
-    $log->error("Database error");
     http_response_code(500);
     exit;
 }

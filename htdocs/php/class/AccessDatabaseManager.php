@@ -17,16 +17,18 @@ class AccessDatabaseManager extends DatabaseManager{
         $email_window = self::EMAIL_ACCESS_WINDOW;
         
         switch ($access_type) {
-            case 'RECOVERY': // recovery: ip + email
+            case 'RECOVERY_MAIL': // recovery: ip + email
                 $ip_address = $_SERVER["REMOTE_ADDR"];
-                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND ip_address = ? AND access_type = 'RECOVERY' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND ip_address = ? AND access_type = 'RECOVERY_MAIL' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
                 mysqli_stmt_bind_param($query,"ssi", $email, $ip_address, $email_window);
                 break;
 
             case 'LOGIN_FAIL':
-            case 'OTP':
-                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND (access_type = 'LOGIN_FAIL' OR access_type = 'OTP') AND timestamp >= NOW() - INTERVAL ? MINUTE;");
-                mysqli_stmt_bind_param($query,"si", $email, $email_window);
+            case 'OTP_FAIL': // togliere?
+                // only failures inside the window AND after the last password change:
+                // changing the password unlocks the account, so older failures must not re-block it
+                $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND (access_type = 'LOGIN_FAIL' OR access_type = 'OTP_FAIL') AND timestamp >= NOW() - INTERVAL ? MINUTE AND timestamp > (SELECT password_changed_at FROM users WHERE email = ?);");
+                mysqli_stmt_bind_param($query,"sis", $email, $email_window, $email);
                 break;
                 
             default: // others: email only
@@ -52,7 +54,7 @@ class AccessDatabaseManager extends DatabaseManager{
     public function countIPAccesses($ip_address){
         
         $ip_window = self::IP_ACCESS_WINDOW;
-        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE ip_address = ? AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE ip_address = ? AND access_type <> 'OTP_FAIL' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
         mysqli_stmt_bind_param($query,"si", $ip_address, $ip_window);
         
         if(!mysqli_stmt_execute($query)){

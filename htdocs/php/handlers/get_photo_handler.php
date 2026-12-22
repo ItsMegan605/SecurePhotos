@@ -3,6 +3,7 @@
 require_once __DIR__ . "/../utility/session_utilities.php";
 require_once __DIR__ . "/../utility/validity_checks.php";
 require_once __DIR__ . "/../utility/log_utilities.php";
+require_once __DIR__ . "/../utility/user_utilities.php";
 require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
 
@@ -37,8 +38,10 @@ if(is_null($image_info)){ // image does not exist
     exit;
 }
 
-if(has_role("NORMAL") && $image_info['premium']){ // user has no privileges
-    $log->warning("NORMAL user not authorized", ["photo_id"=>$image_id]);
+$role = get_role();
+
+if($role !== "PRIVILEGED" && $role !== "ADMIN" && $image_info['premium']){ // user has no privileges
+    $log->warning("Unprivileged user requested privileged content", ["photo_id"=>$image_id]);
     http_response_code(403); 
     exit;
 }

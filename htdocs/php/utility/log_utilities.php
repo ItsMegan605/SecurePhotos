@@ -90,6 +90,8 @@ function log_change_password($user, $old_password, $new_password, $changed){
     $array["outcome"] = ($changed) ? "OK" : "FAIL";
 
     if(is_null($user))
+        $array["reason"] = "database";
+    elseif($user === false)
         $array["reason"] = "user not found in the database";
     elseif(!password_verify($old_password, $user["password"]))
         $array["reason"] = "password does not match";

@@ -107,8 +107,7 @@ function createBox(item) {
     const img = addElement(box, "img", "photo-img");
     img.alt = `Photo by ${item.author}`;
     img.loading = "lazy"; // carica l'immagine solo quando sta per entrare nello schermo
-    // Se il file non esiste più, get_photo_handler.php risponde 404 e cancella la foto dal DB:
-    // qui mostro "Image not found", alla prossima richiesta la casella non ci sarà più.
+    // Se il server non restituisce l'immagine (404 file mancante, 403, ...) mostro "Image not found".
     img.addEventListener("error", () => showImageNotFound(img));
     img.src = PHOTO_ENDPOINT + "?id=" + encodeURIComponent(item.image_id);
     img.addEventListener("click", () => openPhotoWindow(item, img.src));
