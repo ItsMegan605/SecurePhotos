@@ -200,14 +200,15 @@ function register(){
         
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
         
-        // claude dice di registrare accesso
         if(can_send_email($email, "REGISTER_MAIL") && $mail->sendVerificationMail()){
             registerAccess($email, "REGISTER_MAIL");
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
-        }else
+        }else{
             $error = "Registration failed";
+            $log->warning("Registration failed", ["username" => $username, "email" => $email]);
+        }
     }
 
     return $error;

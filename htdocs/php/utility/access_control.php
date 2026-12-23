@@ -67,6 +67,7 @@ function checkCollisions($presentUsers, $newUsername, $newEmail){
 
 function can_send_email($email, $access_type){
 
+    $log = new LogManager("can_send_email");
     $access_db = new AccessDatabaseManager();
     $mail_sent = $access_db->countEmailAccesses($email, $access_type);
     
@@ -90,7 +91,13 @@ function can_send_email($email, $access_type){
             $mail_limit = 0;
             break;
     }
-    return $mail_sent < $mail_limit;
+
+    $outcome = $mail_sent < $mail_limit;
+
+    if(!$outcome)
+        $log->warning("Too many emails requested", ["email" => $email, "access_type" => $access_type]);
+
+    return $outcome; 
 
 }
 
@@ -101,7 +108,7 @@ function check_account_block($email){
 
     $login_accesses = $access_db->countEmailAccesses($email, 'LOGIN_FAIL');  // aggiungere tipo?
 
-    if(!is_null($login_accesses) && $login_accesses > MAX_LOGIN_ACCESSES){ 
+    if(!is_null($login_accesses) && $login_accesses >= MAX_LOGIN_ACCESSES){ 
         
         $log->warning('Too many access attempts', ["email" => $email, 'access_type' => 'LOGIN']);   // LOG
         $account_blocked = $access_db->isUserBlocked($email);
@@ -145,7 +152,7 @@ function check_ip_block($ip_address){
 
     $ip_accesses = $access_db->countIPAccesses($ip_address);
 
-    if(!is_null($ip_accesses) && $ip_accesses > MAX_IP_ACCESSES){
+    if(!is_null($ip_accesses) && $ip_accesses >= MAX_IP_ACCESSES){
         $blocked_ip = true;
         if($access_db->blacklistIP($ip_address))
             $log->warning('Blocked IP'); // LOG
