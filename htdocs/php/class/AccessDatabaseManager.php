@@ -54,7 +54,7 @@ class AccessDatabaseManager extends DatabaseManager{
     public function countIPAccesses($ip_address){
         
         $ip_window = self::IP_ACCESS_WINDOW;
-        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE ip_address = ? AND access_type <> 'OTP_FAIL' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
+        $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE ip_address = ? AND access_type <> 'OTP_FAIL' AND access_type <> 'REGISTER_ALERT' AND timestamp >= NOW() - INTERVAL ? MINUTE;");
         mysqli_stmt_bind_param($query,"si", $ip_address, $ip_window);
         
         if(!mysqli_stmt_execute($query)){

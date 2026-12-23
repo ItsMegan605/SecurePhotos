@@ -77,6 +77,13 @@ function login(){
         return "Invalid input fields";    
     }
 
+    $ip_blocked = is_ip_blocked(); //non si guarda la finestra
+    
+    if($ip_blocked){
+        registerAccess($email, "DENIED");
+        return "";
+    }
+
     $db = new UsersDatabaseManager(); 
     
     $user = $db->getUser($email);
@@ -90,8 +97,8 @@ function login(){
 
         $dummy_hash = '$argon2id$v=19$m=65536,t=4,p=1$c3VOczloM1BLSHBUaWNDNQ$okHyDrhVk8nwplcwc8h7LTFR5aN/aKrKux41JuHYTfg';
         password_verify($password, $dummy_hash); // timing attack prevention !!
+        
         registerAccess($email, "LOGIN_FAIL"); //account inestitente o credenziali errate
-        //conteggio ip e basta 
 
         if(is_null($user)){
             http_response_code(500);
@@ -103,19 +110,9 @@ function login(){
     //password
     $password_correct = password_verify($password, $user['password']);
     //controllo ip bloccato, ma perche lo guardiamo ora e non prima? che ci importa se attaccante sa di essere blocc?
-    $ip_blocked = is_ip_blocked(); //non si guarda la finestra
-    
-    if($ip_blocked)
-        registerAccess($email, "DENIED");
-    elseif(!$password_correct){
-        registerAccess($email, "LOGIN_FAIL"); //account esiste ma sbaglio psw
-        $ip_blocked = is_ip_blocked();   // this attempt is counted for the ip block
-    }
 
-    //controllo account bloccato 
-    $account_blocked = is_account_blocked($email);
-    
-    if($ip_blocked || !$password_correct || $account_blocked){
+    if(!$password_correct || is_account_blocked($email)){
+        registerAccess($email, "LOGIN_FAIL");
         if(!$password_correct)
             $log->warning("Wrong password", ['email' => $email, 'role' => $user["role"]]);   // LOG
         
@@ -237,12 +234,6 @@ function check_otp(){
     }
     
     // if all checks are passed, $email = $_SESSION['temp_login_email']
-    
-    //il controllo si fa prima, non ha senso guardarlo ora
-//    if(!can_send_email($email, "OTP_MAIL")){
-//        unset_all_temp_credentials();
-//        return "Invalid OTP";
-//    }
 
     $otp_valid = tokens_are_valid("OTP", FROM_POST);
     $account_blocked = is_account_blocked($email);
@@ -264,17 +255,8 @@ function check_otp(){
             registerAccess($email, "DENIED"); // this attempt does not block the account any further
         else 
             registerAccess($email, "OTP_FAIL");
-        
-        // fare funzione log
 
-        if(!$otp_valid)
-            $log->warning("Received OTP does not match", ["temporary_email" => $email]);
-        
-        if($account_blocked)
-            $log->warning("Access attempted by blocked account", ["temporary_email" => $email]);
-        
-        if($ip_blocked)
-            $log->warning("Access attempted by blocked ip ", ["temporary_email" => $email]);
+        log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked);
 
         $error = "Invalid OTP";
     }

@@ -155,6 +155,18 @@ function log_invalid_OTP(LogManager $log, $otp_present){
     $log->warning($string);
 }
 
+function log_failed_OTP_attempt (LogManager $log, $otp_valid, $account_blocked, $ip_blocked){
+    
+    if(!$otp_valid)
+        $log->warning("Received OTP does not match", ["temporary_email" => $email]);
+    
+    if($account_blocked)
+        $log->warning("Access attempted by blocked account", ["temporary_email" => $email]);
+    
+    if($ip_blocked)
+        $log->warning("Access attempted by blocked ip ", ["temporary_email" => $email]);
+}
+
 function log_bad_photo_id(LogManager $log){
 
     $string = "";
@@ -293,6 +305,5 @@ function log_role_change_request(LogManager $log){
 
     $log->info("role change attempt", $content);
 }
-
 
 ?>
