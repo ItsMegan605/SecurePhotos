@@ -176,16 +176,15 @@ function register(){
     
     $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
 
-    if(is_ip_blocked()){
+    $error = ""; // no error from here (except username collision)
+
+    if(is_ip_blocked())
         registerAccess($email, "INVALID_REGISTER");
-        $error = "";
-    }
     elseif($emailPresent || $usernamePresent){
 
         if($emailPresent && can_send_email($email, "REGISTER_ALERT")){
             if($mail->sendAlertMail($_SERVER["REMOTE_ADDR"])) // the provided email is already present, so we send the alert mail there
                 registerAccess($email, "REGISTER_ALERT");
-            $error = "";
         }
 
         if($usernamePresent)
@@ -202,10 +201,9 @@ function register(){
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
-        }else{
-            $error = "Registration failed";
+        }else
             $log->warning("Registration failed", ["username" => $username, "email" => $email]);
-        }
+        
     }
 
     return $error;
@@ -256,7 +254,7 @@ function check_otp(){
         else 
             registerAccess($email, "OTP_FAIL");
 
-        log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked);
+        log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked, $email);
 
         $error = "Invalid OTP";
     }

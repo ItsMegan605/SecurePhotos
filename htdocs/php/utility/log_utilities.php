@@ -155,7 +155,7 @@ function log_invalid_OTP(LogManager $log, $otp_present){
     $log->warning($string);
 }
 
-function log_failed_OTP_attempt (LogManager $log, $otp_valid, $account_blocked, $ip_blocked){
+function log_failed_OTP_attempt(LogManager $log, $otp_valid, $account_blocked, $ip_blocked, $email){
     
     if(!$otp_valid)
         $log->warning("Received OTP does not match", ["temporary_email" => $email]);
