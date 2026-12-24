@@ -135,57 +135,6 @@ class ImagesDatabaseManager extends DatabaseManager{
         return $photo;
     }
     
-    /*
-    private function decreaseUserMemory($photo){
-
-        $username  = $photo["username"];
-        $dimension = $photo["dimension"];
-
-        $query = mysqli_prepare($this->connection, "UPDATE users SET occupied_memory = occupied_memory - ? WHERE username = ?");
-        mysqli_stmt_bind_param($query, "is", $dimension, $username);
-
-        if(!mysqli_stmt_execute($query)){
-            $this->log->dbError("decreaseUserMemory query failed", ["photo" => $photo]);
-            mysqli_stmt_close($query);
-            return false;
-        }
-        mysqli_stmt_close($query);
-        return true;
-    }
-
-    private function deletePhotoRow($photo_id){
-        $query = mysqli_prepare($this->connection, "DELETE FROM images WHERE id = ?");
-        mysqli_stmt_bind_param($query, "s", $photo_id);
-
-        $response = mysqli_stmt_execute($query);
-        if(!$response)
-            $this->log->dbError("deletePhotoRow query failed", ["photo_id" => $photo_id]);
-        mysqli_stmt_close($query);
-
-        return $response;
-    }
-
-    //manca log
-    public function deletePhoto($photo_id){
-
-        mysqli_begin_transaction($this->connection);
-
-        $photo = $this->selectAndLockPhoto($photo_id);
-
-        if(is_null($photo)){
-            mysqli_rollback($this->connection);
-            return "NOT_FOUND";
-        }
-
-        if(!$this->decreaseUserMemory($photo) ||
-           !$this->deletePhotoRow($photo_id)){
-            mysqli_rollback($this->connection);
-            return "FAIL";
-        }
-
-        mysqli_commit($this->connection);
-        return "OK";
-    }*/
 }
 
 ?>

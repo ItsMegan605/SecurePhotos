@@ -155,7 +155,7 @@ function check_ip_block($ip_address){
 
     $ip_accesses = $access_db->countIPAccesses($ip_address);
 
-    if(is_null($ip_block))
+    if(is_null($ip_accesses))
         return true;
     
     if($ip_accesses >= MAX_IP_ACCESSES){

@@ -76,10 +76,8 @@ function login(){
         
         return "Invalid input fields";    
     }
-
-    $ip_blocked = is_ip_blocked(); //non si guarda la finestra
     
-    if($ip_blocked){
+    if(is_ip_blocked()){
         register_access($email, "DENIED");
         return "";
     }
@@ -159,6 +157,11 @@ function register(){
         return $error;
     }
 
+    if(is_ip_blocked()){
+        register_access($email, "INVALID_REGISTER");
+        return "";
+    }
+
     $db = new UsersDatabaseManager(); 
 
     $collisions = $db->getCredentialsCollisions($email, $username);
@@ -176,16 +179,15 @@ function register(){
     
     $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
 
-    if(is_ip_blocked()){
-        register_access($email, "INVALID_REGISTER");
-        $error = "";
-    }
-    elseif($emailPresent || $usernamePresent){
+
+    $error = ""; // no error from here (except username collision)
+
+
+    if($emailPresent || $usernamePresent){
 
         if($emailPresent && can_send_email($email, "REGISTER_ALERT")){
             if($mail->sendAlertMail($_SERVER["REMOTE_ADDR"])) // the provided email is already present, so we send the alert mail there
                 register_access($email, "REGISTER_ALERT");
-            $error = "";
         }
 
         if($usernamePresent)
@@ -202,10 +204,9 @@ function register(){
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
-        }else{
-            $error = "Registration failed";
+        }else
             $log->warning("Registration failed", ["username" => $username, "email" => $email]);
-        }
+        
     }
 
     return $error;
@@ -255,7 +256,7 @@ function check_otp(){
         else 
             register_access($email, "OTP_FAIL");
 
-        log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked);
+        log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked, $email);
 
         $error = "Invalid OTP";
     }
