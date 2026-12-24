@@ -45,7 +45,7 @@ if(!empty($_POST)){
             if($user === false)
                 $log->warning("Non-existent user requested", ["email" => $email]);
             elseif(!is_null($user) && can_send_email($email, "RECOVERY_MAIL") && $mail->sendRecoveryMail()){
-                registerAccess($email, "RECOVERY_MAIL");
+                register_access($email, "RECOVERY_MAIL");
                 $_SESSION["recovery_email"] = $email;
                 $_SESSION["recovery_username"] = $user["username"];
             }

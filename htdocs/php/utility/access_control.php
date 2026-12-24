@@ -51,7 +51,7 @@ function checkInput($username, $password, $email){
     }
 }
 
-function checkCollisions($presentUsers, $newUsername, $newEmail){
+function check_collisions($presentUsers, $newUsername, $newEmail){
 
     $newUsernameLower = strtolower($newUsername);
     
@@ -181,7 +181,7 @@ function is_ip_blocked(){
 }
 
 //register accesses and blocks ips and accounts
-function registerAccess($email, $access_type){
+function register_access($email, $access_type){
 
     $ip_address = $_SERVER["REMOTE_ADDR"];
 

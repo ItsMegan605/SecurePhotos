@@ -60,7 +60,7 @@ function login(){
         log_auth_missing_inputs($log, "login");
 
         $email = (is_POST_string('email') && is_valid_email($_POST["email"])) ? $_POST["email"] : "invalid";
-        registerAccess($email, "LOGIN_FAIL");
+        register_access($email, "LOGIN_FAIL");
 
         return "Fields are missing";
     }
@@ -72,7 +72,7 @@ function login(){
         $log->warning("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
         
         $email = (is_valid_email($email)) ? $_POST["email"] : "invalid";
-        registerAccess($email, "LOGIN_FAIL");
+        register_access($email, "LOGIN_FAIL");
         
         return "Invalid input fields";    
     }
@@ -80,7 +80,7 @@ function login(){
     $ip_blocked = is_ip_blocked(); //non si guarda la finestra
     
     if($ip_blocked){
-        registerAccess($email, "DENIED");
+        register_access($email, "DENIED");
         return "";
     }
 
@@ -98,7 +98,7 @@ function login(){
         $dummy_hash = '$argon2id$v=19$m=65536,t=4,p=1$c3VOczloM1BLSHBUaWNDNQ$okHyDrhVk8nwplcwc8h7LTFR5aN/aKrKux41JuHYTfg';
         password_verify($password, $dummy_hash); // timing attack prevention !!
         
-        registerAccess($email, "LOGIN_FAIL"); //account inestitente o credenziali errate
+        register_access($email, "LOGIN_FAIL"); //account inestitente o credenziali errate
 
         if(is_null($user)){
             http_response_code(500);
@@ -112,7 +112,7 @@ function login(){
     //controllo ip bloccato, ma perche lo guardiamo ora e non prima? che ci importa se attaccante sa di essere blocc?
 
     if(!$password_correct || is_account_blocked($email)){
-        registerAccess($email, "LOGIN_FAIL");
+        register_access($email, "LOGIN_FAIL");
         if(!$password_correct)
             $log->warning("Wrong password", ['email' => $email, 'role' => $user["role"]]);   // LOG
         
@@ -122,7 +122,7 @@ function login(){
     $mail = new MailManager($email);
 
     if(can_send_email($email, "OTP_MAIL") && $mail->sendOTP()){
-        registerAccess($email, "OTP_MAIL");
+        register_access($email, "OTP_MAIL");
         $_SESSION['temp_login_email'] = $user['email'];
         $_SESSION['temp_login_username'] = $user['username'];
         $_SESSION['temp_password_changed_at'] = $user['password_changed_at'];
@@ -142,7 +142,7 @@ function register(){
         log_auth_missing_inputs($log, "registration");
 
         $email = (is_POST_string('email') && is_valid_email($_POST["email"])) ? $_POST["email"] : "invalid";
-        registerAccess($email, "INVALID_REGISTER");
+        register_access($email, "INVALID_REGISTER");
         
         return "Fields are missing";
     }
@@ -155,7 +155,7 @@ function register(){
     
     if($error !== ""){
         $email = (is_POST_string('email') && is_valid_email($email)) ? $_POST["email"] : "invalid";
-        registerAccess($email, "INVALID_REGISTER");
+        register_access($email, "INVALID_REGISTER");
         return $error;
     }
 
@@ -168,7 +168,7 @@ function register(){
         return "A server error occurred. Please try again later.";
     }
     
-    [$usernamePresent, $emailPresent] = checkCollisions($collisions, $username, $email);
+    [$usernamePresent, $emailPresent] = check_collisions($collisions, $username, $email);
 
     log_collisions($log, $username, $usernamePresent, $email, $emailPresent);
     
@@ -177,28 +177,28 @@ function register(){
     $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
 
     if(is_ip_blocked()){
-        registerAccess($email, "INVALID_REGISTER");
+        register_access($email, "INVALID_REGISTER");
         $error = "";
     }
     elseif($emailPresent || $usernamePresent){
 
         if($emailPresent && can_send_email($email, "REGISTER_ALERT")){
             if($mail->sendAlertMail($_SERVER["REMOTE_ADDR"])) // the provided email is already present, so we send the alert mail there
-                registerAccess($email, "REGISTER_ALERT");
+                register_access($email, "REGISTER_ALERT");
             $error = "";
         }
 
         if($usernamePresent)
             $error = "Username is already present."; // username is public.
         
-        registerAccess($email, "INVALID_REGISTER"); 
+        register_access($email, "INVALID_REGISTER"); 
     }
     else{
         
         $log->info("Valid credentials", ["username" => $username, "email" => $email]);
         
         if(can_send_email($email, "REGISTER_MAIL") && $mail->sendVerificationMail()){
-            registerAccess($email, "REGISTER_MAIL");
+            register_access($email, "REGISTER_MAIL");
             $_SESSION['temp_reg_username'] = $username;
             $_SESSION['temp_reg_email'] = $email;
             $_SESSION['temp_reg_password'] = $temp_password;
@@ -218,7 +218,7 @@ function check_otp(){
     $email = (isset($_SESSION['temp_login_email'])) ? $_SESSION['temp_login_email'] : "invalid";
     
     if(!is_POST_string("OTP_token") || !is_valid_OTP($_POST["OTP_token"])){
-        registerAccess($email, "OTP_FAIL");
+        register_access($email, "OTP_FAIL");
         log_bad_OTP($log);
         unset_all_temp_credentials();
         return "Invalid OTP format";
@@ -227,7 +227,7 @@ function check_otp(){
     $otp_present = is_OTP_present();
 
     if(!$otp_present || is_token_expired("OTP")){ // is_token_expired unsets the token when expired, so we save its presence beforehand
-        registerAccess($email, "OTP_FAIL");
+        register_access($email, "OTP_FAIL");
         log_invalid_OTP($log, $otp_present);
         unset_all_temp_credentials();
         return "Invalid OTP";
@@ -242,7 +242,6 @@ function check_otp(){
     $error = "";
 
     if($otp_valid && !$account_blocked && !$ip_blocked){
-        session_regenerate_id(true);
 
         $_SESSION["email"] = $_SESSION['temp_login_email'];
         $_SESSION["username"] = $_SESSION['temp_login_username'];
@@ -252,9 +251,9 @@ function check_otp(){
     }else{
 
         if($ip_blocked)
-            registerAccess($email, "DENIED"); // this attempt does not block the account any further
+            register_access($email, "DENIED"); // this attempt does not block the account any further
         else 
-            registerAccess($email, "OTP_FAIL");
+            register_access($email, "OTP_FAIL");
 
         log_failed_OTP_attempt($log, $otp_valid, $account_blocked, $ip_blocked);
 

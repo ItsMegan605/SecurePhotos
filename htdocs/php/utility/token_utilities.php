@@ -111,7 +111,7 @@ function unset_all_temp_credentials(){
     // login
     unset($_SESSION["temp_login_username"]);
     unset($_SESSION["temp_login_email"]);
-    unset($_SESSION["temp_login_password"]);
+    unset($_SESSION["temp_password_changed_at"]);
     unset_token("OTP");
 }
 

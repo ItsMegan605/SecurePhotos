@@ -50,13 +50,10 @@ class MailManager{
         
         $outcome = $this->sendMail();
 
-        /* --- LOG --- */
         if($outcome)
             $this->log->info("Alert mail sent", ['to' => $this->destAddr]);
         else
             $this->log->error("Alert mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
-        
-        /* --- END LOG ---*/
 
         return $outcome;
     }
@@ -90,16 +87,6 @@ class MailManager{
 
         return $outcome;
     }
-
-    /*
-    public function sendWarningToAdmin($file){
-        $this->setSubject('Invalid request to Admin Resource');
-        $this->setBody("Hello,\n".
-                        "Your Admin account has requested the following resource: ". $file."\n".
-                        "The CSRF token was missing/incorrect! Are have you been victim of some attack?");
-        return $this->sendMail();
-    }
-    */
 
     public function sendOTP(){
         $otp = generate_OTP_token();
@@ -156,12 +143,10 @@ class MailManager{
 
         $outcome = $this->sendMail();
 
-        /* --- LOG --- */
         if($outcome)
             $this->log->info("Password change mail sent", ['to' => $this->destAddr]);
         else
             $this->log->error("Password change mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
-        /* --- END LOG --- */
 
         return $outcome;
     } 
@@ -173,12 +158,10 @@ class MailManager{
         
         $outcome = $this->sendMail();
 
-        /* --- LOG --- */
         if($outcome)
             $this->log->info("Block account mail sent", ['to' => $this->destAddr]);
         else
             $this->log->error("Block account mail not sent", ['to' => $this->destAddr, 'error' => $this->mail->ErrorInfo]);
-        /* --- END LOG --- */
 
         return $outcome;
     }
