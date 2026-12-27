@@ -1,7 +1,8 @@
 <?php
 
 require_once  dirname($_SERVER['DOCUMENT_ROOT']) . '/lib/mail/autoload.php';
-require_once __DIR__ . "/../class/LogManager.php";
+
+require_once __DIR__ . "/LogManager.php";
 require_once __DIR__ . "/../utility/token_utilities.php";
 
 use PHPMailer\PHPMailer\PHPMailer;

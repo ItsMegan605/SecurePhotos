@@ -1,11 +1,23 @@
 <?php
-require_once __DIR__ . "/../utility/log_utilities.php";
 
-    if(http_response_code() < 400){
-        log_info_page_request(__FILE__);
+if(http_response_code() < 400){
+
+    require_once __DIR__ . "/../utility/session_utilities.php";
+    require_once __DIR__ . "/../utility/validity_checks.php";
+    require_once __DIR__ . "/../utility/log_utilities.php";
+
+    if(session_status() !== PHP_SESSION_ACTIVE)
+        start_secure_session();
+    
+    log_info_page_request(__FILE__);
+
+    if(is_authenticated()){
+        log_with_auth_request(__FILE__);
+        header("Location: /php/pages/main_menu.php");
+    }else
         header("Location: /index.php");
-        exit;
-    }
+    exit;
+}
 ?>
 
 <!----------------- Web page ------------------>

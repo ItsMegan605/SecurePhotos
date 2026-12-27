@@ -1,8 +1,9 @@
 <?php
 
+require_once __DIR__ . "/validity_checks.php";
+
 require_once __DIR__ . "/../class/UsersDatabaseManager.php";
 require_once __DIR__ . "/../class/LogManager.php";
-require_once __DIR__ . "/../utility/validity_checks.php";
 
 const SESSION_TIMEOUT = 10*60;  // 10 minutes
 
