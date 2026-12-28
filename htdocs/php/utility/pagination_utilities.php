@@ -2,7 +2,9 @@
 
 require_once __DIR__ . "/validity_checks.php";
 
-require_once __DIR__ . "/../class/LogManager.php";
+$class_folder = __DIR__ . "/../class";
+
+require_once $class_folder . "/LogManager.php";
 
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = "10";

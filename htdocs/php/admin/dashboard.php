@@ -1,20 +1,21 @@
 <?php
 
-    require_once __DIR__ . "/../utility/session_utilities.php";
-    require_once __DIR__ . "/../utility/validity_checks.php";
-    require_once __DIR__ . "/../utility/token_utilities.php";
-require_once __DIR__ . "/../utility/log_utilities.php";
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/session_utilities.php";
+require_once $utility_folder . "/validity_checks.php";
+require_once $utility_folder . "/token_utilities.php";
+require_once $utility_folder . "/log_utilities.php";
 
-    start_secure_session();
+start_secure_session();
 
-    if(!is_authenticated() || !has_role("ADMIN")){
-        log_admin_resource_request(__FILE__);
-        http_response_code(403);
-        include __DIR__ . "/../info/error.php";
-        exit;
-    }
+if(!is_authenticated() || !has_role("ADMIN")){
+    log_admin_resource_request(__FILE__);
+    http_response_code(403);
+    include __DIR__ . "/../info/error.php";
+    exit;
+}
 
-    $token = generate_csrf_token();
+$token = generate_csrf_token();
 ?>
 
 <!----------------- Web page ------------------>

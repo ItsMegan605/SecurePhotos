@@ -1,11 +1,13 @@
 <?php 
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/session_utilities.php";
+require_once $utility_folder . "/validity_checks.php";
+require_once $utility_folder . "/pagination_utilities.php";
+require_once $utility_folder . "/log_utilities.php";
 
-require_once __DIR__ . "/../utility/session_utilities.php";
-require_once __DIR__ . "/../utility/validity_checks.php";
-require_once __DIR__ . "/../utility/pagination_utilities.php";
-require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
-require_once __DIR__ . "/../class/LogManager.php";
-require_once __DIR__ . "/../utility/log_utilities.php";
+$class_folder = __DIR__ . "/../class";
+require_once $class_folder . "/ImagesDatabaseManager.php";
+require_once $class_folder . "/LogManager.php";
 
 start_secure_session();
 

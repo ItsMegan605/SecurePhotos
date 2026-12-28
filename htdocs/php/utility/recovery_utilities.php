@@ -1,12 +1,14 @@
 <?php
+
+require_once __DIR__ . "/log_utilities.php";
 require_once __DIR__ . "/validity_checks.php";
 require_once __DIR__ . "/token_utilities.php";
-require_once __DIR__ . "/log_utilities.php";
 
-require_once __DIR__ . "/../class/UsersDatabaseManager.php";
-require_once __DIR__ . "/../class/MailManager.php";
-require_once __DIR__ . "/../class/LogManager.php";
+$class_folder = __DIR__ . "/../class";
 
+require_once $class_folder . "/UsersDatabaseManager.php";
+require_once $class_folder . "/MailManager.php";
+require_once $class_folder . "/LogManager.php";
 
 
 function change_password_attempt(){

@@ -1,6 +1,8 @@
 <?php
 
-require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+$class_folder = __DIR__ . "/../class";
+
+require_once $class_folder . "/UsersDatabaseManager.php";
 
 /**
  * Identifiers of the account whose password is being changed, always taken from the session (never from the request).

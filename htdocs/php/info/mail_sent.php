@@ -2,10 +2,10 @@
 
 // this page should only be reached via "include" directive, and the session should already be active
 if(session_status() !== PHP_SESSION_ACTIVE){
-
-    require_once __DIR__ . "/../utility/session_utilities.php";
-    require_once __DIR__ . "/../utility/validity_checks.php";
-    require_once __DIR__ . "/../utility/log_utilities.php";
+    $utility_folder = __DIR__ . "/../utility";
+    require_once $utility_folder . "/session_utilities.php";
+    require_once $utility_folder . "/validity_checks.php";
+    require_once $utility_folder . "/log_utilities.php";
     
     start_secure_session();
     log_info_page_request(__FILE__);

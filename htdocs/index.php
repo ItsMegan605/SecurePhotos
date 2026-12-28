@@ -1,10 +1,12 @@
 <?php 
-    require_once __DIR__ . "/php/utility/auth_utilities.php";
-    require_once __DIR__ . "/php/utility/session_utilities.php";
-    require_once __DIR__ . "/php/utility/token_utilities.php";
-    require_once __DIR__ . "/php/utility/validity_checks.php";
-
-    require_once __DIR__ . "/php/class/LogManager.php";
+    $utility_folder = __DIR__ . "/php/utility";
+    require_once $utility_folder . "/auth_utilities.php";
+    require_once $utility_folder . "/session_utilities.php";
+    require_once $utility_folder . "/token_utilities.php";
+    require_once $utility_folder . "/validity_checks.php";
+    
+    $class_folder = __DIR__ . "/php/class";
+    require_once $class_folder . "/LogManager.php";
 
     start_secure_session();
 

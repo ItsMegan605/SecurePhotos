@@ -1,12 +1,14 @@
 <?php 
 
-require_once __DIR__ . "/../utility/session_utilities.php";
-require_once __DIR__ . "/../utility/token_utilities.php";
-require_once __DIR__ . "/../utility/validity_checks.php";
-require_once __DIR__ . "/../utility/pagination_utilities.php";
-require_once __DIR__ . "/../utility/log_utilities.php";
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/session_utilities.php";
+require_once $utility_folder . "/token_utilities.php";
+require_once $utility_folder . "/validity_checks.php";
+require_once $utility_folder . "/pagination_utilities.php";
+require_once $utility_folder . "/log_utilities.php";
 
-require_once __DIR__ . "/../class/UsersDatabaseManager.php";
+$class_folder = __DIR__ . "/../class";
+require_once $class_folder . "/UsersDatabaseManager.php";
 
 
 start_secure_session();

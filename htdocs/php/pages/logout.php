@@ -1,6 +1,9 @@
 <?php 
-require_once __DIR__ . "/../utility/session_utilities.php";
-require_once __DIR__ . "/../class/LogManager.php";
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/session_utilities.php";
+
+$class_folder = __DIR__ . "/../class";
+require_once $class_folder . "/LogManager.php";
 
 start_secure_session();
 $email = $_SESSION["email"] ?? null;

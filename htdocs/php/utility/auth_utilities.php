@@ -5,8 +5,10 @@ require_once __DIR__ . "/log_utilities.php";
 require_once __DIR__ . "/access_control.php";
 require_once __DIR__ . "/token_utilities.php";
 
-require_once __DIR__ . "/../class/UsersDatabaseManager.php";
-require_once __DIR__ . "/../class/MailManager.php";
+$class_folder = __DIR__ . "/../class";
+
+require_once $class_folder . "/UsersDatabaseManager.php";
+require_once $class_folder . "/MailManager.php";
 
 /**
  * Authenticates the user based on the request type.

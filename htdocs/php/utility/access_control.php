@@ -3,8 +3,10 @@
 require_once __DIR__ . "/validity_checks.php";
 require_once __DIR__ . "/log_utilities.php";
 
-require_once __DIR__ . "/../class/AccessDatabaseManager.php";
-require_once __DIR__ . "/../class/MailManager.php";
+$class_folder = __DIR__ . "/../class";
+
+require_once $class_folder . "/AccessDatabaseManager.php";
+require_once $class_folder . "/MailManager.php";
 
 const MAX_LOGIN_ACCESSES = 100;
 const MAX_IP_ACCESSES = 100;

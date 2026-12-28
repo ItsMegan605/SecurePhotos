@@ -1,7 +1,9 @@
 <?php
 
 require_once dirname($_SERVER['DOCUMENT_ROOT']) . "/lib/log/autoload.php";
-require_once __DIR__ . "/../utility/log_utilities.php";
+
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/log_utilities.php";
 
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;

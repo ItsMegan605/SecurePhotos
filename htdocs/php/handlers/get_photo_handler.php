@@ -1,11 +1,13 @@
 <?php
+$utility_folder = __DIR__ . "/../utility";
+require_once $utility_folder . "/session_utilities.php";
+require_once $utility_folder . "/validity_checks.php";
+require_once $utility_folder . "/log_utilities.php";
+require_once $utility_folder . "/user_utilities.php";
 
-require_once __DIR__ . "/../utility/session_utilities.php";
-require_once __DIR__ . "/../utility/validity_checks.php";
-require_once __DIR__ . "/../utility/log_utilities.php";
-require_once __DIR__ . "/../utility/user_utilities.php";
-require_once __DIR__ . "/../class/ImagesDatabaseManager.php";
-require_once __DIR__ . "/../class/LogManager.php";
+$class_folder = __DIR__ . "/../class";
+require_once $class_folder . "/ImagesDatabaseManager.php";
+require_once $class_folder . "/LogManager.php";
 
 const MIME = ["jpg"=>"image/jpeg","jpeg"=>"image/jpeg","png"=>"image/png","gif"=>"image/gif"];
 
