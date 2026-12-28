@@ -1,11 +1,11 @@
 <?php 
-$utility_folder = __DIR__ . "/../utility";
+$utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
 require_once $utility_folder . "/session_utilities.php";
 require_once $utility_folder . "/validity_checks.php";
 require_once $utility_folder . "/pagination_utilities.php";
 require_once $utility_folder . "/log_utilities.php";
 
-$class_folder = __DIR__ . "/../class";
+$class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
 require_once $class_folder . "/ImagesDatabaseManager.php";
 require_once $class_folder . "/LogManager.php";
 

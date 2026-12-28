@@ -22,7 +22,7 @@ abstract class DatabaseManager {
         if(!$this->connection){    
             http_response_code(500); 
             $this->log->dbError("Connection to the DB failed", ["error" => mysqli_connect_error()]);
-            include __DIR__ . "/../info/error.php";
+            include $_SERVER["DOCUMENT_ROOT"] . "/php/info/error.php";
             exit;
         }
         

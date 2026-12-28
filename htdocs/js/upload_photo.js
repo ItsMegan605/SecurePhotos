@@ -1,246 +1,249 @@
 "use strict";
 
-// Stessi limiti di upload_photo_handler.php
+// stessi limiti di upload_photo_handler.php
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const MAX_DES_LEN = 500;
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
 
 const UPLOAD_URL = "/php/handlers/upload_photo_handler.php";
-const PLACEHOLDER = "/Assets/placeholder.png";
-const BAD_IMG = "/Assets/badimg.png";
+const PLACEHOLDER = "/assets/placeholder.png";
+const BAD_IMG = "/assets/badimg.png";
 
-let fileInput = null;
+let file_input = null;
 let path = null;
 let preview = null;
 let submit = null;
-let removeBtn = null;
+let remove_button = null;
 let privilege_level = null;
 let img_description = null;
-let serverMsg = null;
-let imageDetails = null;
+let server_message = null;
+let image_details = null;
 
-// Tiene il file corrente valido da inviare
-let currentFile = null;
+let current_file = null;     // file valido pronto da inviare
 
-// true mentre la richiesta di upload è in corso
-let sending = false;
+// Token anti-CSRF: il primo viene da upload_photo.php (#token), poi ogni risposta
+// del server (anche di errore) ne contiene uno nuovo che sostituisce il vecchio.
+let csrf_token = null;
 
-// Token anti-CSRF: il primo viene da upload_photo.php (#token), poi l'handler
-// ne restituisce uno nuovo a ogni risposta (anche di errore) e lo sostituiamo.
-let csrfToken = null;
+// true mentre l'upload è in corso: finché non finisce non ne parte un altro
+let request_in_progress = false;
 
+
+function setServerMessage(text, color){
+    server_message.style.color = color;
+    server_message.textContent = text;
+}
 
 // Riporta la pagina allo stato iniziale (nessuna immagine scelta)
-function resetSelection() {
-    fileInput.value = "";
-    currentFile = null;
+function resetSelection(){
+    file_input.value = "";
+    current_file = null;
     path.style.color = "";
     path.textContent = "No image selected.";
     preview.src = PLACEHOLDER;
     submit.disabled = true;
-    removeBtn.disabled = true;
-    imageDetails.hidden = true;
+    remove_button.disabled = true;
+    image_details.hidden = true;
 }
 
-function setFileError(mess) {
-    fileInput.value = "";              // svuota l'input
-    currentFile = null;
+function setFileError(message){
+    file_input.value = "";
+    current_file = null;
     path.style.color = "red";
-    path.textContent = mess;
+    path.textContent = message;
     preview.src = BAD_IMG;
     submit.disabled = true;
-    removeBtn.disabled = false;        // permette di tornare al placeholder
-    imageDetails.hidden = true;
+    remove_button.disabled = false;      // permette di tornare al placeholder
+    image_details.hidden = true;
 }
 
-function setServerMessage(text, color) {
-    serverMsg.style.color = color;
-    serverMsg.textContent = text;
+// Restituisce l'estensione del file in minuscolo ("" se non c'è)
+function getExtension(file_name){
+    if(!file_name.includes("."))
+        return "";
+    return file_name.split(".").pop().toLowerCase();
 }
 
-// Controlla che i byte del file siano davvero un'immagine che il browser riesce a decodificare
-// (un file di testo rinominato in .png viene scartato qui).
-function decodeImage(dataUrl) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve();
-        img.onerror = () => reject();
-        img.src = dataUrl;
-    });
-}
+function checkFile(){
+    if(request_in_progress)
+        return;
 
-function readFile(file) {
-    return new Promise((resolve, reject) => {
-        const fr = new FileReader();
-        fr.onload = () => resolve(fr.result);
-        fr.onerror = () => reject();
-        fr.readAsDataURL(file);
-    });
-}
+    const file = file_input.files[0];
 
-async function checkFile() {
-    if (sending) return;
-
-    const file = fileInput.files[0];
-
-    // reset stato
     path.style.color = "";
-    serverMsg.textContent = "";
+    server_message.textContent = "";
     submit.disabled = true;
-    currentFile = null;
-    imageDetails.hidden = true;
+    current_file = null;
+    image_details.hidden = true;
 
     // nessun file (es. l'utente ha annullato la scelta)
-    if (!file) {
+    if(!file){
         resetSelection();
         return;
     }
 
-    removeBtn.disabled = false;
+    remove_button.disabled = false;
 
-    // controllo estensione (stessa lista di upload_photo_handler.php)
-    const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
-    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+    if(!ALLOWED_EXTENSIONS.includes(getExtension(file.name))){
         setFileError("Only JPG, PNG and GIF are allowed.");
         return;
     }
 
-    // controllo dimensione
-    if (file.size === 0) {
+    if(file.size === 0){
         setFileError("The file is empty.");
         return;
     }
-    if (file.size > MAX_FILE_SIZE) {
+
+    if(file.size > MAX_FILE_SIZE){
         setFileError("File must be under 2MB.");
         return;
     }
 
     path.textContent = "Loading preview...";
 
-    let dataUrl;
-    try {
-        dataUrl = await readFile(file);
-        await decodeImage(dataUrl);
-    } catch {
-        // l'utente potrebbe aver già scelto un altro file: l'errore riguarda solo questo
-        if (fileInput.files[0] === file)
+    // Legge il file e prova a mostrarlo come immagine: se il browser non riesce
+    // a decodificarlo (es. un file di testo rinominato in .png) il file viene scartato.
+    const reader = new FileReader();
+
+    reader.onerror = function(){
+        if(file_input.files[0] === file)
             setFileError("The file is not a valid image.");
-        return;
-    }
+    };
 
-    // se nel frattempo l'utente ha scelto un altro file (o ha rimosso questo), ignoro il risultato
-    if (fileInput.files[0] !== file)
-        return;
+    reader.onload = function(){
+        const img = new Image();
 
-    preview.src = dataUrl;
-    path.textContent = file.name;
-    currentFile = file;          // file pronto per l'invio
-    submit.disabled = false;     // abilita il bottone invia
-    imageDetails.hidden = false; // mostra privilegio e descrizione
+        img.onerror = function(){
+            if(file_input.files[0] === file)
+                setFileError("The file is not a valid image.");
+        };
+
+        img.onload = function(){
+            // se nel frattempo l'utente ha scelto un altro file (o ha rimosso questo), lo ignoro
+            if(file_input.files[0] !== file)
+                return;
+
+            preview.src = reader.result;
+            path.textContent = file.name;
+            current_file = file;
+            submit.disabled = false;
+            image_details.hidden = false;      // mostra privilegio e descrizione
+        };
+
+        img.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
 }
 
 // Blocca / sblocca i controlli durante l'invio
-function setSending(value) {
-    sending = value;
-    fileInput.disabled = value;              // disabilita anche la label "Choose image"
-    removeBtn.disabled = value || !currentFile;
-    submit.disabled = value || !currentFile;
+function setBusy(value){
+    request_in_progress = value;
+    file_input.disabled = value;
     privilege_level.disabled = value;
     img_description.disabled = value;
+    remove_button.disabled = value || current_file === null;
+    submit.disabled = value || current_file === null;
 }
 
-async function sendFile() {
-    if (!currentFile || sending) return;
+async function sendFile(){
+    if(request_in_progress || current_file === null)
+        return;
 
     const description = img_description.value;
 
-    // [...stringa].length conta i caratteri come mb_strlen del server (anche le emoji)
-    if ([...description].length > MAX_DES_LEN) {
-        setServerMessage(`Description is too long (max ${MAX_DES_LEN} characters).`, "red");
+    // Array.from conta i caratteri come mb_strlen del server (anche le emoji)
+    if(Array.from(description).length > MAX_DES_LEN){
+        setServerMessage("Description is too long (max " + MAX_DES_LEN + " characters).", "red");
         return;
     }
 
-    const formData = new FormData();
-    formData.append("photo", currentFile);
-    formData.append("privilege", privilege_level.value);
-    formData.append("anti_csrf_token", csrfToken);
+    const form_data = new FormData();
+    form_data.append("photo", current_file);
+    form_data.append("privilege", privilege_level.value);
+    form_data.append("anti_csrf_token", csrf_token);
+    if(description !== "")
+        form_data.append("description", description);
 
-    if (description !== "")
-        formData.append("description", description);
-
-    setSending(true);
+    setBusy(true);
     setServerMessage("Sending...", "black");
 
-    try {
+    try{
         const response = await fetch(UPLOAD_URL, {
             method: "POST",
-            body: formData
+            body: form_data
         });
 
-        const { outcome, token } = await readResponse(response);
+        // La risposta di solito è JSON { outcome, token }, ma alcune non lo sono
+        // (es. 403 "Not authenticated." se la sessione è scaduta): allora uso il testo così com'è.
+        const text = await response.text();
+        let outcome = text;
 
-        // anche per le risposte di errore: il server ha già cambiato token
-        if (token) csrfToken = token;
+        try{
+            const data = JSON.parse(text);
 
-        if (!response.ok) {
-            setServerMessage("Error" + (outcome ? ": " + outcome : ` (HTTP ${response.status})`), "red");
-        } else {
+            if(typeof data.outcome === "string")
+                outcome = data.outcome;
+            else
+                outcome = "";
+
+            // anche per le risposte di errore: il server ha già cambiato token
+            if(typeof data.token === "string")
+                csrf_token = data.token;
+        }catch(e){
+            // non è JSON: nessun token nuovo
+        }
+
+        if(!response.ok){
+            if(outcome !== "")
+                setServerMessage("Error: " + outcome, "red");
+            else
+                setServerMessage("Error (HTTP " + response.status + ")", "red");
+        }else{
             // upload riuscito: si riparte da zero, così la stessa foto non viene inviata due volte
-            sending = false;
             resetSelection();
             img_description.value = "";
             privilege_level.value = "NORMAL";
-            setServerMessage(outcome || "Photo uploaded correctly!", "green");
-        }
 
-    } catch (err) {
+            if(outcome !== "")
+                setServerMessage(outcome, "green");
+            else
+                setServerMessage("Photo uploaded correctly!", "green");
+        }
+    }catch(e){
         setServerMessage("Network error", "red");
     }
 
-    setSending(false);
+    setBusy(false);
 }
 
-// L'handler risponde in JSON { outcome: "...", token?: "..." }.
-// Alcune risposte non sono JSON (es. 403 "Not authenticated." se la sessione è scaduta):
-// in quel caso il testo diventa il messaggio e non c'è un token nuovo.
-async function readResponse(response) {
-    const text = await response.text();
-    try {
-        const data = JSON.parse(text);
-        return {
-            outcome: typeof data.outcome === "string" ? data.outcome : "",
-            token: typeof data.token === "string" ? data.token : null
-        };
-    } catch {
-        return { outcome: text, token: null };
-    }
-}
+function removeImage(){
+    if(request_in_progress)
+        return;
 
-function removeImage() {
-    if (sending) return;
     resetSelection();
-    serverMsg.textContent = "";
+    server_message.textContent = "";
 }
 
 
-function initialize() {
+function initialize(){
 
-    fileInput = document.getElementById("fileInput");
+    file_input = document.getElementById("fileInput");
     path = document.getElementById("path");
     preview = document.getElementById("preview");
     submit = document.getElementById("send_file");
-    removeBtn = document.getElementById("remove_image");
-    serverMsg = document.getElementById("server-message");
-    imageDetails = document.getElementById("image-details");
-
+    remove_button = document.getElementById("remove_image");
+    server_message = document.getElementById("server-message");
+    image_details = document.getElementById("image-details");
     img_description = document.getElementById("img-description");
     privilege_level = document.getElementById("privilege-level");
 
-    csrfToken = document.getElementById("token").value;
+    csrf_token = document.getElementById("token").value;
 
-    fileInput.addEventListener("change", checkFile);
+    file_input.addEventListener("change", checkFile);
     submit.addEventListener("click", sendFile);
-    removeBtn.addEventListener("click", removeImage);
+    remove_button.addEventListener("click", removeImage);
 }
+
 
 document.addEventListener("DOMContentLoaded", initialize);

@@ -8,13 +8,13 @@ $class_folder = __DIR__ . "/../class";
 require_once $class_folder . "/AccessDatabaseManager.php";
 require_once $class_folder . "/MailManager.php";
 
-const MAX_LOGIN_ACCESSES = 100;
-const MAX_IP_ACCESSES = 100;
+const MAX_LOGIN_ACCESSES = 3;
+const MAX_IP_ACCESSES = 20;
 
-const MAX_RECOVERY_MAILS = 10;
-const MAX_OTP_MAILS = 10;
-const MAX_REGISTRATION_MAILS = 10;
-const MAX_ALERT_MAILS = 10;
+const MAX_RECOVERY_MAILS = 3;
+const MAX_OTP_MAILS = 3;
+const MAX_REGISTRATION_MAILS = 3;
+const MAX_ALERT_MAILS = 3;
 
 
 /**

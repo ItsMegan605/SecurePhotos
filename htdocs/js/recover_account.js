@@ -1,88 +1,93 @@
 "use strict";
 
-/*
- * recover_account.js
- *
- * Controlli lato client per il form di cambio / recupero password:
- * - la nuova password (e la vecchia, se presente) deve rispettare lo stesso pattern del server
- * - "Repeat Password" deve essere uguale alla nuova password
- * - la nuova password deve essere diversa dalla vecchia
- * - la nuova password non deve contenere parti dello username o dell'email
- * Il bottone di invio resta disabilitato finché tutti i campi non sono validi,
- * così il form non viene inviato con dati che il server rifiuterebbe
- * (e il token di recupero non va perso per un errore di battitura).
- * Il server ricontrolla comunque tutto: questi controlli servono solo all'utente.
- */
+// Controlli lato client per il form di cambio / recupero password.
+// Il bottone resta disabilitato finché tutti i campi non sono validi:
+// così il token di recupero non va perso per un errore di battitura.
+// Il server ricontrolla comunque tutto: questi controlli servono solo all'utente.
 
-// Stessa regola di validity_checks.php (PASSW_PATTERN) e di index.js
+// stesse regole di validity_checks.php e di index.js
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
-
 const PASSWORD_HINT = "8-32 characters, with at least one lowercase letter, one uppercase letter, one digit and one symbol among @$!%*?&.#_-";
 
-// Stessa regola di validity_checks.php (MIN_FRAGMENT) e di index.js
+// lunghezza minima della sottostringa di username/email vietata nella password
 const MIN_FRAGMENT = 4;
 
-let form = null;            // username ed email dell'account sono nei suoi attributi data-*
-let oldPassword = null;     // null se l'utente arriva dal link della mail (campo assente)
-let newPassword = null;
-let retryPassword = null;
-let submitBtn = null;
-let requirements = null;    // elenco puntato dei requisiti dei campi
+let form = null;              // username ed email dell'account sono nei suoi attributi data-*
+let old_password = null;      // null se l'utente arriva dal link della mail (campo assente)
+let new_password = null;
+let retry_password = null;
+let submit = null;
+let requirements = null;      // elenco puntato dei requisiti dei campi
 
-function checkPasswordPattern(field) {
-    if (!PASSWORD_PATTERN.test(field.value))
-        field.setCustomValidity("Password is not valid: " + PASSWORD_HINT);
-    else
-        field.setCustomValidity("");
-}
 
-function checkPasswordsAreEqual() {
-    if (newPassword.value !== retryPassword.value)
-        retryPassword.setCustomValidity("Passwords do not match.");
-    else
-        retryPassword.setCustomValidity("");
-}
-
-function checkNewDiffersFromOld() {
-    // solo se la nuova password ha già superato il controllo del pattern
-    if (oldPassword && newPassword.validity.valid && newPassword.value === oldPassword.value)
-        newPassword.setCustomValidity("The new password must be different from the old one.");
-}
-
-// true se la password contiene almeno MIN_FRAGMENT caratteri consecutivi di identifier (senza distinguere maiuscole/minuscole)
-function containsFragment(passwordValue, identifier) {
-    const pwd = passwordValue.toLowerCase();
+// true se la password contiene almeno MIN_FRAGMENT caratteri consecutivi di identifier.
+// Il confronto non distingue maiuscole/minuscole.
+function containsFragment(password_value, identifier){
+    const pwd = password_value.toLowerCase();
     const id = identifier.toLowerCase();
 
-    for (let i = 0; i + MIN_FRAGMENT <= id.length; i++) {
-        if (pwd.includes(id.substring(i, i + MIN_FRAGMENT)))
+    for(let i = 0; i + MIN_FRAGMENT <= id.length; i++){
+        if(pwd.includes(id.substring(i, i + MIN_FRAGMENT)))
             return true;
     }
     return false;
 }
 
-function checkNewHasNoIdentifier() {
-    // solo se la nuova password ha già superato i controlli precedenti; dell'email conta solo la parte prima della @
-    if (newPassword.validity.valid
-        && (containsFragment(newPassword.value, form.dataset.username)
-            || containsFragment(newPassword.value, form.dataset.email.split("@")[0])))
-        newPassword.setCustomValidity("Password must not contain parts of the username or email");
+// Dell'email si considera solo la parte prima della @
+function passwordContainsIdentifier(password_value){
+    return containsFragment(password_value, form.dataset.username)
+        || containsFragment(password_value, form.dataset.email.split("@")[0]);
 }
 
-function getRequirements(field) {
-    switch (field) {
-        case oldPassword:
+function checkOldPassword(){
+    if(!PASSWORD_PATTERN.test(old_password.value))
+        old_password.setCustomValidity("Password is not valid: " + PASSWORD_HINT);
+    else
+        old_password.setCustomValidity("");
+}
+
+function checkNewPassword(){
+    if(!PASSWORD_PATTERN.test(new_password.value))
+        new_password.setCustomValidity("Password is not valid: " + PASSWORD_HINT);
+    else if(old_password !== null && new_password.value === old_password.value)
+        new_password.setCustomValidity("The new password must be different from the old one.");
+    else if(passwordContainsIdentifier(new_password.value))
+        new_password.setCustomValidity("Password must not contain parts of the username or email");
+    else
+        new_password.setCustomValidity("");
+}
+
+function checkPasswordsAreEqual(){
+    if(new_password.value !== retry_password.value)
+        retry_password.setCustomValidity("Passwords do not match.");
+    else
+        retry_password.setCustomValidity("");
+}
+
+function checkAllValidities(elements){
+    let valid = true;
+
+    for(let elem of elements){
+        valid = valid && elem.checkValidity();
+    }
+
+    return valid;
+}
+
+function getRequirements(field){
+    switch(field){
+        case old_password:
             return ["Old Password: " + PASSWORD_HINT];
-        case newPassword: {
+        case new_password: {
             const list = [
                 "New Password: " + PASSWORD_HINT,
                 "New Password: no parts of the username or email"
             ];
-            if (oldPassword)
+            if(old_password !== null)
                 list.push("New Password: different from the old one");
             return list;
         }
-        case retryPassword:
+        case retry_password:
             return ["Repeat Password: must match the new password"];
         default:
             return [];
@@ -90,10 +95,10 @@ function getRequirements(field) {
 }
 
 // Elenca sotto il form i requisiti di ogni campo: restano visibili finché il campo non è valido
-function showRequirements(fields){
+function showRequirements(elements){
     const items = [];
 
-    for(const field of fields){
+    for(const field of elements){
         if(field.validity.valid)
             continue;
 
@@ -108,37 +113,46 @@ function showRequirements(fields){
     requirements.hidden = items.length === 0;
 }
 
-function checkInputs() {
-    if (oldPassword) checkPasswordPattern(oldPassword);
-    checkPasswordPattern(newPassword);
-    checkNewDiffersFromOld();
-    checkNewHasNoIdentifier();
+
+function checkInputs(){
+
+    let elements = [new_password, retry_password];
+
+    if(old_password !== null){
+        checkOldPassword();
+        elements = [old_password, new_password, retry_password];
+    }
+
+    checkNewPassword();
     checkPasswordsAreEqual();
 
-    const fields = [oldPassword, newPassword, retryPassword].filter((field) => field !== null);
-
-    submitBtn.disabled = !fields.every((field) => field.checkValidity());
-    showRequirements(fields);
+    submit.disabled = !checkAllValidities(elements);
+    showRequirements(elements);
 }
 
-function initialize() {
+
+function initialize(){
+
     form = document.getElementById("auth_form");
-    oldPassword = document.getElementById("old_password");   // può non esserci
-    newPassword = document.getElementById("new_password");
-    retryPassword = document.getElementById("retry_password");
-    submitBtn = document.getElementById("submit");
+
+    old_password = document.getElementById("old_password");     // può non esserci
+    new_password = document.getElementById("new_password");
+    retry_password = document.getElementById("retry_password");
+    submit = document.getElementById("submit");
 
     // elenco dei requisiti ancora da soddisfare, subito dopo il form
     requirements = document.createElement("ul");
     requirements.id = "requirements";
     form.after(requirements);
 
-    if (oldPassword) oldPassword.addEventListener("input", checkInputs);
-    newPassword.addEventListener("input", checkInputs);
-    retryPassword.addEventListener("input", checkInputs);
+    if(old_password !== null)
+        old_password.addEventListener("input", checkInputs);
+    new_password.addEventListener("input", checkInputs);
+    retry_password.addEventListener("input", checkInputs);
 
-    submitBtn.disabled = true;
+    submit.disabled = true;
     checkInputs();
 }
+
 
 document.addEventListener("DOMContentLoaded", initialize);

@@ -1,18 +1,17 @@
 <?php 
-    $utility_folder = __DIR__ . "/php/utility";
+    $utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
     require_once $utility_folder . "/auth_utilities.php";
     require_once $utility_folder . "/session_utilities.php";
     require_once $utility_folder . "/token_utilities.php";
     require_once $utility_folder . "/validity_checks.php";
     
-    $class_folder = __DIR__ . "/php/class";
+    $class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
     require_once $class_folder . "/LogManager.php";
 
     start_secure_session();
 
-    
     if(is_authenticated()){ // user is already logged in, and is redirected to main page
-        header("Location: ./php/pages/main_menu.php");
+        header("Location: /php/pages/main_menu.php");
         exit;
     }
 
@@ -20,38 +19,37 @@
 
     $csrf_token_valid = csrf_tokens_are_valid();
     unset_csrf_token();
-    
 
     $log = new LogManager("index");
 
     if(!empty($_POST)){
         if(is_POST_string("TYPE")){
-            if($csrf_token_valid){   // aggiungere log!
-               $error = authenticate();    // aggiungere log!
+            if($csrf_token_valid){ 
+               $error = authenticate();    
             }else{
                 $log->warning("Invalid csrf tokens");
-                $error = "Authentication error";
+                $error = "Invalid request";
             }
         }else{
             log_bad_index_request($log);
             $error = "Invalid request";
         }
                 
-        if($error === ""){ // per login, qua si deve entrare sempre se i parametri sono validi
+        if($error === ""){ // if inputs are correct, we enter here regardless
             session_regenerate_id(true);
 
             switch ($_POST["TYPE"]) {
             
                 case "Login": 
-                    include __DIR__ . "/php/info/otp_check.php";
+                    include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/otp_check.php";
                     break;
                     
                 case "Register":
-                    include __DIR__ . "/php/info/mail_sent.php"; 
+                    include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/mail_sent.html"; 
                     break; 
 
                 case "Check_OTP":
-                    header("Location: ./php/pages/main_menu.php");
+                    header("Location: /php/pages/main_menu.php");
                     break;
 
                 default:
@@ -77,7 +75,7 @@
 <body>
     <div id="page-background">
     <h1>
-        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h2>Welcome to our beautiful website</h2>
     <h3 id="auth-banner">Login to our service</h3>

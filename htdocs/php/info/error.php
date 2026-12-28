@@ -1,7 +1,7 @@
 <?php
 
 if(http_response_code() < 400){
-    $utility_folder = __DIR__ . "/../utility";
+    $utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
     require_once $utility_folder . "/session_utilities.php";
     require_once $utility_folder . "/validity_checks.php";
     require_once $utility_folder . "/log_utilities.php";
@@ -34,7 +34,7 @@ if(http_response_code() < 400){
 <body>
     <div id ="page-background">
     <h1>
-        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h1>Error page</h1>
 

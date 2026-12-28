@@ -1,12 +1,12 @@
 <?php
 
-$utility_folder = __DIR__ . "/../utility";
+$utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
 require_once $utility_folder . "/session_utilities.php";
 require_once $utility_folder . "/validity_checks.php";
 require_once $utility_folder . "/token_utilities.php";
 require_once $utility_folder . "/log_utilities.php";
 
-$class_folder = __DIR__ . "/../class";
+$class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
 require_once $class_folder . "/UsersDatabaseManager.php";
 
 start_secure_session();
@@ -34,7 +34,7 @@ if(tokens_are_valid("email")){
         clear_session();  
         //$log->error("Mail verification failed");
         http_response_code(500);
-        include __DIR__ . "/../info/error.php";
+        include __DIR__ . "/error.php";
         exit;
     }
 
@@ -50,7 +50,7 @@ else{
     $log->warning("Invalid email token");
     unset_token("email");
     http_response_code(400);
-    include __DIR__ . "/../info/error.php";
+    include __DIR__ . "/error.php";
     exit;
 }
 ?>
@@ -69,7 +69,7 @@ else{
 <body>
     <div id ="page-background">
     <h1>
-        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h1>Mail verification succeeded</h1>
 

@@ -1,13 +1,14 @@
 <?php
 
-$utility_folder = __DIR__ . "/../utility";
+$utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
+
 require_once $utility_folder . "/session_utilities.php";
 require_once $utility_folder . "/validity_checks.php";
 require_once $utility_folder . "/token_utilities.php";
 require_once $utility_folder . "/log_utilities.php";
 require_once $utility_folder . "/access_control.php";
 
-$class_folder = __DIR__ . "/../class";
+$class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
 require_once $class_folder . "/UsersDatabaseManager.php";
 require_once $class_folder . "/MailManager.php";
 require_once $class_folder . "/LogManager.php";
@@ -79,7 +80,7 @@ $token = generate_csrf_token();
 <body>
     <div id="page-background">
     <h1>
-        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h3 id="auth-banner">Recover your account</h3>
     

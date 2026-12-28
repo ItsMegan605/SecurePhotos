@@ -1,12 +1,11 @@
 <?php
-$utility_folder = __DIR__ . "/../utility";
+$utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
 require_once $utility_folder . "/session_utilities.php";
 require_once $utility_folder . "/validity_checks.php";
 require_once $utility_folder . "/token_utilities.php";
 require_once $utility_folder . "/recovery_utilities.php";
 
-
-$class_folder = __DIR__ . "/../class";
+$class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
 require_once $class_folder . "/MailManager.php";
 require_once $class_folder . "/LogManager.php";
 
@@ -38,7 +37,7 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
             $error = "Invalid inputs";
         }else{
             change_password_attempt();
-            include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
+            include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; // redirection regardless of outcome
             exit;        
         }
     }
@@ -59,7 +58,7 @@ elseif(tokens_are_valid("change_password", FROM_POST)
         unset_all_recovery_tokens();
         recovery_password_attempt($recovery_email);
         
-        include __DIR__ . "/../info/password_changed.php"; // redirection regardless of outcome
+        include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; // redirection regardless of outcome
         exit;        
 }
 else{
@@ -88,7 +87,7 @@ $token = generate_csrf_token();
 <body>
     <div id="page-background">
     <h1>
-        <img src="/Assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
     </h1>
     <h3 id="auth-banner">Change your password</h3>
     
