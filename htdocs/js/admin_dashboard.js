@@ -25,12 +25,12 @@ let current_page = 1;
 let total_pages = 1;
 let current_search = "";     // testo dell'ultima ricerca: le frecce sfogliano questa
 
-// Token anti-CSRF: il primo viene da dashboard.php (#token), poi ogni risposta
-// del server (anche di errore) ne contiene uno nuovo che sostituisce il vecchio.
+// Token anti-CSRF, usato solo per il cambio ruolo: il primo viene da dashboard.php (#token),
+// poi ogni risposta di change_role_handler.php (anche di errore) ne contiene uno nuovo.
 let csrf_token = null;
 
-// true mentre una richiesta è in corso: finché non finisce non ne parte un'altra,
-// così ogni richiesta usa il token restituito dalla precedente
+// true mentre una richiesta è in corso: finché non finisce non ne parte un'altra
+// (niente doppi click, e ogni cambio ruolo usa il token restituito dal precedente)
 let request_in_progress = false;
 
 
@@ -91,6 +91,24 @@ async function sendPost(url, body){
     return { ok: response.ok, status: response.status, data: data };
 }
 
+// Invia una GET (sola lettura, nessun token anti-CSRF).
+// Restituisce { ok, status, data } dove data è il JSON della risposta (o null).
+async function sendGet(url, params){
+    const response = await fetch(url + "?" + params.toString(), {
+        method: "GET"
+    });
+
+    // le risposte di errore di get_users_handler.php non hanno corpo
+    let data = null;
+    try{
+        data = await response.json();
+    }catch(e){
+        data = null;
+    }
+
+    return { ok: response.ok, status: response.status, data: data };
+}
+
 
 function startSearch(){
     if(request_in_progress)
@@ -115,14 +133,14 @@ async function loadUsers(page_num){
     setBusy(true);
     search_status.textContent = "Loading...";
 
-    // i parametri di ricerca vanno nell'URL ($_GET), il token nel corpo ($_POST)
+    // i parametri di ricerca vanno nell'URL: PHP li legge in $_GET
     const params = new URLSearchParams();
     params.append("page_size", PAGE_SIZE);
     params.append("page_num", page_num);
     params.append("substring", current_search);
 
     try{
-        const result = await sendPost(USERS_URL + "?" + params.toString(), new URLSearchParams());
+        const result = await sendGet(USERS_URL, params);
 
         if(!result.ok || result.data === null){
             search_status.textContent = "Error while loading users.";

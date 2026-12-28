@@ -228,7 +228,7 @@ function log_bad_file_upload(LogManager $log){
     elseif($_FILES["photo"]["error"] !== UPLOAD_ERR_OK)
         $content["reason"] = "Upload failed";
     else
-        $content["reason"] = "Unknown"; // base case
+        $content["reason"] = "Unknown"; 
 
     $log->warning("Image upload", $content);
 }
@@ -290,7 +290,7 @@ function log_bad_role_change(LogManager $log, $field = ""){
     elseif(!is_string($_POST[$field])){
         $content["reason"] = $field . " not string";
         $content["received_" . $field . "_type"] = gettype($_POST[$field]);
-    }else{ // either pear or wild pear
+    }else{ 
         $content["reason"] = $field . " invalid";
         $content["received_" . $field] = $_POST[$field];
     }

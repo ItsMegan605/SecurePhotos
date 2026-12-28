@@ -25,7 +25,7 @@ if(!is_authenticated()){
     <title>Search Photo</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/search.css">
-    <script src="/js/search_photo.js"></script>
+    <script src="/js/browse_photos.js"></script>
 </head>
 
 <body>
@@ -36,13 +36,10 @@ if(!is_authenticated()){
         </h1>
         <h1>Search Photo</h1>
 
-        <!-- Messaggio di stato: aggiornato dal JS (caricamento / n. risultati / errore) -->
         <h2 id="status">Loading...</h2>
 
-        <!-- Griglia delle foto: il JS ci inserisce un .photo-box per ogni immagine -->
         <div id="photos-container"></div>
 
-        <!-- Paginazione: frecce gestite dal JS, nascosta se c'è una sola pagina -->
         <nav id="pagination" class="pagination" hidden>
             <button type="button" id="prev-page" class="page-arrow" aria-label="Previous page">&#8592;</button>
             <span id="page-indicator" class="page-indicator">1 / 1</span>

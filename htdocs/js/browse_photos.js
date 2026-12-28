@@ -5,8 +5,8 @@ const PAGE_SIZE = 8;
 // oltre questa lunghezza la descrizione nell'anteprima viene accorciata con "…"
 const CAPTION_PREVIEW_LEN = 80;
 
-const SEARCH_URL = "/php/handlers/send_photo_handler.php";
-const PHOTO_URL = "/php/handlers/get_photo_handler.php";
+const SEARCH_URL = "/php/handlers/browse_photo_handler.php";
+const PHOTO_URL = "/php/handlers/fetch_photo_handler.php";
 
 let status_text = null;
 let container = null;

@@ -77,8 +77,7 @@ function unset_all_recovery_tokens(){
     unset_token("change_password");
 }
 
-// OTP
-
+// OTP tokens
 function generate_OTP_token(){
     $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     $max = strlen($alphabet) - 1;
@@ -99,7 +98,6 @@ function is_OTP_present(){
 }
 
 // auth
-
 function unset_all_temp_credentials(){
 
     // registration

@@ -1,8 +1,6 @@
 <?php
 
-
 require_once __DIR__ . "/validity_checks.php";
-
 $class_folder = __DIR__ . "/../class";
 
 require_once $class_folder . "/UsersDatabaseManager.php";

@@ -47,10 +47,9 @@ function get_pagination_parameters(){
     if(is_null($page_num) || is_null($page_size))
         return [null, null];
     
+    // ctype_digit excludes all non-numeric inputs (negative numbers, exponential)
 
-    // ctype_digit accetta solo cifre: esclude negativi, decimali ("1.5") e notazione esponenziale ("1e3")
-
-    if(!ctype_digit($page_num) || strlen($page_num) > 15 || !ctype_digit($page_size) || strlen($page_size) > 2){ // cosa cambia da filter var con FILTER_VALIDATE_INT
+    if(!ctype_digit($page_num) || strlen($page_num) > 15 || !ctype_digit($page_size) || strlen($page_size) > 2){ 
         $log->warning("Invalid inputs",["page_num" => $page_num, "page_size" => $page_size]);
         return [null, null];
     }
@@ -58,7 +57,7 @@ function get_pagination_parameters(){
     $page_size = (int)$page_size;
     $page_num  = (int)$page_num;
 
-    // le pagine partono da 1, page_size tra 1 e MAX_PAGE_SIZE
+    // pages start from 1, page_size -> [1, MAX_PAGE_SIZE]
     if($page_size < 1 || $page_size > MAX_PAGE_SIZE || $page_num < 1){
         $log->warning("Inputs OOB",["page_num" => $page_num, "page_size" => $page_size]);
         return [null, null];

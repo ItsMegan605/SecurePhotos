@@ -1,4 +1,5 @@
 <?php 
+
     $utility_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/utility";
     require_once $utility_folder . "/auth_utilities.php";
     require_once $utility_folder . "/session_utilities.php";
@@ -25,7 +26,7 @@
     if(!empty($_POST)){
         if(is_POST_string("TYPE")){
             if($csrf_token_valid){ 
-               $error = authenticate();    
+                $error = authenticate();    
             }else{
                 $log->warning("Invalid csrf tokens");
                 $error = "Invalid request";
@@ -70,6 +71,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Secure Photos</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/password_rules.js"></script>
     <script src="js/index.js"></script>
 </head>
 <body>
@@ -87,13 +89,13 @@
             <input class="placeholder" id="username" name="username" type="text" pattern="^[A-Z0-9a-z_]{5,18}$" placeholder="Gianni" hidden>
             
             <label class= "info-label"  for="email" >Email:</label>
-            <input class="placeholder" id="email" name="email" type="email" maxlength="40" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@pancakes.com">
+            <input class="placeholder" id="email" name="email" type="email" maxlength="40" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" required placeholder="gianni@hotmail.com">
 
             <label class= "info-label" for="password">Password:</label>
             <input class="placeholder"id="password" name="password" type="password"  required placeholder="SecurePassword1!">
             
             <label class= "info-label" id="label-retry" for="retry_password" hidden>Repeat Password:</label>
-            <input class="placeholder" id="retry_password" name="retry_password" type="password" disabled hidden placeholder="...">
+            <input class="placeholder" id="retry_password" type="password" disabled hidden placeholder="...">
             
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token) ?>" required>
 

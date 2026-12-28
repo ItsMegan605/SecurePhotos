@@ -11,7 +11,7 @@ require_once $class_folder . "/UsersDatabaseManager.php";
 
 start_secure_session();
 
-if(is_authenticated()){ // user is already logged in, and is redirected to main page
+if(is_authenticated()){ // user is already logged in
     log_info_page_request(__FILE__);
     log_with_auth_request(__FILE__);
     header("Location: /php/pages/main_menu.php");
@@ -30,9 +30,8 @@ if(tokens_are_valid("email")){
     
     $db = new UsersDatabaseManager();
 
-    if(!$db->insertUser($username, $password, $email)){ // insertUser already logs its failure
+    if(!$db->insertUser($username, $password, $email)){
         clear_session();  
-        //$log->error("Mail verification failed");
         http_response_code(500);
         include __DIR__ . "/error.php";
         exit;
@@ -55,7 +54,6 @@ else{
 }
 ?>
 
-<!----------------- Web page ------------------>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,13 +66,12 @@ else{
 </head>
 <body>
     <div id ="page-background">
-    <h1>
-        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
-    </h1>
-    <h1>Mail verification succeeded</h1>
+        <h1>
+            <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        </h1>
+        <h1>Mail verification succeeded</h1>
 
-    <a href="../pages/main_menu.php" class="click-action">Back to main menu</a>
-
+        <a href="../pages/main_menu.php" class="click-action">Back to main menu</a>
     </div>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // stessi limiti di upload_photo_handler.php
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const MAX_DES_LEN = 500;
-const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
+const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "jfif", "png", "gif", "bmp", "webp", "ico"];
 
 const UPLOAD_URL = "/php/handlers/upload_photo_handler.php";
 const PLACEHOLDER = "/assets/placeholder.png";
@@ -85,7 +85,7 @@ function checkFile(){
     remove_button.disabled = false;
 
     if(!ALLOWED_EXTENSIONS.includes(getExtension(file.name))){
-        setFileError("Only JPG, PNG and GIF are allowed.");
+        setFileError("Only JPG, JPEG, JFIF, PNG, GIF, BMP, WEBP and ICO are allowed.");
         return;
     }
 

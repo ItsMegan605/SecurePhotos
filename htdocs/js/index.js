@@ -15,33 +15,7 @@ let requirements = null;     // elenco puntato dei requisiti dei campi
 
 let current_mode = LOGIN_MODE;
 
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,32}$/;
-const PASSWORD_HINT = "8-32 characters, with at least one lowercase letter, one uppercase letter, one digit and one symbol among @$!%*?&.#_-";
-
-
-// lunghezza minima della sottostringa di username/email vietata nella password
-const MIN_FRAGMENT = 4;
-
-// true se la password contiene almeno MIN_FRAGMENT caratteri consecutivi di identifier.
-// Il confronto non distingue maiuscole/minuscole.
-function containsFragment(passwordValue, identifier) {
-    const pwd = passwordValue.toLowerCase();
-    const id = identifier.toLowerCase();
-
-    // basta controllare le finestre di lunghezza esattamente MIN_FRAGMENT:
-    // se una sottostringa più lunga è contenuta, lo è anche ognuna delle sue sottostringhe da 4
-    for (let i = 0; i + MIN_FRAGMENT <= id.length; i++) {
-        if (pwd.includes(id.substring(i, i + MIN_FRAGMENT)))
-            return true;
-    }
-    return false;
-}
-
-// Dell'email si considera solo la parte prima della @: il dominio (es. gmail.com) non identifica l'utente
-function passwordContainsIdentifier(passwordValue, usernameValue, emailValue) {
-    return containsFragment(passwordValue, usernameValue)
-        || containsFragment(passwordValue, emailValue.split("@")[0]);
-}
+// PASSWORD_PATTERN, PASSWORD_HINT e passwordContainsIdentifier vengono da password_rules.js
 
 function checkPasswordPattern() {
     if (!PASSWORD_PATTERN.test(password.value))
@@ -54,20 +28,10 @@ function checkPasswordPattern() {
 
 
 function checkPasswordsAreEqual(){
-    if(password.value.localeCompare(retry_password.value)){
+    if(password.value !== retry_password.value)
         retry_password.setCustomValidity("Passwords do not match.");
-    }else
+    else
         retry_password.setCustomValidity("");
-}
-
-function checkAllValidities(elements){
-    let valid = true;
-
-    for(let elem of elements){
-        valid = valid && elem.checkValidity();
-    }
-
-    return valid;
 }
 
 function getRequirements(field){
@@ -116,9 +80,10 @@ function checkInputs(){
 
     const submitBtn = document.getElementById("submit");
 
+    // i campi nascosti in login sono disabled, quindi form.checkValidity() li ignora
+    submitBtn.disabled = !form.checkValidity();
+
     const elements = (current_mode === LOGIN_MODE) ? [email, password] : [username, email, password, retry_password];
-    
-    submitBtn.disabled = !checkAllValidities(elements);
     showRequirements(elements);
 
 }
@@ -152,7 +117,6 @@ function changeMode(){
     const submitBtn = document.getElementById("submit");
     submitBtn.value = button_values[next_mode];
     submitBtn.textContent = button_values[next_mode];
-    submitBtn.disabled = true;
 
     const username_label = document.getElementById("label-username");
     const retry_label = document.getElementById("label-retry");
@@ -209,10 +173,7 @@ function initialize(){
     password.addEventListener("input", checkInputs);
     retry_password.addEventListener("input", checkInputs);
 
-    const submitBtn = document.getElementById("submit");
-    submitBtn.disabled = true;
-
-    checkInputs(); 
+    checkInputs();
 
 
     let last_mode = document.getElementById("last_mode");

@@ -4,11 +4,6 @@ $class_folder = __DIR__ . "/../class";
 
 require_once $class_folder . "/UsersDatabaseManager.php";
 
-/**
- * Identifiers of the account whose password is being changed, always taken from the session (never from the request).
- * 
- * @return array [username, email], empty strings if unknown.
- */
 function get_account_identifiers(){ 
 
     if(is_authenticated())

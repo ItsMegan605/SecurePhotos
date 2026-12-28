@@ -11,7 +11,6 @@ class AccessDatabaseManager extends DatabaseManager{
     const EMAIL_BLOCK_DURATION = 30;     
     const IP_BLOCK_DURATION = 30;
 
-    // registrazione e gli otp e recovery account
     public function countEmailAccesses($email, $access_type){
         
         $email_window = self::EMAIL_ACCESS_WINDOW;
@@ -24,8 +23,8 @@ class AccessDatabaseManager extends DatabaseManager{
                 break;
 
             case 'LOGIN_FAIL':
-            case 'OTP_FAIL': // togliere?
-                // only failures inside the window AND after the last password change:
+            case 'OTP_FAIL':
+                // only failures inside the window AND after the last password change
                 // changing the password unlocks the account, so older failures must not re-block it
                 $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS accesses FROM access WHERE email = ? AND (access_type = 'LOGIN_FAIL' OR access_type = 'OTP_FAIL') AND timestamp >= NOW() - INTERVAL ? MINUTE AND timestamp > (SELECT password_changed_at FROM users WHERE email = ?);");
                 mysqli_stmt_bind_param($query,"sis", $email, $email_window, $email);
@@ -121,7 +120,7 @@ class AccessDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
 
-        return (bool)$rows;         // il problema è che se qui fallisce la query che facciamo
+        return (bool)$rows;      
     }
 
     public function blacklistIP($ip_address){
@@ -137,7 +136,7 @@ class AccessDatabaseManager extends DatabaseManager{
 
         mysqli_stmt_close($query);
 
-        return $response_ok;    // controllare l'esito della query
+        return $response_ok;
     }
 
 

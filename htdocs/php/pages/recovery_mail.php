@@ -44,7 +44,6 @@ if(!empty($_POST)){
             $mail = new MailManager($email);
             unset_all_recovery_tokens();
             
-            //se user = null, errore nel db -> loggato dal metodo
             if($user === false)
                 $log->warning("Non-existent user requested", ["email" => $email]);
             elseif(!is_null($user) && can_send_email($email, "RECOVERY_MAIL") && $mail->sendRecoveryMail()){
@@ -87,12 +86,12 @@ $token = generate_csrf_token();
         <form id="auth_form" action="recovery_mail.php" method="POST">
             <?php if($msg !== "") echo "<p>" . htmlspecialchars($msg) . "</p>"; ?>
             <label class= "info-label"  for="recovery_email">Email:</label>
-            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" maxlength="40" required placeholder="gianni@pancakes.com">
+            <input class="placeholder" id="recovery_email" name="recovery_email" type="email" pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" maxlength="40" required placeholder="gianni@hotmail.com">
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token)?>">
             
             <button type="submit" id="submit" name="TYPE" value="SendMail">Send Mail</button>
         </form>
-        <a href="/index.php" class="click-action">Back to Initial Page</a>
+        <a href="/index.php" class="click-action">Back to initial page</a>
 
     </div>
 </body>

@@ -11,7 +11,8 @@ require_once $class_folder . "/ImagesDatabaseManager.php";
 require_once $class_folder . "/LogManager.php";
 
 
-const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "gif"];
+const ALLOWED_TYPES = [ "jpg"  => IMAGETYPE_JPEG, "jpeg" => IMAGETYPE_JPEG, "jfif" => IMAGETYPE_JPEG, "png"  => IMAGETYPE_PNG, 
+                        "gif"  => IMAGETYPE_GIF, "bmp"  => IMAGETYPE_BMP, "webp" => IMAGETYPE_WEBP, "ico"  => IMAGETYPE_ICO ];
 const MAX_DESCRIPTION_SIZE = 500;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const NUM_TRIES = 5;
@@ -33,7 +34,7 @@ start_secure_session();
 if(!is_authenticated()){
     log_no_auth_request(__FILE__);
     http_response_code(403);
-    echo "Not authenticated.";
+    sendResponse("Not authenticated.");
     exit;
 }
 
@@ -64,7 +65,6 @@ else
 if($premium && has_role("NORMAL")){
     
     $log->warning("Unprivileged user attempted privileged upload");
-
     http_response_code(403);
     sendResponse("You can't upload premium images.", $token);
     exit;
@@ -73,7 +73,7 @@ if($premium && has_role("NORMAL")){
 if(!isset($_FILES["photo"]) || !is_string($_FILES["photo"]["name"]) || $_FILES["photo"]["error"] !== UPLOAD_ERR_OK){
     log_bad_file_upload($log);
     http_response_code(400);
-    sendResponse("Invalid file parameters.", $token);
+    sendResponse("Invalid upload.", $token);
     exit;
 }
 
@@ -82,7 +82,7 @@ $file_size = $_FILES["photo"]["size"];
 
 $fileExt = strtolower(pathinfo($_FILES["photo"]["name"], PATHINFO_EXTENSION));
 
-if (!in_array($fileExt, ALLOWED_EXTENSIONS)){
+if (!array_key_exists($fileExt, ALLOWED_TYPES)){
     log_bad_file_extension($log,$fileExt);
     http_response_code(400);
     sendResponse("Forbidden extension", $token);
@@ -96,8 +96,9 @@ if ($file_size <= 0 || $file_size > MAX_FILE_SIZE) {
     exit;
 }
 
-$info = getimagesize($tmpName);   // false se non è un'immagine
-if($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true)){
+//false if not an image. type and extension must match
+$info = getimagesize($tmpName);
+if($info === false || $info[2] !== ALLOWED_TYPES[$fileExt]){
     log_bad_file_content($log, $info);
     http_response_code(400);
     sendResponse("Not a valid image.", $token);
@@ -117,6 +118,7 @@ $file_id = "";
 $path = "";
 $can_create = false;
 
+// handles rare name collisions
 for($i = 0; $i < NUM_TRIES; $i++){ 
 
     $file_id = bin2hex(random_bytes(16)) . "." . $fileExt;

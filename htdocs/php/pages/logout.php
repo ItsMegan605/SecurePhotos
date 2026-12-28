@@ -5,7 +5,7 @@ require_once $utility_folder . "/session_utilities.php";
 $class_folder = dirname($_SERVER['DOCUMENT_ROOT']) . "/private/class";
 require_once $class_folder . "/LogManager.php";
 
-start_secure_session();
+start_secure_session(); // session timeout could perform logout here
 
 $email = $_SESSION["email"] ?? null;
 
@@ -18,6 +18,6 @@ if($email !== null)
 else
     $log->warning("Logout attempted without previous authentication");
 
-header("Location: /index.php"); // absolute
+header("Location: /index.php");
 exit();
 ?>

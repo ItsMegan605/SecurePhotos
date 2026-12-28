@@ -3,7 +3,6 @@ session_unset();  // logout
 session_regenerate_id(true);
 ?>
 
-<!----------------- Web page ------------------>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,14 +15,13 @@ session_regenerate_id(true);
 </head>
 <body>
     <div id ="page-background">
-    <h1>
-        <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
-    </h1>
-    <h1>Operation completed</h1>
-    <h2>A mail has been sent to your account with the outcome of the operation</h2>
+        <h1>
+            <img src="/assets/logo.png" alt="SecurePhotosLogo" class="logo">
+        </h1>
+        <h1>Operation completed</h1>
+        <h2>A mail has been sent to your account with the outcome of the operation</h2>
 
-    <a href="/index.php" class="click-action">Go Back</a>
-
+        <a href="/index.php" class="click-action">Go Back</a>
     </div>
 </body>
 </html>

@@ -10,7 +10,7 @@ require_once $utility_folder . "/token_utilities.php";
 use PHPMailer\PHPMailer\PHPMailer;
 
 const VERIFICATION_PAGE = "/php/info/mail_verified.php";
-const RECOVERY_PAGE = "/php/pages/recover_account.php";
+const RECOVERY_PAGE = "/php/pages/change_password.php";
 
 class MailManager{
     
@@ -63,11 +63,11 @@ class MailManager{
 
     // consequence of having different development setups
     private function getHttpHost(){
-        $hostPattern = "/^localhost(:\d{1,5})?\z/"; // \z (non $): $ accetterebbe un \n finale
+        $hostPattern = "/^localhost(:\d{1,5})?\z/"; // regex for liveshare -> localhost:port
         if(preg_match($hostPattern, $_SERVER['HTTP_HOST']))
             return $_SERVER['HTTP_HOST'];
         else
-            return "vm";
+            return "vm"; 
     }
 
     public function sendVerificationMail(){
@@ -168,7 +168,6 @@ class MailManager{
 
         return $outcome;
     }
-    
 }
 
 ?>

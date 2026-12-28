@@ -17,31 +17,26 @@ const MAX_REGISTRATION_MAILS = 3;
 const MAX_ALERT_MAILS = 3;
 
 
-/**
- *  Applies regex patterns to the input fields.
- * 
- * @return string error message if validation fails, empty string otherwise.
- */
-function checkInput($username, $password, $email){
+function check_registration_inputs($username, $password, $email){
     
     $log = new LogManager("check_input");
-    $error ="";
+    $error = "";
     $prefix =  "The following fields are invalid: [ ";
     
-    $invalid_inputs = [];
+    $invalid_inputs = []; // LOG
 
     if(!is_valid_username($username)){
-        $error= $error . "username ";  
+        $error = $error . "username ";  
         $invalid_inputs["username"] = $username;    
     }
 
     if(!is_valid_password($password) || password_contains_identifier($password, $username, $email)){
-        $error= $error . "password ";
+        $error = $error . "password ";
         $invalid_inputs["password"] = "invalid";
     }
 
     if(!is_valid_email($email)){
-        $error= $error . "email ";
+        $error = $error . "email ";
         $invalid_inputs["email"] = $email;
     }
 
@@ -108,23 +103,23 @@ function check_account_block($email){
     $log = new LogManager("check_account_block");
     $access_db = new AccessDatabaseManager();
 
-    $login_accesses = $access_db->countEmailAccesses($email, 'LOGIN_FAIL');  // aggiungere tipo?
+    $login_accesses = $access_db->countEmailAccesses($email, 'LOGIN_FAIL');
 
     if(is_null($login_accesses))
         return true;
     
     if($login_accesses >= MAX_LOGIN_ACCESSES){ 
         
-        $log->warning('Too many access attempts', ["email" => $email, 'access_type' => 'LOGIN']);   // LOG
+        $log->warning('Too many access attempts', ["email" => $email, 'access_type' => 'LOGIN']); 
         $account_blocked = $access_db->isUserBlocked($email);
 
         if($access_db->blockUserAccount($email)){
             if(!$account_blocked){
-                $log->warning('Blocked account', ["email" => $email]);   // LOG
+                $log->warning('Blocked account', ["email" => $email]);  
                 $mailer = new MailManager($email);
                 $mailer->sendBlockAccountMail();
             }else{ // account was already blocked
-                $log->warning('Renewed block on account', ["email" => $email]);   // LOG
+                $log->warning('Renewed block on account', ["email" => $email]);  
             }
         }
 
@@ -134,19 +129,15 @@ function check_account_block($email){
     return false;
 }
 
-//mi dice se l'utente è bloccato
 function is_account_blocked($email){
     
     $log = new LogManager("account_blocked_check");
     $access_db = new AccessDatabaseManager();
-    
-    //if(check_account_block($email))  // register access blocca subito
-    //    return true;
 
     $account_blocked = $access_db->isUserBlocked($email);
     
     if(!is_null($account_blocked) && $account_blocked)
-        $log->warning('Access attempted by blocked account', ['email' => $email]);    // LOG
+        $log->warning('Access attempted by blocked account', ['email' => $email]);
         
     return (is_null($account_blocked) || $account_blocked);
 }
@@ -162,13 +153,13 @@ function check_ip_block($ip_address){
     
     if($ip_accesses >= MAX_IP_ACCESSES){
         if($access_db->blacklistIP($ip_address))
-            $log->warning('Blocked IP'); // LOG
+            $log->warning('Blocked IP');
         return true;
     }
     return false;
 }
 
-//controllo blocco ip
+
 function is_ip_blocked(){
     $ip_address = $_SERVER["REMOTE_ADDR"];
 
@@ -176,8 +167,9 @@ function is_ip_blocked(){
     $access_db = new AccessDatabaseManager();
 
     $blocked_ip = $access_db->isIPBlocked($ip_address);
+    
     if(!is_null($blocked_ip) && $blocked_ip)
-        $log->warning('Access attempted by blocked IP');    // LOG
+        $log->warning('Access attempted by blocked IP');
         
     return (is_null($blocked_ip) || $blocked_ip);
 }
@@ -193,7 +185,7 @@ function register_access($email, $access_type){
     if(!$access_db->registerAccess($email, $ip_address, $access_type))
         return;
     
-    $log->info('Access', ["email" => $email, 'access_type' => $access_type]);    // LOG
+    $log->info('Access', ["email" => $email, 'access_type' => $access_type]); 
 
     check_ip_block($ip_address);
 
@@ -201,7 +193,6 @@ function register_access($email, $access_type){
     
     if($email !== "invalid" && in_array($access_type, $blocking_types))
         check_account_block($email);
-    
 }
 
 ?>

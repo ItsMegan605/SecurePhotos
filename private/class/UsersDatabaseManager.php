@@ -152,8 +152,6 @@ class UsersDatabaseManager extends DatabaseManager{
 
         return $row !== null;
     }
-
 }
-
 
 ?>

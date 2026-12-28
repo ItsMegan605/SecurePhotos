@@ -15,7 +15,6 @@ if(!is_authenticated()){
 
 ?>
 
-<!----------------- Web page ------------------>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,9 +36,9 @@ if(!is_authenticated()){
 
 
 
-    <a href="profile.php" class="click-action">View Profile</a>     <!-- Mostrare le foto  -->
+    <a href="profile.php" class="click-action">View Profile</a>
     <a href="upload_photo.php" class="click-action">Upload photo</a>
-    <a href="search_photo.php" class="click-action">Search Photo</a>
+    <a href="browse_photos.php" class="click-action">Search Photo</a>
 
     <?php 
         if(has_role("ADMIN")){

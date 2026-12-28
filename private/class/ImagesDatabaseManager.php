@@ -4,7 +4,7 @@ require_once __DIR__ . "/DatabaseManager.php";
 
 class ImagesDatabaseManager extends DatabaseManager{
 
-    const MAX_OCCUPIED_MEMORY = 500*1024*1024;
+    const MAX_OCCUPIED_MEMORY = 100*1024*1024;
     
 
     public function insertPhoto($photo_id, $username, $description, $premium, $dimension){
@@ -103,7 +103,7 @@ class ImagesDatabaseManager extends DatabaseManager{
         else
             $sql_query = "SELECT COUNT(*) AS total FROM images WHERE premium = 0";
 
-        $query = mysqli_prepare($this->connection, $sql_query); // no user inputs, standard query
+        $query = mysqli_prepare($this->connection, $sql_query); 
 
         if(!mysqli_stmt_execute($query)){
             $this->log->dbError("countPhotos query failed");
@@ -117,24 +117,6 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_close($query);
         return $result;
     }
-
-    private function selectAndLockPhoto($photo_id){
-        $query = mysqli_prepare($this->connection, "SELECT username, dimension FROM images WHERE id = ? FOR UPDATE");
-        mysqli_stmt_bind_param($query, "s", $photo_id);
-
-        if(!mysqli_stmt_execute($query)){
-            $this->log->dbError("selectAndLockPhoto query failed", ["photo_id" => $photo_id]);
-            mysqli_stmt_close($query);
-            return null;
-        }
-
-        $rows = mysqli_stmt_get_result($query);
-        $photo = mysqli_fetch_assoc($rows);
-        mysqli_stmt_close($query);
-
-        return $photo;
-    }
-    
 }
 
 ?>

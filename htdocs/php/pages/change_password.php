@@ -37,7 +37,7 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
             $error = "Invalid inputs";
         }else{
             change_password_attempt();
-            include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; // redirection regardless of outcome
+            include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; //redirection regardless of outcome (e.g. wrong old password)
             exit;        
         }
     }
@@ -49,14 +49,11 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
     unset_token("recovery");
     $password_token = generate_token("change_password");
 }
-elseif(tokens_are_valid("change_password", FROM_POST)
-        && $csrf_tokens_valid 
-        && $new_password_valid
-        && !$contains_identifier){
+elseif(tokens_are_valid("change_password", FROM_POST) && $csrf_tokens_valid && $new_password_valid && !$contains_identifier){
 
         $recovery_email = $_SESSION["recovery_email"];
         unset_all_recovery_tokens();
-        recovery_password_attempt($recovery_email);
+        recovery_password_attempt($recovery_email); //this can fail e.g. for if equal passwords
         
         include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; // redirection regardless of outcome
         exit;        
@@ -79,10 +76,11 @@ $token = generate_csrf_token();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recover account</title>
+    <title><?= is_authenticated() ? "Change password" : "Recover account" ?></title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/menu.css">
-    <script src="/js/recover_account.js"></script>
+    <script src="/js/password_rules.js"></script>
+    <script src="/js/change_password.js"></script>
 </head>
 <body>
     <div id="page-background">
@@ -91,11 +89,10 @@ $token = generate_csrf_token();
     </h1>
     <h3 id="auth-banner">Change your password</h3>
     
-        <form id="auth_form" action="recover_account.php" method="POST"
-              data-username="<?= htmlspecialchars($account_username) ?>" data-email="<?= htmlspecialchars($account_email) ?>">
+        <form id="auth_form" action="change_password.php" method="POST"
+            data-username="<?= htmlspecialchars($account_username) ?>" data-email="<?= htmlspecialchars($account_email) ?>">
 
             <?php if(is_authenticated()): ?>
-                <!-- solo per chi Ã¨ loggato: chi recupera l'account non conosce la vecchia password -->
                 <label class="info-label" for="old_password">Old Password:</label>
                 <input class="placeholder" id="old_password" name="old_password" type="password" required placeholder="OldSecurePassword1!">
             <?php endif; ?>
@@ -104,12 +101,11 @@ $token = generate_csrf_token();
             <input class="placeholder" id="new_password" name="new_password" type="password" required placeholder="SecurePassword1!">
 
             <label class="info-label" id="label-retry" for="retry_password">Repeat Password:</label>
-            <input class="placeholder" id="retry_password" name="retry_password" type="password" required placeholder="...">
+            <input class="placeholder" id="retry_password" type="password" required placeholder="...">
 
             <input name="anti_csrf_token" type="hidden" value="<?= htmlspecialchars($token) ?>">
 
             <?php if($password_token !== null): ?>
-                <!-- token del recupero: presente solo se si arriva dal link della mail -->
                 <input name="change_password_token" type="hidden" value="<?= htmlspecialchars($password_token) ?>">
             <?php endif; ?>
 

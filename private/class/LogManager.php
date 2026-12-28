@@ -10,48 +10,42 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Level;
 
+// Wrapper around Monolog: everything goes to logs/logs.log, the channel says who wrote it
 class LogManager{
 
+    // longer strings get cut
     private const MAX_FIELD_LENGTH = 200;
     private Logger $logger;
     
     public function __construct ($channel) {
         $log_dir = dirname($_SERVER['DOCUMENT_ROOT']) . "/logs/";
         
-        $log_file = $log_dir . "logs.log"; // testiamo? come vi pare
+        $log_file = $log_dir . "logs.log";
 
-        // 1. Creo il logger (il "canale")
         $this->logger = new Logger($channel);
 
-        // 2. Creo l'handler: scrive sul file a partire dal livello minimo
+        // writes to the file
         $handler = new StreamHandler($log_file);
 
-        // 3. (opzionale) Personalizzo il formato della riga
+        // one line per event: [date] channel.LEVEL: message {context}
         $formatter = new LineFormatter(
             "[%datetime%] %channel%.%level_name%: %message% %context%\n",
-            "Y-m-d H:i:s", // formato della data
-            false,          // allowInlineLineBreaks
-            true           // ignoreEmptyContextAndExtra
+            "Y-m-d H:i:s",  
+            false,          // no line breaks, malicious input can't fake a new log line
+            true            // hide empty context
         );
         $handler->setFormatter($formatter);
 
-        // 4. Aggancio l'handler al logger
         $this->logger->pushHandler($handler);
     }
 
-    /**
-     * Shortens every string in the context (also inside nested arrays)
-     * and adds the client IP.
-     * If $add_user_info is true, the info of the logged user is added too (values passed by the caller have priority).
-     */
+    // Adds user, method, URL and IP to the context, then cuts long strings recursively
     private function prepareContext(array $context, bool $add_user_info = true): array
     {
         if($add_user_info)
             $context = array_merge(fill_user_info(), $context);
 
-        // URL e metodo della richiesta (slide 58). La query string viene ricostruita
-        // oscurando i valori dei parametri che terminano in "_token": così i token dei
-        // link via email (?email_token=..., ?recovery_token=...) non finiscono nel log.
+        // method and URL, with "*_token" values hidden so email link tokens stay out of the log
         if(isset($_SERVER["REQUEST_METHOD"]))
             $context["method"] ??= $_SERVER["REQUEST_METHOD"];
         if(isset($_SERVER["REQUEST_URI"])){
@@ -87,10 +81,8 @@ class LogManager{
         $this->logger->error($message, $this->prepareContext($context));
     }
 
-    /**
-     * Logs an error of the database. The user info is NOT added: reading the role requires a query,
-     * so if the database is failing it would cause an infinite recursion.
-     */
+    // No user info here
+    // prevents recursive log writes
     public function dbError(string $message, array $context = []): void
     {
         $this->logger->error($message, $this->prepareContext($context, false));

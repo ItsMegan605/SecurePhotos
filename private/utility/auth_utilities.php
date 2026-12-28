@@ -10,11 +10,7 @@ $class_folder = __DIR__ . "/../class";
 require_once $class_folder . "/UsersDatabaseManager.php";
 require_once $class_folder . "/MailManager.php";
 
-/**
- * Authenticates the user based on the request type.
- * 
- * @return string error message if authentication fails, empty string otherwise.
- */
+
 function authenticate(){
     
     $error = "";
@@ -37,7 +33,7 @@ function authenticate(){
             $error = "Invalid request";
             $log = new LogManager("authentication");
             
-            $log->warning('Invalid request attempt', ["request_type" => $_POST["TYPE"]]);    // LOG
+            $log->warning('Invalid request attempt', ["request_type" => $_POST["TYPE"]]);
             break;
     }
 
@@ -45,31 +41,24 @@ function authenticate(){
 }
 
 
-/**
- * Authenticates an already existing user.
- * 
- * @return string generic error message if user does not exist or database fails, empty string otherwise.
- */
-
 function login(){
     
     $log = new LogManager("login");
 
-    unset_all_temp_credentials();
+    unset_all_temp_credentials(); //if previous trials are present
     
-    //controllo campi mancanti
     if(!is_POST_string('email') || !is_POST_string('password')){
         log_auth_missing_inputs($log, "login");
 
         $email = (is_POST_string('email') && is_valid_email($_POST["email"])) ? $_POST["email"] : "invalid";
         register_access($email, "LOGIN_FAIL");
 
-        return "Fields are missing";
+        return "Fields are missing or invalid";
     }
     
     $email = strtolower($_POST['email']);
     $password = $_POST['password'];
-    //controllo campi invalidi 
+
     if(!is_valid_email($email) || !is_valid_password($password)){
         $log->warning("Invalid inputs", ['email' => $email, "password_valid" => is_valid_password($password)]);
         
@@ -88,33 +77,29 @@ function login(){
     
     $user = $db->getUser($email);
 
-    // da qui in poi si ritorna stringa vuota
-    //controllo user
     if(!$user){ // if user is null (db error) or false (not found)
         if($user === false)
-            $log->warning("User not found", ['email' => $email]);   // LOG
-        // getUser logs its own error
+            $log->warning("User not found", ['email' => $email]);  
 
         $dummy_hash = '$argon2id$v=19$m=65536,t=4,p=1$c3VOczloM1BLSHBUaWNDNQ$okHyDrhVk8nwplcwc8h7LTFR5aN/aKrKux41JuHYTfg';
-        password_verify($password, $dummy_hash); // timing attack prevention !!
+        password_verify($password, $dummy_hash); // timing attack prevention 
         
-        register_access($email, "LOGIN_FAIL"); //account inestitente o credenziali errate
+        register_access($email, "LOGIN_FAIL");
 
         if(is_null($user)){
             http_response_code(500);
             return "A server error occurred. Please try again later.";
         }
 
-        return "";  // user does not exist
+        return ""; 
     }
-    //password
+
     $password_correct = password_verify($password, $user['password']);
-    //controllo ip bloccato, ma perche lo guardiamo ora e non prima? che ci importa se attaccante sa di essere blocc?
 
     if(!$password_correct || is_account_blocked($email)){
         register_access($email, "LOGIN_FAIL");
         if(!$password_correct)
-            $log->warning("Wrong password", ['email' => $email, 'role' => $user["role"]]);   // LOG
+            $log->warning("Wrong password", ['email' => $email, 'role' => $user["role"]]);   
         
         return "";
     }
@@ -144,14 +129,14 @@ function register(){
         $email = (is_POST_string('email') && is_valid_email($_POST["email"])) ? $_POST["email"] : "invalid";
         register_access($email, "INVALID_REGISTER");
         
-        return "Fields are missing";
+        return "Fields are missing or invalid";
     }
 
     $username = $_POST['username'];
     $password = $_POST['password'];
     $email = strtolower($_POST['email']);
 
-    $error = checkInput($username, $password, $email);
+    $error = check_registration_inputs($username, $password, $email);
     
     if($error !== ""){
         $email = (is_POST_string('email') && is_valid_email($email)) ? $_POST["email"] : "invalid";
@@ -179,11 +164,9 @@ function register(){
     
     $mail = new MailManager($email); 
     
-    $temp_password = password_hash($password, PASSWORD_ARGON2ID); // always calculate hash, to prevent timing attacks
-
+    $temp_password = password_hash($password, PASSWORD_ARGON2ID); // timing attack prevention
 
     $error = ""; // no error from here (except username collision)
-
 
     if($emailPresent || $usernamePresent){
 
@@ -227,9 +210,9 @@ function check_otp(){
         return "Invalid OTP format";
     }
 
-    $otp_present = is_OTP_present();
+    $otp_present = is_OTP_present(); // is_token_expired unsets the token when expired, so we save its presence beforehand
 
-    if(!$otp_present || is_token_expired("OTP")){ // is_token_expired unsets the token when expired, so we save its presence beforehand
+    if(!$otp_present || is_token_expired("OTP")){
         register_access($email, "OTP_FAIL");
         log_invalid_OTP($log, $otp_present);
         unset_all_temp_credentials();
