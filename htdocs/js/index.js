@@ -11,11 +11,11 @@ let username = null;
 let email = null;
 let password = null;
 let retry_password = null;
-let requirements = null;     // elenco puntato dei requisiti dei campi
+let requirements = null;
 
 let current_mode = LOGIN_MODE;
 
-// PASSWORD_PATTERN, PASSWORD_HINT e passwordContainsIdentifier vengono da password_rules.js
+// PASSWORD_PATTERN, PASSWORD_HINT defined in password_rules.js
 
 function checkPasswordPattern() {
     if (!PASSWORD_PATTERN.test(password.value))

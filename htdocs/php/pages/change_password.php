@@ -37,7 +37,7 @@ if(is_authenticated()){ // if user is already logged in he/she is trying to chan
             $error = "Invalid inputs";
         }else{
             change_password_attempt();
-            include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; //redirection regardless of outcome (e.g. wrong old password)
+            include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; //redirection regardless of outcome (e.g old password was wrong)
             exit;        
         }
     }
@@ -53,7 +53,7 @@ elseif(tokens_are_valid("change_password", FROM_POST) && $csrf_tokens_valid && $
 
         $recovery_email = $_SESSION["recovery_email"];
         unset_all_recovery_tokens();
-        recovery_password_attempt($recovery_email); //this can fail e.g. for if equal passwords
+        recovery_password_attempt($recovery_email); // can only fail for db error
         
         include dirname($_SERVER['DOCUMENT_ROOT']) . "/private/info/password_changed.php"; // redirection regardless of outcome
         exit;        
