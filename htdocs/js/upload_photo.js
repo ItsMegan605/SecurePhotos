@@ -1,8 +1,7 @@
 "use strict";
 
-// stessi limiti di upload_photo_handler.php
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
-const MAX_DES_LEN = 500;
+const MAX_DES_LEN = 500;    // photo description size in characters (not bytes)
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "jfif", "png", "gif", "bmp", "webp", "ico"];
 
 const UPLOAD_URL = "/php/handlers/upload_photo_handler.php";
@@ -19,14 +18,11 @@ let img_description = null;
 let server_message = null;
 let image_details = null;
 
-let current_file = null;     // file valido pronto da inviare
+let current_file = null;
 
-// Token anti-CSRF: il primo viene da upload_photo.php (#token), poi ogni risposta
-// del server (anche di errore) ne contiene uno nuovo che sostituisce il vecchio.
-let csrf_token = null;
+let csrf_token = null; // the first time it is taken from the html. every request returns a new one
 
-// true mentre l'upload è in corso: finché non finisce non ne parte un altro
-let request_in_progress = false;
+let request_in_progress = false; // prevents multiple uploads simultaneously
 
 
 function setServerMessage(text, color){
@@ -34,7 +30,7 @@ function setServerMessage(text, color){
     server_message.textContent = text;
 }
 
-// Riporta la pagina allo stato iniziale (nessuna immagine scelta)
+// unsets the image selection
 function resetSelection(){
     file_input.value = "";
     current_file = null;
@@ -46,6 +42,7 @@ function resetSelection(){
     image_details.hidden = true;
 }
 
+// shows the angry emoji
 function setFileError(message){
     file_input.value = "";
     current_file = null;
@@ -53,11 +50,11 @@ function setFileError(message){
     path.textContent = message;
     preview.src = BAD_IMG;
     submit.disabled = true;
-    remove_button.disabled = false;      // permette di tornare al placeholder
+    remove_button.disabled = false;
     image_details.hidden = true;
 }
 
-// Restituisce l'estensione del file in minuscolo ("" se non c'è)
+// gets the file extension, or an empty string if missing
 function getExtension(file_name){
     if(!file_name.includes("."))
         return "";
@@ -76,8 +73,7 @@ function checkFile(){
     current_file = null;
     image_details.hidden = true;
 
-    // nessun file (es. l'utente ha annullato la scelta)
-    if(!file){
+    if(!file){ // user cancels file selection
         resetSelection();
         return;
     }
@@ -101,8 +97,7 @@ function checkFile(){
 
     path.textContent = "Loading preview...";
 
-    // Legge il file e prova a mostrarlo come immagine: se il browser non riesce
-    // a decodificarlo (es. un file di testo rinominato in .png) il file viene scartato.
+    // attempts to interpret the image. if it fails, it is discarded (the file is not a valid image)
     const reader = new FileReader();
 
     reader.onerror = function(){
@@ -119,7 +114,7 @@ function checkFile(){
         };
 
         img.onload = function(){
-            // se nel frattempo l'utente ha scelto un altro file (o ha rimosso questo), lo ignoro
+            // ignores the file if user chooses another one (or removed this)
             if(file_input.files[0] !== file)
                 return;
 
@@ -127,7 +122,7 @@ function checkFile(){
             path.textContent = file.name;
             current_file = file;
             submit.disabled = false;
-            image_details.hidden = false;      // mostra privilegio e descrizione
+            image_details.hidden = false;      // shows privilege and description fields
         };
 
         img.src = reader.result;
@@ -136,7 +131,7 @@ function checkFile(){
     reader.readAsDataURL(file);
 }
 
-// Blocca / sblocca i controlli durante l'invio
+// locks / unlocks controls during upload
 function setBusy(value){
     request_in_progress = value;
     file_input.disabled = value;
@@ -152,7 +147,7 @@ async function sendFile(){
 
     const description = img_description.value;
 
-    // Array.from conta i caratteri come mb_strlen del server (anche le emoji)
+    // Array.from counts the character the same as mb_strlen in php (counts characters and not bytes)
     if(Array.from(description).length > MAX_DES_LEN){
         setServerMessage("Description is too long (max " + MAX_DES_LEN + " characters).", "red");
         return;
@@ -174,24 +169,22 @@ async function sendFile(){
             body: form_data
         });
 
-        // La risposta di solito è JSON { outcome, token }, ma alcune non lo sono
-        // (es. 403 "Not authenticated." se la sessione è scaduta): allora uso il testo così com'è.
         const text = await response.text();
         let outcome = text;
 
         try{
             const data = JSON.parse(text);
 
-            if(typeof data.outcome === "string")
+            if(typeof data.outcome === "string") // required to check type?
                 outcome = data.outcome;
             else
                 outcome = "";
 
-            // anche per le risposte di errore: il server ha già cambiato token
-            if(typeof data.token === "string")
+            // extract the new token from the response
+            if(typeof data.token === "string") // required to check type?
                 csrf_token = data.token;
         }catch(e){
-            // non è JSON: nessun token nuovo
+            // the response is not json, no new token
         }
 
         if(!response.ok){
@@ -200,7 +193,7 @@ async function sendFile(){
             else
                 setServerMessage("Error (HTTP " + response.status + ")", "red");
         }else{
-            // upload riuscito: si riparte da zero, così la stessa foto non viene inviata due volte
+            // upload successful: the page is restored to its initial state
             resetSelection();
             img_description.value = "";
             privilege_level.value = "NORMAL";

@@ -1,9 +1,8 @@
 "use strict";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 8; // number of pictures in one page
 
-// oltre questa lunghezza la descrizione nell'anteprima viene accorciata con "…"
-const CAPTION_PREVIEW_LEN = 80;
+const CAPTION_PREVIEW_LEN = 80; // max description length before being truncated with "..."
 
 const SEARCH_URL = "/php/handlers/browse_photo_handler.php";
 const PHOTO_URL = "/php/handlers/fetch_photo_handler.php";
@@ -18,8 +17,7 @@ let page_indicator = null;
 let current_page = 1;
 let total_pages = 1;
 
-// true mentre una richiesta è in corso: finché non finisce non ne parte un'altra
-let request_in_progress = false;
+let request_in_progress = false; // prevents multiple requests
 
 
 // Crea un elemento con classe e testo e lo aggiunge a parent.

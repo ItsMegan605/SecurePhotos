@@ -15,7 +15,7 @@ let requirements = null;
 
 let current_mode = LOGIN_MODE;
 
-// PASSWORD_PATTERN, PASSWORD_HINT defined in password_rules.js
+// PASSWORD_PATTERN and PASSWORD_HINT are defined in password_rules.js
 
 function checkPasswordPattern() {
     if (!PASSWORD_PATTERN.test(password.value))
@@ -53,7 +53,7 @@ function getRequirements(field){
     }
 }
 
-// Elenca sotto il form i requisiti di ogni campo: restano visibili finché il campo non è valido
+// shows input field requirements below the form. requirements are removed once the field is valid
 function showRequirements(elements){
     const items = [];
 
@@ -80,8 +80,7 @@ function checkInputs(){
 
     const submitBtn = document.getElementById("submit");
 
-    // i campi nascosti in login sono disabled, quindi form.checkValidity() li ignora
-    submitBtn.disabled = !form.checkValidity();
+    submitBtn.disabled = !form.checkValidity(); // ignores the form's hidden fields
 
     const elements = (current_mode === LOGIN_MODE) ? [email, password] : [username, email, password, retry_password];
     showRequirements(elements);
@@ -101,33 +100,34 @@ function show_elem(elem){
     elem.required = true;
 }
 
+// hides or shows the input fields depending on the authentication mode
+// if REGISTER_MODE, all fields are shown
+// if LOGIN_MODE, only email and password are shown
 function changeMode(){
 
+    // REGISTER_MODE = 0, LOGIN_MODE = 1
     const next_mode = (current_mode + 1) % 2;   // 0 -> 1, 1 -> 0
 
     const auth_banner = document.getElementById("auth-banner");
-    auth_banner.textContent=  button_values[next_mode] + " to our service";
-
     const hint = document.getElementById("auth-hint");
-    hint.textContent = hints[next_mode];
-    
     const changeBtn = document.getElementById("change-button");
-    changeBtn.textContent = button_values[current_mode] + " now";
-
     const submitBtn = document.getElementById("submit");
-    submitBtn.value = button_values[next_mode];
-    submitBtn.textContent = button_values[next_mode];
-
     const username_label = document.getElementById("label-username");
     const retry_label = document.getElementById("label-retry");
 
-    const elements = [username_label, username, retry_label, retry_password];
+    const elements = [username_label, username, retry_label, retry_password];   // elements that are shown / hidden are in this array
+
+    // text is changed depending on the mode
+    auth_banner.textContent=  button_values[next_mode] + " to our service";
+    hint.textContent = hints[next_mode];
+    changeBtn.textContent = button_values[current_mode] + " now";
+    submitBtn.value = button_values[next_mode];
+    submitBtn.textContent = button_values[next_mode];
     
-    if(next_mode === LOGIN_MODE){
+    if(next_mode === LOGIN_MODE)
         elements.forEach(elem => hide_elem(elem));
-    }else{
+    else
         elements.forEach(elem => show_elem(elem));
-    }
 
     username.value="";
     password.value="";
@@ -136,7 +136,7 @@ function changeMode(){
     const error_mess = document.getElementById("error-mess");
     const last_mode = document.getElementById("last_mode");
 
-    if(error_mess && last_mode.textContent != "Register"){
+    if(error_mess && last_mode.textContent != "Register"){ // does not delete the error message if the previous request was registration
         const div = document.getElementById("page-background");
         div.removeChild(error_mess);
     }
@@ -144,7 +144,7 @@ function changeMode(){
 
 
     current_mode = next_mode;
-    checkInputs();      // aggiorna bottone e requisiti per la nuova modalità
+    checkInputs();      // updates the submit button status and input requirements
 }
 
 
@@ -160,8 +160,8 @@ function initialize(){
     retry_password = document.getElementById("retry_password");
 
 
-    // elenco dei requisiti ancora da soddisfare, subito dopo il form
-    requirements = document.createElement("ul");
+    // input requirmenents, appended after the form
+    requirements = document.createElement("ul"); // ma mettere direttamente in html?
     requirements.id = "requirements";
     form.after(requirements);
 
