@@ -7,6 +7,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function getUser($email){ 
 
         $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ?");
+        if(!$query){
+            $this->log->dbError("getUser prepare failed", ["email" => $email, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"s", $email);
         
         if(!mysqli_stmt_execute($query)){
@@ -26,6 +30,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function insertUser($username, $password, $email){  
         
         $query = mysqli_prepare($this->connection,"INSERT INTO users (username, password, email) VALUES (?,?,?)");
+        if(!$query){
+            $this->log->dbError("insertUser prepare failed", ["email" => $email, "username"=>$username, "error" => mysqli_error($this->connection)]);
+            return false;
+        }
 
         mysqli_stmt_bind_param($query,"sss", $username, $password, $email);
 
@@ -41,6 +49,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function modifyPassword($email, $password){
         // changing the password ALWAYS unlocks the account
         $query = mysqli_prepare($this->connection,"UPDATE users SET password = ?, blocked_until = NOW(), password_changed_at = NOW() WHERE email = ?");
+        if(!$query){
+            $this->log->dbError("modifyPassword prepare failed", ["email" => $email, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"ss", $password, $email);
 
         if(!mysqli_stmt_execute($query)){
@@ -59,6 +71,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function searchUsers($substring, $page_number, $page_size){
 
         $query = mysqli_prepare($this->connection, "SELECT username, role FROM users WHERE username LIKE ? ORDER BY username LIMIT ? OFFSET ?");
+        if(!$query){
+            $this->log->dbError("searchUsers prepare failed", ["substring" => $substring, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         
         $substring = str_replace("_", "\\_", $substring);
         $pattern = "%" . $substring . "%";
@@ -80,6 +96,10 @@ class UsersDatabaseManager extends DatabaseManager{
 
     public function changeRole($role, $username){
         $query = mysqli_prepare($this->connection, "UPDATE users SET role = ? WHERE username = ? AND role <> 'ADMIN'");
+        if(!$query){
+            $this->log->dbError("changeRole prepare failed", ["username" => $username, "new_role" => $role, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"ss", $role, $username);
         
         if(!mysqli_stmt_execute($query)){
@@ -98,6 +118,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function countUsers($substring){
     
         $query = mysqli_prepare($this->connection, "SELECT COUNT(*) AS total FROM users WHERE username LIKE ?");
+        if(!$query){
+            $this->log->dbError("countUsers prepare failed", ["substring" => $substring, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         $substring = str_replace("_", "\\_", $substring);
         $pattern = "%" . $substring . "%";
         mysqli_stmt_bind_param($query, "s", $pattern);
@@ -119,6 +143,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function getCredentialsCollisions($email, $username){
 
         $query = mysqli_prepare($this->connection,"SELECT * FROM users WHERE email = ? OR username = ?");
+        if(!$query){
+            $this->log->dbError("getCredentialsCollisions prepare failed", ["email" => $email, "username"=>$username, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"ss", $email, $username);
         
         if(!mysqli_stmt_execute($query)){
@@ -138,6 +166,10 @@ class UsersDatabaseManager extends DatabaseManager{
     public function hasPasswordChanged($email, $last_modification){
         
         $query = mysqli_prepare($this->connection, "SELECT 1 FROM users WHERE email = ? AND password_changed_at > ?");
+        if(!$query){
+            $this->log->dbError("hasPasswordChanged prepare failed", ["email" => $email, "last_modification" => $last_modification, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"ss", $email, $last_modification);
         
         if(!mysqli_stmt_execute($query)){

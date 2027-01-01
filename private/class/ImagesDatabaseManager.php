@@ -13,6 +13,11 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_begin_transaction($this->connection);
 
         $query = mysqli_prepare($this->connection, "UPDATE users SET occupied_memory = occupied_memory + ? WHERE username = ? AND occupied_memory + ? <= ?");
+        if(!$query){
+            $this->log->dbError("Memory reservation prepare failed", ["username" => $username, "error" => mysqli_error($this->connection)]);
+            mysqli_rollback($this->connection);
+            return "FAIL";
+        }
         mysqli_stmt_bind_param($query, "isii", $dimension, $username, $dimension, $max_memory);
 
         if(!mysqli_stmt_execute($query)){
@@ -31,6 +36,11 @@ class ImagesDatabaseManager extends DatabaseManager{
         mysqli_stmt_close($query);
 
         $query = mysqli_prepare($this->connection,"INSERT INTO images (id, username, description, premium, dimension) VALUES (?,?,?,?, ?)");
+        if(!$query){
+            $this->log->dbError("insertPhoto prepare failed", ["photo_id" => $photo_id, "username" => $username, "error" => mysqli_error($this->connection)]);
+            mysqli_rollback($this->connection);
+            return "FAIL";
+        }
 
         mysqli_stmt_bind_param ($query,"sssii", $photo_id, $username, $description, $premium, $dimension);
 
@@ -52,6 +62,10 @@ class ImagesDatabaseManager extends DatabaseManager{
     public function getPhotoInfo(String $photo_id){ 
         
         $query = mysqli_prepare($this->connection, "SELECT * FROM images WHERE id = ?");
+        if(!$query){
+            $this->log->dbError("getPhotoInfo prepare failed", ["photo_id" => $photo_id, "error" => mysqli_error($this->connection)]);
+            return null;
+        }
         mysqli_stmt_bind_param($query,"s", $photo_id);
         
         if(!mysqli_stmt_execute($query)){
@@ -78,7 +92,11 @@ class ImagesDatabaseManager extends DatabaseManager{
             $sql_query = $query_header . " FROM images WHERE premium = 0 ORDER BY timestamp DESC LIMIT ? OFFSET ?";
 
         $query = mysqli_prepare($this->connection, $sql_query);
-        
+        if(!$query){
+            $this->log->dbError("getPhotos prepare failed", ["error" => mysqli_error($this->connection)]);
+            return null;
+        }
+
         $offset = ($page_number - 1) * $page_size;
         mysqli_stmt_bind_param ($query, "ii", $page_size, $offset);
 
@@ -103,7 +121,11 @@ class ImagesDatabaseManager extends DatabaseManager{
         else
             $sql_query = "SELECT COUNT(*) AS total FROM images WHERE premium = 0";
 
-        $query = mysqli_prepare($this->connection, $sql_query); 
+        $query = mysqli_prepare($this->connection, $sql_query);
+        if(!$query){
+            $this->log->dbError("countPhotos prepare failed", ["error" => mysqli_error($this->connection)]);
+            return null;
+        }
 
         if(!mysqli_stmt_execute($query)){
             $this->log->dbError("countPhotos query failed");
