@@ -111,7 +111,7 @@
         
         <?php 
             if($error !== ""){ // all the possible error strings are constant strings
-                echo "<p id=\"error-mess\" style=\"color: red; font-size: 18px; text-align: center;\">" . htmlspecialchars($error) . "</p>";
+                echo "<p id=\"error-mess\">" . htmlspecialchars($error) . "</p>";
                 $error = "";
             }
         ?> 

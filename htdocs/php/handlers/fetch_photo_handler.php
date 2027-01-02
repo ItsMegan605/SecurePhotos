@@ -42,9 +42,8 @@ if(is_null($image_info)){ // image does not exist
     exit;
 }
 
-$role = get_role();
-
-if($role !== "PRIVILEGED" && $role !== "ADMIN" && $image_info['premium']){ // user has no privileges
+// the role is read only when the photo is premium
+if($image_info['premium'] && !in_array(get_role(), ["PRIVILEGED", "ADMIN"], true)){ // user has no privileges
     $log->warning("Unprivileged user requested privileged content", ["photo_id"=>$image_id]);
     http_response_code(403); 
     exit;
@@ -63,6 +62,10 @@ if(!is_file($image_path)){ // database and file system are not in sync
 $image_type = pathinfo($image_id, PATHINFO_EXTENSION);
 header("Content-Type: " . MIME[strtolower($image_type)]);
 header("Content-Length: " . filesize($image_path));
+
+session_write_close(); // session becomes read only, as all controls have been passed
+// another image can now be requested instead of waiting for this to complete
+
 readfile($image_path); 
 exit;
 

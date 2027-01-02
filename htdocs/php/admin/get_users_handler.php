@@ -23,7 +23,15 @@ $log->info("Get users by username substring");
 
 header("Content-Type: application/json"); // every response from here on is a json
 
-$substring = is_GET_string("substring") ? $_GET["substring"] : "";
+if(!isset($_GET["substring"]))
+    $substring = "";
+elseif(is_GET_string("substring"))
+    $substring = $_GET["substring"];
+else{
+    $log->warning("Invalid substring type", ["type" => gettype($_GET["substring"])]);
+    http_response_code(400);
+    exit;
+}
 
 $substring_pattern = "/^[A-Za-z0-9_]{0,18}\z/"; // \z because "$" accepts a final newline
 

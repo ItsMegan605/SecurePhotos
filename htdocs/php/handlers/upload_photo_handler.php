@@ -40,6 +40,16 @@ if(!is_authenticated()){
 
 $log = new LogManager("upload_photo_handler");
 
+if(empty($_POST)){ // too large uploads flush the entire $_POST array
+    $length = (int)($_SERVER["CONTENT_LENGTH"] ?? 0); // user declared size
+    $too_large = $length > MAX_FILE_SIZE;
+
+    $log->warning("Empty POST", ["content_length" => $length, "too_large" => $too_large]);
+    http_response_code($too_large ? 413 : 400); // 413: "file too large" http response
+    sendResponse($too_large ? "File too large." : "Invalid request", generate_csrf_token());
+    exit;
+}
+
 if(!csrf_tokens_are_valid()){
     $log->warning("Invalid csrf tokens");
     http_response_code(400);
@@ -48,7 +58,16 @@ if(!csrf_tokens_are_valid()){
 }else
     $token = generate_csrf_token();
 
-$description = (is_POST_string("description")) ? $_POST["description"] : null;
+// description is optional (the client omits it when empty), but if present it must be a valid UTF-8 string
+if(!isset($_POST["description"]))
+    $description = null;
+elseif(!is_POST_string("description") || !mb_check_encoding($_POST["description"], "UTF-8")){
+    log_bad_upload_field($log, "description");
+    http_response_code(400);
+    sendResponse("Invalid description.", $token);
+    exit;
+}else
+    $description = $_POST["description"];
 
 if($description !== null && mb_strlen($description) > MAX_DESCRIPTION_SIZE){
     log_bad_img_description($log, mb_strlen($description));
@@ -57,10 +76,17 @@ if($description !== null && mb_strlen($description) > MAX_DESCRIPTION_SIZE){
     exit;
 }
 
-if(is_POST_string("privilege") && $_POST["privilege"] === "PRIVILEGED") 
-    $premium = 1;
-else
-    $premium = 0;
+$privileges = ["NORMAL" => 0, "PRIVILEGED" => 1];
+
+if(!isset($_POST["privilege"]))
+    $premium = 0; // missing field: normal photo
+elseif(!is_POST_string("privilege") || !array_key_exists($_POST["privilege"], $privileges)){
+    log_bad_upload_field($log, "privilege");
+    http_response_code(400);
+    sendResponse("Invalid privilege.", $token);
+    exit;
+}else
+    $premium = $privileges[$_POST["privilege"]];
 
 if($premium && has_role("NORMAL")){
     

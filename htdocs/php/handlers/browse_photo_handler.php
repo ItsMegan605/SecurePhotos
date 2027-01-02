@@ -27,7 +27,7 @@ if(is_null($page_num) || is_null($page_size)){
     exit;
 }
 
-$premium = !has_role("NORMAL");
+$premium = in_array(get_role(), ["PRIVILEGED", "ADMIN"], true);
 
 $db = new ImagesDatabaseManager();
 $photos = $db->getPhotos($page_num, $page_size, $premium);

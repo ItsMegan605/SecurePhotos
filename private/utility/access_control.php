@@ -191,7 +191,7 @@ function register_access($email, $access_type){
 
     $blocking_types = ["LOGIN_FAIL", "OTP_FAIL"];
     
-    if($email !== "invalid" && in_array($access_type, $blocking_types))
+    if($email !== "invalid" && in_array($access_type, $blocking_types, true))
         check_account_block($email);
 }
 

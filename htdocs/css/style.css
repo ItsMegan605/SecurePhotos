@@ -165,6 +165,13 @@ input::placeholder {
     overflow-wrap: anywhere;
 }
 
+/*messaggio di errore restituito dal server (index.php, change_password.php)*/
+#error-mess {
+    color: red;
+    font-size: 18px;
+    text-align: center;
+}
+
 /*login-register*/
 #mode-container {
     display: flex;

@@ -216,6 +216,26 @@ function log_bad_img_description(LogManager $log, $description_len){
     $log->warning("Image description is too long", $content);
 }
 
+function log_bad_upload_field(LogManager $log, $field){
+    $content = [];
+    $content["outcome"] = "FAIL";
+
+    if(!isset($_POST[$field]))
+        $content["reason"] = $field . " missing";
+    elseif(!is_string($_POST[$field])){
+        $content["reason"] = $field . " not string";
+        $content["received_" . $field . "_type"] = gettype($_POST[$field]);
+    }elseif(!mb_check_encoding($_POST[$field], "UTF-8")){
+        $content["reason"] = $field . " invalid encoding";
+        $content["received_" . $field . "_length"] = strlen($_POST[$field]);
+    }else{
+        $content["reason"] = $field . " invalid";
+        $content["received_" . $field] = $_POST[$field];
+    }
+
+    $log->warning("Image upload", $content);
+}
+
 function log_bad_file_upload(LogManager $log){
     $content = [];
     

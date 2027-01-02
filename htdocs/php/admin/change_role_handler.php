@@ -52,7 +52,7 @@ if(!is_POST_string("username") || !is_valid_username($_POST["username"])){
     exit;
 }
 
-if(!is_POST_string("role")  || !in_array($_POST["role"], $roles)){
+if(!is_POST_string("role")  || !in_array($_POST["role"], $roles, true)){
     log_bad_role_change($log, "role");
     http_response_code(400);
     sendResponse("Invalid role.", $token);
@@ -62,7 +62,7 @@ if(!is_POST_string("role")  || !in_array($_POST["role"], $roles)){
 $username = $_POST["username"];
 $role = $_POST["role"];
 
-if($username === $_SESSION["username"]){
+if(strcasecmp($username, $_SESSION["username"]) === 0){ // case insensitive comparison
     $log->warning("Admin self-role change");
     http_response_code(403);
     sendResponse("Admin can't change his/her own role.", $token);

@@ -44,9 +44,10 @@ if(!empty($_POST)){
             $mail = new MailManager($email);
             unset_all_recovery_tokens();
             
-            if($user === false)
+            if($user === false){
+                register_access($email, "INVALID_RECOVERY");
                 $log->warning("Non-existent user requested", ["email" => $email]);
-            elseif(!is_null($user) && can_send_email($email, "RECOVERY_MAIL") && $mail->sendRecoveryMail()){
+            }elseif(!is_null($user) && can_send_email($email, "RECOVERY_MAIL") && $mail->sendRecoveryMail()){
                 register_access($email, "RECOVERY_MAIL");
                 $_SESSION["recovery_email"] = $email;
                 $_SESSION["recovery_username"] = $user["username"];
